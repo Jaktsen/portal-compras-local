@@ -1,0 +1,28 @@
+#gulp files
+gulp-config/data.js
+logs/commands.log
+
+# compiled output
+/dist
+/tmp
+/out-tsc
+
+# dependencies
+/node_modules
+coverage/
+/.idea
+.vscode/
+pnpm-lock.yaml
+
+# Stack dumps
+*.stackdump
+
+# Logs
+npm-debug.log
+yarn-error.log
+debug.log
+
+
+# Compressed or backup files
+*.rar
+*.zip

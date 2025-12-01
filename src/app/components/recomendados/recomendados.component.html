@@ -1,0 +1,55 @@
+<div
+  class="carousel-box"
+  [ngClass]="{ opacity: !disabled }"
+  *ngIf="enableRecomendados > 0"
+>
+  <div class="titulo">
+    <p>{{ tituloCarousel }}</p>
+  </div>
+
+  <div class="esqueleto">
+    <div class="boton-box" *ngIf="btnPrev">
+      <div
+        *ngIf="btnPrev"
+        class="boton-prev"
+        id="{{ nombre }}_prev"
+        (click)="move('1')"
+      ></div>
+    </div>
+    <div
+      id="{{ nombre }}_espacio"
+      *ngIf="recomendadosListos"
+      class="espacio-box"
+    >
+      <div id="{{ nombre }}_slide" class="cards-box">
+        <div
+          class="card"
+          [ngClass]="{
+            disabledClick: !disabled,
+            disabledBackgroundImage:
+              getObtenerFondoRecomendados(prod) && !disabled
+          }"
+          [ngStyle]="{ backgroundImage: getObtenerFondoRecomendados(prod) }"
+          id="rec_{{ prod.idProductoDeCompra }}"
+          (click)="escogerCard(prod, disabled)"
+          *ngFor="let prod of listProductos"
+        >
+          <div
+            class="subtitulo color_{{ prod.catvCodCategoria }}"
+            *ngIf="!getObtenerRecomendados(prod)"
+          >
+            <div class="icono imagen_{{ prod.catvCodCategoria }}"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="boton-box">
+      <div
+        *ngIf="btnNext"
+        class="boton-next"
+        id="{{ nombre }}_next"
+        (click)="move('2')"
+      ></div>
+    </div>
+  </div>
+</div>
