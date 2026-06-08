@@ -1,6 +1,7 @@
 import { HttpClientModule } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { WefClientService } from '../core/http/wef-client.service';
+import { ServicioCompartidoService } from '../core/services/servicio-compartido.service';
 
 import { ProductosOfertaService } from './productos-oferta.service';
 import { MethodsService } from './methods.service';
@@ -24,12 +25,14 @@ describe('ProductosOfertaService', () => {
   const wcmStub = {
     listaGiftCards: wcmGiftcards
   };
-  const spy = jasmine.createSpyObj('WefClientService', ['post']);
+  const spy = jasmine.createSpyObj('WefClientService', ['post','get']);
   let wefClientSpy: jasmine.SpyObj<WefClientService>;
   beforeEach(() => TestBed.configureTestingModule({
     providers: [ProductosOfertaService, MethodsService,
       { provide: WefClientService, useValue: spy },
-      { provide: WcmService, useValue: wcmStub }],
+      { provide: WcmService, useValue: wcmStub },
+      { provide: ServicioCompartidoService, useValue: { msisdn: '51919980210', codigoPlanTarifario: 'claroMaxIntnacional_49Chip_CROne' } }
+    ],
     imports: [HttpClientModule],
   }));
 
@@ -147,6 +150,21 @@ producto.codTipoLinea == Constantes.WPSTipoLinea.prepago
     };
     service.obtenerOfertas(categoria).subscribe(res => {
       expect(res.length).toEqual(0);
+    });
+  });
+
+  it('should fallback to local mock when POST fails with network/CORS (status 0)', () => {
+    const service: ProductosOfertaService = TestBed.get(ProductosOfertaService);
+    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
+    wefClientSpy.post.and.returnValue(throwError({ status: 0 }));
+    wefClientSpy.get.and.returnValue(of(obtenerProductosOfertaArray));
+    expect(service).toBeTruthy();
+    const categoria = {
+      idCategoriaDeCompra: '1',
+      codCategoria: '1'
+    };
+    service.obtenerOfertas(categoria).subscribe(res => {
+      expect(res.length).toBeGreaterThan(0);
     });
   });
   it('should return the products for giftcard OK', () => {

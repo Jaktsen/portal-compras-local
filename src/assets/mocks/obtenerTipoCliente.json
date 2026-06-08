@@ -1,23 +1,32 @@
 {
-    "comunResponseType": {
-        "MessageResponse": {
-            "Body": {
-                "defaultServiceResponse": {
-                    "planRoaming": "3661",
-                    "codigoBloqueo": "NULL",
-                    "codigoPlanTarifario": "MaxIlim189_90SY_One",
-                    "mensaje": "Transacci\ufffdn Exitosa",
-                    "msisdn": "992798943",
-                    "tipoCliente": "1",
-                    "idRespuesta": "0",
-                    "tipoLinea": "2",
-                    "codigoPlanComercial": "",
-                    "emailClaro": "true",
-                    "csIdPub": "",
-                    "pivot":"1"
-                }
-            },
-            "Header": ""
-        }
+    "responseAudit": {
+        "idTransaccion": "c87209fc-88aa-4d4f-b9c9-ed1c52d03659",
+        "codigoRespuesta": "0",
+        "mensajeRespuesta": "Operacion exitosa"
+    },
+    "responseData": {
+        "planRoaming": null,
+        "codigoBloqueo": "",
+        "codigoPlanTarifario": "Claro60_9",
+        "mensaje": "",
+        "codigoTipoPlan": "0",
+        "msisdn": "973769045",
+        "tipoCliente": "1",
+        "idRespuesta": "",
+        "tipoLinea": "1",
+        "codigoPlanComercial": "117",
+        "pivot": "0",
+        "emailClaro": true,
+        "csIdPub": null,
+        "codigoTipoLinea": "1",
+        "contractNumber": "51973769045-20240912",
+        "tipoDocumento": "002",
+        "numeroDocumento": "44764675",
+        "emailNotificacion": "jaktsen@gmail.com",
+        "idCuenta": "51973769045",
+        "idRecibo": "51973769045",
+        "custCode": "",
+        "codCliente": "430466300",
+        "origen": "IN"
     }
 }

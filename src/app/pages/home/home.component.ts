@@ -154,18 +154,20 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
     admin: '',
     tmcode: '',
     flagPivot: '',
-    idCategoria: ''
+    idCategoria: '',
+    idSesion: ''
   };
 
   reqObtenerSaldo = {
     tipoLinea: '',
     numLinea: '',
+    idSesion: '',
+    flagPivot: ''
   };
 
   constructor(
     private methods: MethodsService,
     public dialog: MatDialog,
-    public servicioCompartido: ServicioCompartidoService,
     private loginService: LoginService,
     private productosRecomendadosService: ProductosRecomendadosService,
     private productosFavoritosService: ProductosFavoritosService,
@@ -182,7 +184,8 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
     private obtenerCategoriasXproductoService: ObtenerCategoriaSubcategoriaProductoService,
     private readonly elementRef: ElementRef,
     private renderer: Renderer2,
-    private _dataLayer: DataLayerService
+    private _dataLayer: DataLayerService,
+    public servicioCompartido: ServicioCompartidoService,
   ) {
     this.configBloqueos = this.go.getObject('configBloqueos');
     this.servicioCompartidoCarrousel = this.servicioCompartido;
@@ -477,11 +480,11 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
         this.actualizarProdSeleccionado(metodoTemporal);
         this.Express = false;
 
-        this.servicioCompartidoExito(
+        /*this.servicioCompartidoExito(
           this.seleccionData.productoSeleccionado,
           this.seleccionData.categoriaSeleccionada,
           this.seleccionData.metodoSeleccionada,
-          true, '');
+          true, '');*/
 
         // console.log('servicioCompartidoExit: ', this.servicioCompartidoExito);
       });
@@ -670,6 +673,8 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
     this.reqValidarDegradacion.idProductoServicio = this.servicioCompartido.idProductoServicio;
     this.reqValidarDegradacion.admin = this.servicioCompartido.isAdmin;
     this.reqValidarDegradacion.tmcode = this.servicioCompartido.codigoPlanTarifario;
+    this.reqValidarDegradacion.idSesion=this.servicioCompartido.idSesion;
+    console.log('this.servicioCompartido.idSesion:',this.servicioCompartido.idSesion)
     if (this.servicioCompartido.isONE) {
       this.reqValidarDegradacion.flagPivot = '1';
     } else {
@@ -682,7 +687,7 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
       if (idRespuesta === '0') {
         this.isDegradado = this.validarDegradacionService.validarDegradacionResponse.degradado;
         this.identificadorUsuarioToBeRequestType = this.validarDegradacionService.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType;
-        if (this.isDegradado === 'true') {
+        if (this.isDegradado) {
           console.log('es TRUEEEEEE');
           this.omp.obtenerMetodosDePago(arg, this.creditoSaldo.lblSaldoPrepago, this.identificadorUsuarioToBeRequestType).subscribe((response) => {
             this.tipoSeccionIdMetodo = {
@@ -701,6 +706,18 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
               }, 250);
             }
           });
+        }else {
+          // Línea NO degradada → mostrar popup informativo
+          if (this.wcmService.mensajeDegradaciones === null) {
+            this.wcmService.loadDataIntoVariable(
+              environment.wcmResources.mensajeDegradacionesURL,
+              'mensajeDegradaciones'
+            ).then(() => {
+              this.mostrarPopupNoDegradado(arg);
+            });
+          } else {
+            this.mostrarPopupNoDegradado(arg);
+          }
         }
 
       } else {
@@ -727,9 +744,12 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
 
   /* GestionExternos*/
   obtenerCreditoSaldo() {
-    console.log(this.servicioCompartido);
-    this.reqObtenerSaldo.numLinea = this.numeroTele;
+    console.log('this.servicioCompartido=>',this.servicioCompartido);
+    //this.reqObtenerSaldo.numLinea = Constantes.PREFIJO_PERU + this.servicioCompartido.msisdn;
+    this.reqObtenerSaldo.numLinea = this.servicioCompartido.msisdn;
     this.reqObtenerSaldo.tipoLinea = this.servicioCompartido.tipoLinea;
+    this.reqObtenerSaldo.idSesion=this.servicioCompartido.idSesion;
+    this.reqObtenerSaldo.flagPivot=this.servicioCompartido.pivot;
     this.obtenerSaldoGEService.obtenerCreditoSaldoProducto(() => {
       if (this.obtenerSaldoGEService.obtenerCreditoSaldoResponse.errorService) {
         this.flagErrorService = true;
@@ -1047,7 +1067,7 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
     // console.log('estado show del componente recomendado ', this.showRecommendedComp$);
   }
 
-  getRequestDatosCliente(indicador) {
+   getRequestDatosCliente(indicador) {
     const request = new RecomendadoRequest(null, null, null, null, null);
     if (indicador == 2) {
       request.msisdn = Constantes.PREFIJO_PERU + this.servicioCompartido.msisdn;
@@ -1064,8 +1084,14 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
       request.fuenteIngreso = this.servicioCompartido.fuenteIngreso;
       request.autenticado = this.servicioCompartido.autenticado;
     }
+    request.tipoLinea = this.servicioCompartido.tipoLinea;
+    request.idSesion = this.servicioCompartido.idSesion || '';
+    request.codigoPlanTarifario = this.servicioCompartido.codigoPlanTarifario || '';
+    request.codigoPlanComercial = this.servicioCompartido.codigoPlanComercial || '';
+    request.contractNumber = this.servicioCompartido.contractNumber || '';
     return request;
   }
+
 
   eliminarFavorito(prod) {
     console.log('home component eliminarFavorito', prod);
@@ -1238,5 +1264,31 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
     if (event) {
       this.cambiaNumero = true;
     }
+  }
+
+
+  private mostrarPopupNoDegradado(productoElegido) {
+    let info = null;
+    if (productoElegido.codTipoLinea == '6' || productoElegido.codTipoLinea == '7') {
+      if (productoElegido.catvCodCategoria == '50') {
+        info = this.wcmService.getMensajeDegradacionesPaqueteInalambrico();
+      } else {
+        info = this.wcmService.getMensajeDegradacionesFijo();
+      }
+    } else {
+      if (productoElegido.catvCodCategoria == '50') {
+        info = this.wcmService.getMensajeDegradacionesPaqueteInalambrico();
+      } else {
+        info = this.wcmService.getMensajeDegradacionesMovil();
+      }
+    }
+    this.uiService.openPopup({
+      content: info.descripcionError,
+      title: info.titulo1Error + ' ' + info.titulo2Error,
+      buttonMessage: 'Entendido',
+      isInvertedButton: false,
+      mainButtonBehavior: ButtonBehavior.SimplyCloseAndResetProducts,
+      imagen: null
+    });
   }
 }

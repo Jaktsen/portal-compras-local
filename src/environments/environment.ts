@@ -9,9 +9,9 @@ export const environment = {
     token: '',
     linea: ''
   },
-  roamingConfig:'assets/wcm/mocks/',
+  roamingConfig: 'assets/wcm/mocks/',
   motorPagosUrl: 'assets/wcm/mocks/bypassMotor.js',
-  urlComprasyPAgosWef:  {
+  urlComprasyPAgosWef: {
     enviarTokenxSMS: 'assets/mocks/enviarTokenSMS.json',
 
     validarTokenIngresado: 'assets/mocks/validarTokenSMS.json',
@@ -19,30 +19,23 @@ export const environment = {
     obtenerCaptcha: 'assets/mocks/obtenerCaptcha.json',
     obtenerTipoCliente: 'assets/mocks/obtenerTipoCliente.json',
     obtenerTipoClienteNoAutenticado: 'assets/mocks/obtenerTipoClienteNoAutenticado.json',
-
     obtenerOfertas: 'assets/mocks/obtenerOfertaporCategoria.json',
     obtenerCategoriasXproducto: 'assets/mocks/compraRapida.json',
 
     enviarNotificaciones: 'assets/mocks/enviarNotificacion/enviarNotificacion.json',
-    obtenerPaquetesSugeridos: 'assets/mocks/obtenerProductosRecomendados.json',
+    obtenerPaquetesSugeridos: 'assets/mocks/obtenerProductosRecomendadosNuevo.json',
     obtenerMetodosdePago: 'assets/mocks/obtenerMetodosDePago/obtenerMetodosPago.json',
-    // obtenerMetodosdePago: "assets/mocks/obtenerMetodosDePago/obtenerMetodosPagoRecargas.json",
-    // obtenerMetodosdePago: "http://localhost:8081/metodosPago",
 
-    mantenimientoFavoritos: 'assets/mocks/mantenimientoFavoritos.json',
-    // mantenimientoFavoritos: 'http://localhost:8080/mantenimientoFavoritos',
+    mantenimientoFavoritos: '/api/postventa/v1.0.0/comprasypagos/mantenimientoFavoritos',
     obtenerCreditoSaldoProducto: 'assets/mocks/obtenerCreditoSaldoProducto.json',
-    // obtenerTipoCliente: 'http://localhost:8080/obtenerTipoCliente'
-    // obtenerCategoria: "assets/mocks/obtenerCategoriasMusica.json",
     obtenerCategoria: 'assets/mocks/obtenerCategoria.json',
-    // obtenerCategoria: "assets/mocks/obtenerCategorias/obtenerCategoriasFantasma.json",
 
     validarProductoCompra: 'assets/mocks/validarProductoCompraRoaming.json',
     validarRoaming: 'assets/mocks/validarRoamingActivo.json',
 
 
-    confirmarAdelanto : 'assets/mocks/confirmarAdelanto/confirmarAdelanto.json',
-    pagarProductoCompra : 'assets/mocks/pagarProductoCompra.json',
+    confirmarAdelanto: 'assets/mocks/confirmarAdelanto/confirmarAdelanto.json',
+    pagarProductoCompra: 'assets/mocks/pagarProductoCompra.json',
 
     regInicioTransaccionPagoTC: 'assets/mocks/inicioTransaccionTC.json',
     regFinTransaccionPagoTC: 'assets/mocks/finTransaccionTC.json',
@@ -50,14 +43,13 @@ export const environment = {
 
     registrarRecargaTC: 'assets/mocks/recargas/registros.json',
     finalizarRecargaTC: 'assets/mocks/recargas/tcpagos.json',
-    validarDegradacion : 'assets/mocks/validarDegradacion.json',
-    obtenerSaldo : 'assets/mocks/creditoSaldo.json',
+    validarDegradacion: 'assets/mocks/validarDegradacion.json',
+    obtenerSaldo: 'assets/mocks/creditoSaldo.json',
+    desencriptarPC: 'assets/mocks/desencriptarPC.json',
+    registrarTrazabilidadOferta: 'assets/mocks/registrarTrazabilidadOferta.json',
   },
 
   wcmSessionTimeout: '30',
-
-
-
 
   // canal recargas
   // urlPortal: 'http://localhost:4200?root=1&canal=1&rec=1&admin=0',
@@ -66,7 +58,8 @@ export const environment = {
   // otros canales con comportamiento de recargas  canales: [21,33]
   // urlPortal: 'http://localhost:4200?root=1&canal=23&rec=1&admin=0',
   // urlPortal: "http://localhost:4200?root=1&num=997352963&canal=23&rec=1&admin=0",
-  urlPortal: 'http://localhost:4200?root=1&num=999869451&canal=1&rec=0&admin=0&idxp=0&mp=0',
+  urlPortal: 'http://localhost:8080/webapp-portalrecargas-angular8?root=1&num=919980210&canal=1&rec=0&admin=0&idxp=0&mp=0',
+  urlPortalBase: 'http://localhost:8080/webapp-portalrecargas-angular8',
 
   // urlPortal: 'http://localhost:4200?root=1&canal=7',
   // urlPortal: 'http://localhost:4200?root=1&canal=8&rec=1',
@@ -91,7 +84,7 @@ export const environment = {
   // urlPortal: 'http://localhost:4200?root=1&canal=8&rec=1',
   // urlPortal: "http://localhost:4200?root=1&num=999869452&canal=1",
   // urlPortal: "http://localhost:4200?root=1&num=871020927&canal=2&rec=0&admin=0",
-   // urlPortal: "http://localhost:4200?root=1&num=999869452&canal=2&rec=0",
+  // urlPortal: "http://localhost:4200?root=1&num=999869452&canal=2&rec=0",
   // urlPortal: "http://localhost:4200?root=1&num=997352963&canal=1&rec=1",
 
 

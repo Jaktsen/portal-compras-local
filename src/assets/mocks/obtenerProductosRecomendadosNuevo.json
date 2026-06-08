@@ -1,0 +1,177 @@
+{
+  "defaultServiceResponse": {
+    "categoria": null,
+    "idRespuesta": "0",
+    "mensaje": "Consulta con éxito, se procesó correctamente la solicitud.",
+    "excepcion": null,
+    "idTransaccional": "34543535345",
+    "idSesion": null
+  },
+  "listaProductosDeCompra": [
+    {
+      "idProductoDeCompra": "863",
+      "subtitulo": " ",
+      "precio": "211",
+      "moneda1": "",
+      "moneda2": "Claro Puntos",
+      "iniVigencia": "2017-09-01 00:00:00",
+      "finVigencia": "2099-12-08 00:00:00",
+      "nombreProducto": "3 GB x10 días a S/10",
+      "tituloProducto": " ",
+      "estadoMetodoPago": "1",
+      "ordenMetodoPago": 1,
+      "idMetodoPago": "1",
+      "nombreMetodoPago": "Claro Puntos",
+      "tipoVigencia": "DIAS",
+      "vigencia": "10",
+      "codigoPaquete": "D_PQT500MB",
+      "codTipoLinea": "2",
+      "idTipoLinea": 2,
+      "catnId": "41",
+      "catvCodCategoria": "99",
+      "catvTitulo": "Paquetes Recomendados",
+      "codigoProducto": "",
+      "tituloConfirma": "",
+      "subtituloConfirma": "",
+      "cantidadFavoritos": "3",
+      "idProductoDeCompraAsociado": "863",
+      "flagValidarSaldoPontis": "1",
+      "recomendadoCategoriaOrden": 1,
+      "codMetodoPagoFav": null,
+      "flagPontis": "0",
+      "listaCaracteristicasProducto": [
+        {
+          "idProducto": "863",
+          "idCaracteristica": "2007",
+          "nombre": "3GB",
+          "estilo": "titulo_rojo",
+          "orden": 2
+        },
+        {
+          "idProducto": "863",
+          "idCaracteristica": "2008",
+          "nombre": "x 10 días",
+          "estilo": "titulo_gris",
+          "orden": 3
+        },
+        {
+          "idProducto": "863",
+          "idCaracteristica": "2009",
+          "nombre": "a S/ 10",
+          "estilo": "titulo_gris",
+          "orden": 4
+        }
+      ]
+    },
+    {
+      "idProductoDeCompra": "864",
+      "subtitulo": " ",
+      "precio": "422",
+      "moneda1": "",
+      "moneda2": "Claro Puntos",
+      "iniVigencia": "2017-09-01 00:00:00",
+      "finVigencia": "2099-12-31 00:00:00",
+      "nombreProducto": "9 GB x20 días a S/20",
+      "tituloProducto": " ",
+      "estadoMetodoPago": "1",
+      "ordenMetodoPago": 1,
+      "idMetodoPago": "1",
+      "nombreMetodoPago": "Claro Puntos",
+      "tipoVigencia": "DIAS",
+      "vigencia": "20",
+      "codigoPaquete": "D_PQT1024MB",
+      "codTipoLinea": "2",
+      "idTipoLinea": 2,
+      "catnId": "2",
+      "catvCodCategoria": "1",
+      "catvTitulo": "Paquetes de Internet",
+      "codigoProducto": "",
+      "tituloConfirma": "",
+      "subtituloConfirma": "",
+      "cantidadFavoritos": "3",
+      "idProductoDeCompraAsociado": "864",
+      "flagValidarSaldoPontis": "1",
+      "recomendadoCategoriaOrden": 4,
+      "codMetodoPagoFav": null,
+      "flagPontis": "0",
+      "listaCaracteristicasProducto": [
+        {
+          "idProducto": "864",
+          "idCaracteristica": "2010",
+          "nombre": "9GB",
+          "estilo": "titulo_rojo",
+          "orden": 2
+        },
+        {
+          "idProducto": "864",
+          "idCaracteristica": "2011",
+          "nombre": "x 20 días",
+          "estilo": "titulo_gris",
+          "orden": 3
+        },
+        {
+          "idProducto": "864",
+          "idCaracteristica": "2012",
+          "nombre": "a S/ 20",
+          "estilo": "titulo_gris",
+          "orden": 4
+        }
+      ]
+    },
+    {
+      "idProductoDeCompra": "1825",
+      "subtitulo": "",
+      "precio": "100",
+      "moneda1": "",
+      "moneda2": "Claro Puntos",
+      "iniVigencia": "2025-09-16 00:00:00",
+      "finVigencia": "2099-09-16 00:00:00",
+      "nombreProducto": "Pasaporte Claro 30GB",
+      "tituloProducto": "",
+      "estadoMetodoPago": "0",
+      "ordenMetodoPago": 1,
+      "idMetodoPago": "1",
+      "nombreMetodoPago": "Claro Puntos",
+      "tipoVigencia": "DIAS",
+      "vigencia": "15",
+      "codigoPaquete": "SIN_CODIGO",
+      "codTipoLinea": "2",
+      "idTipoLinea": 2,
+      "catnId": "402",
+      "catvCodCategoria": "51",
+      "catvTitulo": "Cobertura Internacional",
+      "codigoProducto": "Pas30GBCIAddOn",
+      "tituloConfirma": "",
+      "subtituloConfirma": "",
+      "cantidadFavoritos": "3",
+      "idProductoDeCompraAsociado": "1825",
+      "flagValidarSaldoPontis": "1",
+      "recomendadoCategoriaOrden": 9999,
+      "codMetodoPagoFav": null,
+      "flagPontis": "1",
+      "listaCaracteristicasProducto": [
+        {
+          "idProducto": "1825",
+          "idCaracteristica": "3702",
+          "nombre": "30GB",
+          "estilo": "titulo_rojo",
+          "orden": 2
+        },
+        {
+          "idProducto": "1825",
+          "idCaracteristica": "3703",
+          "nombre": "x 15 días",
+          "estilo": "titulo_gris",
+          "orden": 3
+        },
+        {
+          "idProducto": "1825",
+          "idCaracteristica": "3704",
+          "nombre": "a S/ 100",
+          "estilo": "titulo_gris",
+          "orden": 4
+        }
+      ]
+    }
+  ]
+}

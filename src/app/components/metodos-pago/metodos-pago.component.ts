@@ -659,12 +659,9 @@ export class MetodosPagoComponent implements OnInit, OnChanges, AfterViewInit {
       .toPromise()
       .then((res: any) => {
         const rtpaBody =
-          res.comunResponseType.MessageResponse.Body.defaultServiceResponse
+          res.defaultServiceResponse
             .idRespuesta;
-        const idRespuestaDP =
-          res.comunResponseType.MessageResponse.Header.HeaderResponse.status
-            .type;
-        if (parseInt(idRespuestaDP, 10) == 0 && rtpaBody == 0) {
+        if (rtpaBody == 0) {
           this.mandarConfirmacion.emit(true);
         } else {
           this.showUps(

@@ -22,6 +22,7 @@ import { ButtonBehavior } from "./../../components/dialog/dialog.component";
 import { environment } from "src/environments/environment";
 import { ValidarDegradacionService } from "src/app/services/validar-degradacion.service";
 import { DataLayerService } from "src/app/services/data-layer.service";
+import { SessionService } from 'src/app/services/session';
 
 @Component({
   selector: "app-categorias",
@@ -87,7 +88,8 @@ export class CategoriasComponent implements OnInit, OnChanges {
     admin : '',
     tmcode:'',
     flagPivot : '',
-    idCategoria:''
+    idCategoria:'',
+    idSesion: ''
   }
 
   isDegradado = "true"
@@ -106,7 +108,8 @@ export class CategoriasComponent implements OnInit, OnChanges {
     private go: GlobalObjectService,
     private uiService: UiServiceService,
     private validarDegradacionService: ValidarDegradacionService,
-    private _dataLayer: DataLayerService
+    private _dataLayer: DataLayerService,
+    private readonly sessionService: SessionService
   ) {}
 
   ngOnInit() {
@@ -196,6 +199,7 @@ export class CategoriasComponent implements OnInit, OnChanges {
     this.reqValidarDegradacion.idProductoServicio = this.servicioCompartido.idProductoServicio;
     this.reqValidarDegradacion.admin = this.servicioCompartido.isAdmin;
     this.reqValidarDegradacion.tmcode = this.servicioCompartido.codigoPlanTarifario;
+    this.reqValidarDegradacion.idSesion=this.servicioCompartido.idSesion;
     if (this.servicioCompartido.isONE){
       this.reqValidarDegradacion.flagPivot = '1';
     }else{
@@ -208,7 +212,7 @@ export class CategoriasComponent implements OnInit, OnChanges {
     if (idRespuesta === "0") {
       this.isDegradado = this.validarDegradacionService.validarDegradacionResponse.degradado;
       this.identificadorUsuarioToBeRequestType = this.validarDegradacionService.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType
-      if(this.isDegradado === "true")
+      if(this.isDegradado)
         {
 
           this.omp
@@ -225,24 +229,34 @@ export class CategoriasComponent implements OnInit, OnChanges {
             this.obtenerMetodosPagoIdRespuesta = response.idRespuesta;
             this.mostrarMedioPagos = arg;
           });
-        }
+        } else{
+          // Línea NO degradada → mostrar popup informativo
+          if (this.wcmService.mensajeDegradaciones === null) {
+            this.wcmService.loadDataIntoVariable(
+              environment.wcmResources.mensajeDegradacionesURL,
+              'mensajeDegradaciones'
+            ).then(() => {
+              this.mostrarPopupNoDegradado();
+            });
+          } else {
+            this.mostrarPopupNoDegradado();
+          }
+        } 
+
   
         this.mostrarMedioPagos = true;
     }else {
-      const data = {
-        content: Constantes.WPSMensajeError.value.DEGRADACION_MENSAJE,
-        mainButtonBehavior: ButtonBehavior.SimplyCloseAndResetProducts,
-        title: Constantes.WPSMensajeError.value.DEGRADACION_TITULO,
-        buttonMessage: "Entendido",
-        isInvertedButton: null,
-        imagen: null,
-      };
-      this.uiService.openPopup(data);
+       const data = {
+         content: Constantes.WPSMensajeError.value.DEGRADACION_MENSAJE,
+         mainButtonBehavior: ButtonBehavior.SimplyCloseAndResetProducts,
+         title: Constantes.WPSMensajeError.value.DEGRADACION_TITULO,
+         buttonMessage: "Entendido",
+         isInvertedButton: null,
+         imagen: null,
+       };
+       this.uiService.openPopup(data);
     }
- 
-
     },this.reqValidarDegradacion);
-
 
   }
 
@@ -339,6 +353,18 @@ export class CategoriasComponent implements OnInit, OnChanges {
 
   validarCompraRoaming(tipoVal: any, cat: any) {
     this.requestRoaming.tipoVal = tipoVal;
+
+    this.requestRoaming.idProductoServicio = this.servicioCompartido.msisdn;
+    this.requestRoaming.tipoDocumento = this.servicioCompartido.tipoDocumento;
+    this.requestRoaming.numeroDocumento = this.servicioCompartido.numeroDocumento;
+    this.requestRoaming.tipoLinea = this.servicioCompartido.tipoLinea;
+    this.requestRoaming.tipoCliente = this.servicioCompartido.tipoCliente;
+    this.requestRoaming.idCuenta = '134';
+    this.requestRoaming.idRecibo = '134';
+    this.requestRoaming.flagPivot = '0';
+    this.requestRoaming.idSesion = this.sessionService.getSessionId();
+    this.requestRoaming.tipoPermiso = this.servicioCompartido.tipoPermiso;
+    console.log("requestRoaming - validarCompraRoaming:", this.requestRoaming);
     this.vcRoamingService.validarProductodeCompraRoaming(
       this.requestRoaming,
       () => {
@@ -348,14 +374,14 @@ export class CategoriasComponent implements OnInit, OnChanges {
           this.flagErrorService.emit(true)
         }else{
           if (Number(idRespuesta) === 0) {
-            this.vcRoamingService.validarRoamingActivo(() => {
+            this.vcRoamingService.validarRoamingActivo(this.requestRoaming,() => {
               const valRoamingActivo =
                 this.vcRoamingService.validarRoamingActivoResponse;
               const idRespuestaRoamingActivo = Number(
                 valRoamingActivo.idRespuesta,
               );
               if (Number(idRespuestaRoamingActivo) === 0) {
-                const boolValue = valRoamingActivo.status == "true";
+                const boolValue = valRoamingActivo.status;
                 this.isRoamingActivaded = boolValue;
                 if (this.isRoamingActivaded) {
                   this.categoriaEscogida = cat;
@@ -593,5 +619,32 @@ export class CategoriasComponent implements OnInit, OnChanges {
   habilitarErrorServicio(event){
     this.flagErrorService.emit(event)
   } 
+
+
+  private mostrarPopupNoDegradado() {
+    let info = null;
+    if (this.productoElegido.codTipoLinea == '6' || this.productoElegido.codTipoLinea == '7') {
+      if (this.productoElegido.catvCodCategoria == '50') {
+        info = this.wcmService.getMensajeDegradacionesPaqueteInalambrico();
+      } else {
+        info = this.wcmService.getMensajeDegradacionesFijo();
+      }
+    } else {
+      if (this.productoElegido.catvCodCategoria == '50') {
+        info = this.wcmService.getMensajeDegradacionesPaqueteInalambrico();
+      } else {
+        info = this.wcmService.getMensajeDegradacionesMovil();
+      }
+    }
+    this.uiService.openPopup({
+      content: info.descripcionError,
+      title: info.titulo1Error + ' ' + info.titulo2Error,
+      buttonMessage: 'Entendido',
+      isInvertedButton: false,
+      mainButtonBehavior: ButtonBehavior.SimplyCloseAndResetProducts,
+      imagen: null
+    });
+    this.isLoadingMetodo = false;
+  }
 
 }

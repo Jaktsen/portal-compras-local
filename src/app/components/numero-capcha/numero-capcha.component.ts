@@ -183,7 +183,12 @@ export class NumeroCapchaComponent implements OnInit, AfterViewInit {
     const identificarUsuarioRequest = new IdentificarUsuarioRequest(
       this.loginForm.controls.telephone.value,
       this.loginForm.controls.capcha.value,
+      this.captchaService.captcha,
       'OTRO', false);
+
+      console.log("identificarUsuarioRequest=>",identificarUsuarioRequest);
+      console.log("servicioCompartido.captcha =>",this.servicioCompartido.captcha);
+      console.log("this.servicioCompartido.captcha=>",this.servicioCompartido.captcha);
 
     this.loginService.obtenerTipoUsuario(identificarUsuarioRequest, () => {
       const obtenerTipoUsuarioResponse = this.loginService.obtenerTipoUsuarioResponse;

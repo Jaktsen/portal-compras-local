@@ -1,0 +1,912 @@
+{
+  "comunResponseType": {
+    "MessageResponse": {
+      "Body": {
+        "listaProductosDeCompra": [
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Saldo de Recarga",
+            "iniVigencia": "2020-02-21 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "4",
+            "subtituloConfirma": "",
+            "moneda2": "",
+            "precio": "5",
+            "moneda1": "S/",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes de Internet",
+            "codigoPaquete": "ICP30D200MB",
+            "idProductoDeCompraAsociado": "509",
+            "vigencia": "5",
+            "finVigencia": "2099-12-31 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "MEGAS12",
+            "recomendadoCategoriaOrden": "4",
+            "idProductoDeCompra": "509",
+            "ordenMetodoPago": "1",
+            "catnId": "2",
+            "catvCodCategoria": "1",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4535",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "509",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4536",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "509",
+                "nombre": "1.3 GB"
+              },
+              {
+                "idCaracteristica": "4537",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "509",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4538",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "509",
+                "nombre": "a S/ 5"
+              }
+            ],
+            "nombreProducto": "1.3 GB x 5 días a S/5"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Saldo de Recarga",
+            "iniVigencia": "2020-02-21 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "4",
+            "subtituloConfirma": "",
+            "moneda2": "",
+            "precio": "5",
+            "moneda1": "S/",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes de Internet",
+            "codigoPaquete": "ICP30D200MB",
+            "idProductoDeCompraAsociado": "509",
+            "vigencia": "5",
+            "finVigencia": "2099-12-31 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "MEGAS12",
+            "recomendadoCategoriaOrden": "4",
+            "idProductoDeCompra": "509",
+            "ordenMetodoPago": "1",
+            "catnId": "2",
+            "catvCodCategoria": "1",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4535",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "509",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4536",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "509",
+                "nombre": "1.3 GB"
+              },
+              {
+                "idCaracteristica": "4537",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "509",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4538",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "509",
+                "nombre": "a S/ 5"
+              }
+            ],
+            "nombreProducto": "1.3 GB x 5 días a S/5"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Saldo de Recarga",
+            "iniVigencia": "2020-02-21 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "4",
+            "subtituloConfirma": "",
+            "moneda2": "",
+            "precio": "5",
+            "moneda1": "S/",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes de Internet",
+            "codigoPaquete": "ICP30D200MB",
+            "idProductoDeCompraAsociado": "509",
+            "vigencia": "5",
+            "finVigencia": "2099-12-31 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "MEGAS12",
+            "recomendadoCategoriaOrden": "4",
+            "idProductoDeCompra": "509",
+            "ordenMetodoPago": "1",
+            "catnId": "2",
+            "catvCodCategoria": "1",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4535",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "509",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4536",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "509",
+                "nombre": "1.3 GB"
+              },
+              {
+                "idCaracteristica": "4537",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "509",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4538",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "509",
+                "nombre": "a S/ 5"
+              }
+            ],
+            "nombreProducto": "1.3 GB x 5 días a S/5"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Saldo de Recarga",
+            "iniVigencia": "2020-02-21 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "4",
+            "subtituloConfirma": "",
+            "moneda2": "",
+            "precio": "5",
+            "moneda1": "S/",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes de Internet",
+            "codigoPaquete": "ICP30D200MB",
+            "idProductoDeCompraAsociado": "509",
+            "vigencia": "5",
+            "finVigencia": "2099-12-31 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "MEGAS12",
+            "recomendadoCategoriaOrden": "4",
+            "idProductoDeCompra": "509",
+            "ordenMetodoPago": "1",
+            "catnId": "2",
+            "catvCodCategoria": "1",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4535",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "509",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4536",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "509",
+                "nombre": "1.3 GB"
+              },
+              {
+                "idCaracteristica": "4537",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "509",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4538",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "509",
+                "nombre": "a S/ 5"
+              }
+            ],
+            "nombreProducto": "1.3 GB x 5 días a S/5"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Saldo de Recarga",
+            "iniVigencia": "2020-02-21 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "4",
+            "subtituloConfirma": "",
+            "moneda2": "",
+            "precio": "5",
+            "moneda1": "S/",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes de Internet",
+            "codigoPaquete": "ICP30D200MB",
+            "idProductoDeCompraAsociado": "509",
+            "vigencia": "5",
+            "finVigencia": "2099-12-31 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "MEGAS12",
+            "recomendadoCategoriaOrden": "4",
+            "idProductoDeCompra": "509",
+            "ordenMetodoPago": "1",
+            "catnId": "2",
+            "catvCodCategoria": "1",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4535",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "509",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4536",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "509",
+                "nombre": "1.3 GB"
+              },
+              {
+                "idCaracteristica": "4537",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "509",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4538",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "509",
+                "nombre": "a S/ 5"
+              }
+            ],
+            "nombreProducto": "1.3 GB x 5 días a S/5"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Saldo de Recarga",
+            "iniVigencia": "2020-02-21 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "4",
+            "subtituloConfirma": "",
+            "moneda2": "",
+            "precio": "5",
+            "moneda1": "S/",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes de Internet",
+            "codigoPaquete": "ICP30D200MB",
+            "idProductoDeCompraAsociado": "509",
+            "vigencia": "5",
+            "finVigencia": "2099-12-31 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "MEGAS12",
+            "recomendadoCategoriaOrden": "4",
+            "idProductoDeCompra": "509",
+            "ordenMetodoPago": "1",
+            "catnId": "2",
+            "catvCodCategoria": "1",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4535",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "509",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4536",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "509",
+                "nombre": "1.3 GB"
+              },
+              {
+                "idCaracteristica": "4537",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "509",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4538",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "509",
+                "nombre": "a S/ 5"
+              }
+            ],
+            "nombreProducto": "1.3 GB x 5 días a S/5"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Saldo de Recarga",
+            "iniVigencia": "2020-02-21 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "4",
+            "subtituloConfirma": "",
+            "moneda2": "",
+            "precio": "5",
+            "moneda1": "S/",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes de Internet",
+            "codigoPaquete": "ICP30D200MB",
+            "idProductoDeCompraAsociado": "509",
+            "vigencia": "5",
+            "finVigencia": "2099-12-31 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "MEGAS12",
+            "recomendadoCategoriaOrden": "4",
+            "idProductoDeCompra": "509",
+            "ordenMetodoPago": "1",
+            "catnId": "2",
+            "catvCodCategoria": "1",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4535",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "509",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4536",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "509",
+                "nombre": "1.3 GB"
+              },
+              {
+                "idCaracteristica": "4537",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "509",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4538",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "509",
+                "nombre": "a S/ 5"
+              }
+            ],
+            "nombreProducto": "1.3 GB x 5 días a S/5"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Saldo de Recarga",
+            "iniVigencia": "2020-02-21 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "4",
+            "subtituloConfirma": "",
+            "moneda2": "",
+            "precio": "5",
+            "moneda1": "S/",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes de Internet",
+            "codigoPaquete": "ICP30D200MB",
+            "idProductoDeCompraAsociado": "509",
+            "vigencia": "5",
+            "finVigencia": "2099-12-31 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "MEGAS12",
+            "recomendadoCategoriaOrden": "4",
+            "idProductoDeCompra": "509",
+            "ordenMetodoPago": "1",
+            "catnId": "2",
+            "catvCodCategoria": "1",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4535",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "509",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4536",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "509",
+                "nombre": "1.3 GB"
+              },
+              {
+                "idCaracteristica": "4537",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "509",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4538",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "509",
+                "nombre": "a S/ 5"
+              }
+            ],
+            "nombreProducto": "1.3 GB x 5 días a S/5"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Saldo de Recarga",
+            "iniVigencia": "2020-02-21 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "4",
+            "subtituloConfirma": "",
+            "moneda2": "",
+            "precio": "5",
+            "moneda1": "S/",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes de Internet",
+            "codigoPaquete": "ICP30D200MB",
+            "idProductoDeCompraAsociado": "509",
+            "vigencia": "5",
+            "finVigencia": "2099-12-31 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "MEGAS12",
+            "recomendadoCategoriaOrden": "4",
+            "idProductoDeCompra": "509",
+            "ordenMetodoPago": "1",
+            "catnId": "2",
+            "catvCodCategoria": "1",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4535",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "509",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4536",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "509",
+                "nombre": "1.3 GB"
+              },
+              {
+                "idCaracteristica": "4537",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "509",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4538",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "509",
+                "nombre": "a S/ 5"
+              }
+            ],
+            "nombreProducto": "1.3 GB x 5 días a S/5"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Saldo de Recarga",
+            "iniVigencia": "2020-02-21 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "4",
+            "subtituloConfirma": "",
+            "moneda2": "",
+            "precio": "10",
+            "moneda1": "S/",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes de Internet",
+            "codigoPaquete": "ICP30D500MB",
+            "idProductoDeCompraAsociado": "510",
+            "vigencia": "10",
+            "finVigencia": "2099-12-31 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "MEGAS13",
+            "recomendadoCategoriaOrden": "4",
+            "idProductoDeCompra": "510",
+            "ordenMetodoPago": "1",
+            "catnId": "2",
+            "catvCodCategoria": "1",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4539",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "510",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4540",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "510",
+                "nombre": "3GB"
+              },
+              {
+                "idCaracteristica": "4541",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "510",
+                "nombre": "x 10 días"
+              },
+              {
+                "idCaracteristica": "4542",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "510",
+                "nombre": "a S/ 10"
+              }
+            ],
+            "nombreProducto": "3GB x 10 días a S/10"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Claro Puntos",
+            "iniVigencia": "2018-03-08 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "1",
+            "subtituloConfirma": "",
+            "moneda2": "Claro Puntos",
+            "precio": "211",
+            "moneda1": "",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes Chéveres",
+            "codigoPaquete": "PQTCHV5D",
+            "idProductoDeCompraAsociado": "3",
+            "vigencia": "5",
+            "finVigencia": "2099-09-30 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "CHEVERE3",
+            "recomendadoCategoriaOrden": "5",
+            "idProductoDeCompra": "3",
+            "ordenMetodoPago": "1",
+            "catnId": "1",
+            "catvCodCategoria": "9",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4530",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "3",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4531",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "3",
+                "nombre": "1.5 GB"
+              },
+              {
+                "idCaracteristica": "4532",
+                "estilo": "titulo_rojo",
+                "orden": "3",
+                "idProducto": "3",
+                "nombre": "+ Redes sociales"
+              },
+              {
+                "idCaracteristica": "4533",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "3",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4534",
+                "estilo": "titulo_gris",
+                "orden": "5",
+                "idProducto": "3",
+                "nombre": "a S/ 10"
+              }
+            ],
+            "nombreProducto": "Redes Sociales + 1.5GB x5 dias a S/10"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Claro Puntos",
+            "iniVigencia": "2018-03-08 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "1",
+            "subtituloConfirma": "",
+            "moneda2": "Claro Puntos",
+            "precio": "211",
+            "moneda1": "",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes Chéveres",
+            "codigoPaquete": "PQTCHV5D",
+            "idProductoDeCompraAsociado": "3",
+            "vigencia": "5",
+            "finVigencia": "2099-09-30 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "CHEVERE3",
+            "recomendadoCategoriaOrden": "5",
+            "idProductoDeCompra": "3",
+            "ordenMetodoPago": "1",
+            "catnId": "1",
+            "catvCodCategoria": "9",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4530",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "3",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4531",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "3",
+                "nombre": "1.5 GB"
+              },
+              {
+                "idCaracteristica": "4532",
+                "estilo": "titulo_rojo",
+                "orden": "3",
+                "idProducto": "3",
+                "nombre": "+ Redes sociales"
+              },
+              {
+                "idCaracteristica": "4533",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "3",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4534",
+                "estilo": "titulo_gris",
+                "orden": "5",
+                "idProducto": "3",
+                "nombre": "a S/ 10"
+              }
+            ],
+            "nombreProducto": "Redes Sociales + 1.5GB x5 dias a S/10"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Claro Puntos",
+            "iniVigencia": "2018-03-08 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "1",
+            "subtituloConfirma": "",
+            "moneda2": "Claro Puntos",
+            "precio": "211",
+            "moneda1": "",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes Chéveres",
+            "codigoPaquete": "PQTCHV5D",
+            "idProductoDeCompraAsociado": "3",
+            "vigencia": "5",
+            "finVigencia": "2099-09-30 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "CHEVERE3",
+            "recomendadoCategoriaOrden": "5",
+            "idProductoDeCompra": "3",
+            "ordenMetodoPago": "1",
+            "catnId": "1",
+            "catvCodCategoria": "9",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4530",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "3",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4531",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "3",
+                "nombre": "1.5 GB"
+              },
+              {
+                "idCaracteristica": "4532",
+                "estilo": "titulo_rojo",
+                "orden": "3",
+                "idProducto": "3",
+                "nombre": "+ Redes sociales"
+              },
+              {
+                "idCaracteristica": "4533",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "3",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4534",
+                "estilo": "titulo_gris",
+                "orden": "5",
+                "idProducto": "3",
+                "nombre": "a S/ 10"
+              }
+            ],
+            "nombreProducto": "Redes Sociales + 1.5GB x5 dias a S/10"
+          },
+          {
+            "idTipoLinea": "1",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Claro Puntos",
+            "iniVigencia": "2018-03-08 00:00:00",
+            "codTipoLinea": "1",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "1",
+            "subtituloConfirma": "",
+            "moneda2": "Claro Puntos",
+            "precio": "211",
+            "moneda1": "",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes Chéveres",
+            "codigoPaquete": "PQTCHV5D",
+            "idProductoDeCompraAsociado": "3",
+            "vigencia": "5",
+            "finVigencia": "2099-09-30 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "CHEVERE3",
+            "recomendadoCategoriaOrden": "5",
+            "idProductoDeCompra": "3",
+            "ordenMetodoPago": "1",
+            "catnId": "1",
+            "catvCodCategoria": "9",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4530",
+                "estilo": "titulo_rojo",
+                "orden": "1",
+                "idProducto": "3",
+                "nombre": "DOBLE DE MB"
+              },
+              {
+                "idCaracteristica": "4531",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "3",
+                "nombre": "1.5 GB"
+              },
+              {
+                "idCaracteristica": "4532",
+                "estilo": "titulo_rojo",
+                "orden": "3",
+                "idProducto": "3",
+                "nombre": "+ Redes sociales"
+              },
+              {
+                "idCaracteristica": "4533",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "3",
+                "nombre": "x 5 días"
+              },
+              {
+                "idCaracteristica": "4534",
+                "estilo": "titulo_gris",
+                "orden": "5",
+                "idProducto": "3",
+                "nombre": "a S/ 10"
+              }
+            ],
+            "nombreProducto": "Redes Sociales + 1.5GB x5 dias a S/10"
+          }
+        ],
+        "defaultServiceResponse": {
+          "idSesion": "9360edb4-f6f9-4f22-9929-af2ae48c2708",
+          "mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
+          "idTransaccional": "25f35dc0-93c2-4daf-9750-ef88b5fc294d",
+          "idRespuesta": "0"
+        }
+      },
+      "Header": {
+        "HeaderResponse": {
+          "status": {
+            "type": "0",
+            "code": "0",
+            "msgid": "DPS01-df6af6a3-b29e-40d9-b0d5-625101c856e7",
+            "message": "EJECUCIÓN CON ÉXITO"
+          },
+          "pid": "66ac274f-b29e-4efe-8b56-dbf35e0a6d38",
+          "consumer": "",
+          "timestamp": "2026-02-17T09:54:28-05:00",
+          "VarArg": ""
+        }
+      }
+    }
+  }
+}

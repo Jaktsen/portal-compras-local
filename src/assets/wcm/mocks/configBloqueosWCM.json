@@ -68,7 +68,7 @@ var configBloqueos =
            'Mensajes': [
 								{
 								  titulo:'La línea ingresada se encuentra bloqueada',
-								  mensaje:'Para ayudarte con el desbloqueo, comunícate con un asesor llamando al <strong>123</strong> desde un móvil Claro o al <strong>0800 00123</strong> desde un fijo',
+								  mensaje:'Para ayudarte con el desbloqueo, por favor, <strong>contáctate con nosotros al 123 desde un número Claro</strong> o al <strong>0800 00123 desde un teléfono fijo.</strong>',
 								  comment:'Bloque de PopUp'
 								},
 								{

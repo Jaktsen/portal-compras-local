@@ -50,7 +50,7 @@ gulp.task('clean', function () {
     return del('./dist/**', {force:true});
 });
 gulp.task('cleanWCM', function () {
-    return del('./dist/webapp-portalrecargas-angular8/assets/wcm/**', {force:true});
+    return del('./dist/webapp-portalrecargas-angular8/browser/assets/wcm/**', {force:true});
 });
 
 
@@ -72,53 +72,53 @@ if (environment == 'auth') {
 }
 
 gulp.task('repTagsEnd', function () {
-    return gulp.src('dist/webapp-portalrecargas-angular8/index.html')
+    return gulp.src('dist/webapp-portalrecargas-angular8/browser/index.html')
   .pipe(replace(/<script src="assets\/wcm\/wcmTagsEnd.js"[^>]*>/, function(s) {
-      var content = fs.readFileSync('dist/webapp-portalrecargas-angular8/assets/wcm/wcmTagsEnd.js', 'utf8');
+      var content = fs.readFileSync('dist/webapp-portalrecargas-angular8/browser/assets/wcm/wcmTagsEnd.js', 'utf8');
       return '<script>\n' + content + '\n</script>';
   }))
-  .pipe(gulp.dest('dist/webapp-portalrecargas-angular8'));
+  .pipe(gulp.dest('dist/webapp-portalrecargas-angular8/browser'));
 });
 gulp.task('repTags', function () {
-    return gulp.src('dist/webapp-portalrecargas-angular8/index.html')
+    return gulp.src('dist/webapp-portalrecargas-angular8/browser/index.html')
   .pipe(replace(/<script src="assets\/wcm\/wcmTags.js"[^>]*>/, function(s) {
-      var content = fs.readFileSync('dist/webapp-portalrecargas-angular8/assets/wcm/wcmTags-min.js', 'utf8');
+      var content = fs.readFileSync('dist/webapp-portalrecargas-angular8/browser/assets/wcm/wcmTags-min.js', 'utf8');
       return '<script>\n' + content + '\n</script>';
   }))
-  .pipe(gulp.dest('dist/webapp-portalrecargas-angular8'));
+  .pipe(gulp.dest('dist/webapp-portalrecargas-angular8/browser'));
 });
 
 
 
 gulp.task('minifyjs', function () {
-    return gulp.src('dist/webapp-portalrecargas-angular8/assets/wcm/wcmTags.js', { allowEmpty: true }) 
+    return gulp.src('dist/webapp-portalrecargas-angular8/browser/assets/wcm/wcmTags.js', { allowEmpty: true }) 
         .pipe(minify({noSource: true, preserveComments: 'some', mangle:false}))
-        .pipe(gulp.dest('dist/webapp-portalrecargas-angular8/assets/wcm'))
+        .pipe(gulp.dest('dist/webapp-portalrecargas-angular8/browser/assets/wcm'))
 });
 gulp.task('injectWCMTags',   gulp.series('minifyjs',function () {
-    return gulp.src('dist/webapp-portalrecargas-angular8/index.html')
+    return gulp.src('dist/webapp-portalrecargas-angular8/browser/index.html')
     .pipe(replace(/<script src="assets\/wcm\/wcmTags.js"[^>]*>/, function(s) {
-        var content = fs.readFileSync('dist/webapp-portalrecargas-angular8/assets/wcm/wcmTags-min.js', 'utf8');
+        var content = fs.readFileSync('dist/webapp-portalrecargas-angular8/browser/assets/wcm/wcmTags-min.js', 'utf8');
         return '<script>\n' + content + '\n</script>';
     }))
-    .pipe(gulp.dest('dist/webapp-portalrecargas-angular8'));
+    .pipe(gulp.dest('dist/webapp-portalrecargas-angular8/browser'));
 }));
 gulp.task('injectWCMTagsEnd',   gulp.series('injectWCMTags',function () {
-    return gulp.src('dist/webapp-portalrecargas-angular8/index.html')
+    return gulp.src('dist/webapp-portalrecargas-angular8/browser/index.html')
   .pipe(replace(/<script src="assets\/wcm\/wcmTagsEnd.js"[^>]*>/, function(s) {
-      var content = fs.readFileSync('dist/webapp-portalrecargas-angular8/assets/wcm/wcmTagsEnd.js', 'utf8');
+      var content = fs.readFileSync('dist/webapp-portalrecargas-angular8/browser/assets/wcm/wcmTagsEnd.js', 'utf8');
       return '<script>\n' + content + '\n</script>';
   }))
-  .pipe(gulp.dest('dist/webapp-portalrecargas-angular8'));
+  .pipe(gulp.dest('dist/webapp-portalrecargas-angular8/browser'));
 }));
 
 gulp.task('maketarUnique',   gulp.series('injectWCMTagsEnd',function () {
     return gulp.src(['dist/**/*',
-        '!dist/webapp-portalrecargas-angular8/assets/{mocks,mocks/**/*}',
-        '!dist/webapp-portalrecargas-angular8/assets/wcm/{mocks,mocks/**/*}',
-        '!dist/webapp-portalrecargas-angular8/assets/img/*.svg',
-        '!dist/webapp-portalrecargas-angular8/assets/img/{mocks,mocks/**}',
-        '!dist/webapp-portalrecargas-angular8/assets/{fonts,fonts/**}'
+        '!dist/webapp-portalrecargas-angular8/browser/assets/{mocks,mocks/**/*}',
+        '!dist/webapp-portalrecargas-angular8/browser/assets/wcm/{mocks,mocks/**/*}',
+        '!dist/webapp-portalrecargas-angular8/browser/assets/img/*.svg',
+        '!dist/webapp-portalrecargas-angular8/browser/assets/img/{mocks,mocks/**}',
+        '!dist/webapp-portalrecargas-angular8/browser/assets/{fonts,fonts/**}'
     ])
          .pipe(tar('archive.tar',{mode: null}))
          .pipe(gzip())
