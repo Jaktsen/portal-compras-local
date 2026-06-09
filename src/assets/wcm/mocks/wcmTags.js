@@ -29,6 +29,7 @@ var wcm = {
     listaWCMOpciones: [],
     listaWCMEvents: [],
     configWCMMusica: [],
+    configWCMCobertura: [],
     listaFondoRecomendados: [],
     listaWCMRecomendaciones: [],
     listaPopupRecarga: [],

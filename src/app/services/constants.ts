@@ -414,7 +414,7 @@ MensajeGenerico:'Hemos tenido problemas en procesar tu solicitud. Por favor, int
     roaming_zona_claro: '6',
     roaming_zona_extendida: '7',
     roaming_zona_mundo: '8',
-
+	coberturaInternacional: '51',
 
     chevere: '9',
     vozysms: '12',
@@ -510,6 +510,7 @@ MensajeGenerico:'Hemos tenido problemas en procesar tu solicitud. Por favor, int
   },
   urlPortal: {
     portalInternetClaro: environment.urlPortal,
+    portalInternetClaroBase: environment.urlPortalBase
   },
   Icons: {
     'claro-puntos':

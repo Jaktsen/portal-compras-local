@@ -5,6 +5,7 @@ import { WefClientService } from '../core/http/wef-client.service';
 import { Constantes } from './constants';
 import { MethodsService } from 'src/app/services/methods.service';
 import { WcmService } from '../services/wcm.service';
+//import { ActivatedRoute  } from '@angular/route';
 
 @Injectable({
   providedIn: 'root'
@@ -35,11 +36,11 @@ export class ObtenerCategoriaService {
     this.wcs.post(urlObtenerCategoria, requestOfertaporCategoria).subscribe(
       response => {
 
-        const idRespuesta = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
-        const idRespuestaDP = response.comunResponseType.MessageResponse.Header.HeaderResponse.status.type;
+        const idRespuesta = response.defaultServiceResponse.idRespuesta;
+        //const idRespuestaDP = response.comunResponseType.MessageResponse.Header.HeaderResponse.status.type;
         this.obtenerCategoriaResponse.idRespuesta = idRespuesta;
-        if (Number(idRespuestaDP) === 0 && Number(idRespuesta) === 0) {
-              const listCategoria = response.comunResponseType.MessageResponse.Body.listaCategoriasDeCompra;
+        if (Number(idRespuesta) === 0) {
+              const listCategoria = response.listaCategoriasDeCompra;
               if (listCategoria != undefined) {
                 lstCategoria = this.methodsService.converToArray(listCategoria);
                 this.applyCanjeEventosWhitelistToCategories(listCategoria);
@@ -137,11 +138,17 @@ export class ObtenerCategoriaService {
       flagCopiaComprador: null,
       isPaymentEngine: null,
       flagFavorito: null,
-      admin: null
+      admin: null,
+      tmCode: null,
+      prepagoCode: null,
+      idSesion: null
     };
 
     request.admin = this.servicioCompartido.isAdmin;
     request.flagFavorito = window.sessionStorage.getItem(Constantes.flagFav);
+    request.tmCode = this.servicioCompartido.codigoPlanTarifario;
+    request.prepagoCode = this.servicioCompartido.codigoPlanComercial;
+    request.idSesion = '';
 
     return request;
   }

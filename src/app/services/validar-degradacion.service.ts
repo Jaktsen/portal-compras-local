@@ -29,29 +29,37 @@ export class ValidarDegradacionService {
     this.wefClienteService.post(urlValidarDegradacion, data)
     .subscribe(
       response => {
-        //console.log(response)
-        const rptaServicio = response.comunResponseType.MessageResponse
-        let idRespuesta = rptaServicio.Body.defaultServiceResponse.idRespuesta;
+        console.log(response)
+        //const rptaServicio = response.comunResponseType.MessageResponse
+        const rptaServicio = response
+        console.log("response:", response)
+        console.log("rptaServicio:", rptaServicio)
+
+        let idRespuesta = rptaServicio.defaultServiceResponse.idRespuesta;
+       
         if (idRespuesta === "0") {
           this.validarDegradacionResponse.idRespuesta = idRespuesta;
-          this.validarDegradacionResponse.idSesion = rptaServicio.Body.defaultServiceResponse.idSesion
-          this.validarDegradacionResponse.idTransaccional = rptaServicio.Body.defaultServiceResponse.idTransaccional
-          this.validarDegradacionResponse.mensaje = rptaServicio.Body.defaultServiceResponse.mensaje
-          this.validarDegradacionResponse.degradado = rptaServicio.Body.degradacion.degradado
-          if(rptaServicio.Body.degradacion.identificadorUsuarioToBeRequest){
-            this.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType.idContrato = rptaServicio.Body.degradacion.identificadorUsuarioToBeRequest.idContrato
-            this.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType.coIdPub = rptaServicio.Body.degradacion.identificadorUsuarioToBeRequest.coIdPub
-            this.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType.csId = rptaServicio.Body.degradacion.identificadorUsuarioToBeRequest.csId
-            this.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType.contractIdPub = rptaServicio.Body.degradacion.identificadorUsuarioToBeRequest.contractIdPub
+          this.validarDegradacionResponse.idSesion = rptaServicio.defaultServiceResponse.idSesion
+          this.validarDegradacionResponse.idTransaccional = rptaServicio.defaultServiceResponse.idTransaccional
+          this.validarDegradacionResponse.mensaje = rptaServicio.defaultServiceResponse.mensaje
+
+          this.validarDegradacionResponse.degradado = rptaServicio.degradacion.degradado
+          if(rptaServicio.degradacion.identificadorUsuarioToBeRequest){
+            this.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType.idContrato = rptaServicio.degradacion.identificadorUsuarioToBeRequest.idContrato
+            this.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType.coIdPub = rptaServicio.degradacion.identificadorUsuarioToBeRequest.coIdPub
+            this.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType.csId = rptaServicio.degradacion.identificadorUsuarioToBeRequest.csId
+            this.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType.contractIdPub = rptaServicio.degradacion.identificadorUsuarioToBeRequest.contractIdPub
+          }else{
+            rptaServicio.degradacion.identificadorUsuarioToBeRequest=null;
           }
           callback();
         }else {
           this.validarDegradacionResponse.idSesion =
-            rptaServicio.Body.defaultServiceResponse.idSesion;
+            rptaServicio.defaultServiceResponse.idSesion;
           this.validarDegradacionResponse.idTransaccional =
-            rptaServicio.Body.defaultServiceResponse.idTransaccional;
+            rptaServicio.defaultServiceResponse.idTransaccional;
           this.validarDegradacionResponse.mensaje =
-            rptaServicio.Body.defaultServiceResponse.mensaje;
+            rptaServicio.defaultServiceResponse.mensaje;
             this.validarDegradacionResponse.idRespuesta = idRespuesta  
             callback();
         }    

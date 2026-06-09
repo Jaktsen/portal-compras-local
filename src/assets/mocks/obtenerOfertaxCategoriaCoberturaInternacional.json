@@ -1,0 +1,246 @@
+{
+    "comunResponseType": {
+        "MessageResponse": {
+            "Body": {
+                "listaProductosDeCompra": [
+                    {
+                        "idTipoLinea": "2",
+                        "flagValidarSaldoPontis": "1",
+                        "nombreMetodoPago": "Claro Puntos",
+                        "iniVigencia": "2023-04-10 00:00:00",
+                        "codTipoLinea": "2",
+                        "tituloConfirma": "",
+                        "tipoVigencia": "DIAS",
+                        "idMetodoPago": "1",
+                        "subtituloConfirma": "",
+                        "moneda2": "Claro Puntos",
+                        "precio": "0",
+                        "moneda1": "",
+                        "subtitulo": "",
+                        "estadoMetodoPago": "0",
+                        "catvTitulo": "Paquetes de Cobertura Int.",
+                        "codigoPaquete": "SIN CODIGO",
+                        "idProductoDeCompraAsociado": "1521",
+                        "vigencia": "7",
+                        "finVigencia": "2099-12-30 00:00:00",
+                        "tituloProducto": "",
+                        "flagPontis": "0",
+                        "codigoProducto": "CIpaqDatosCISY1GBAddOnR2",
+                        "recomendadoCategoriaOrden": "9999",
+                        "idProductoDeCompra": "1521",
+                        "ordenMetodoPago": "1",
+                        "catnId": "401",
+                        "catvCodCategoria": "14",
+                        "cantidadFavoritos": "3",
+                        "listaCaracteristicasProducto": [
+                            {
+                                "idCaracteristica": "3321",
+                                "estilo": "titulo_rojo",
+                                "orden": "1",
+                                "idProducto": "1521",
+                                "nombre": "1GB"
+                            },
+                            {
+                                "idCaracteristica": "3322",
+                                "estilo": "titulo_gris",
+                                "orden": "2",
+                                "idProducto": "1521",
+                                "nombre": "S\/ 10"
+                            },
+                            {
+                                "idCaracteristica": "3323",
+                                "estilo": "titulo_gris",
+                                "orden": "3",
+                                "idProducto": "1521",
+                                "nombre": "x 7 d\u00edas"
+                            }
+                        ],
+                        "nombreProducto": "Paquete de 1 GB de Internet en Cobertura Internacional x 7 d\u00edas"
+                    },
+                    {
+                        "idTipoLinea": "2",
+                        "flagValidarSaldoPontis": "1",
+                        "nombreMetodoPago": "Claro Puntos",
+                        "iniVigencia": "2023-04-10 00:00:00",
+                        "codTipoLinea": "2",
+                        "tituloConfirma": "",
+                        "tipoVigencia": "DIAS",
+                        "idMetodoPago": "1",
+                        "subtituloConfirma": "",
+                        "moneda2": "Claro Puntos",
+                        "precio": "0",
+                        "moneda1": "",
+                        "subtitulo": "",
+                        "estadoMetodoPago": "0",
+                        "catvTitulo": "Paquetes de Cobertura Int.",
+                        "codigoPaquete": "SIN CODIGO",
+                        "idProductoDeCompraAsociado": "1522",
+                        "vigencia": "30",
+                        "finVigencia": "2099-12-30 00:00:00",
+                        "tituloProducto": "",
+                        "flagPontis": "0",
+                        "codigoProducto": "CIpaqDatosCISY4GBAddOnR2",
+                        "recomendadoCategoriaOrden": "9999",
+                        "idProductoDeCompra": "1522",
+                        "ordenMetodoPago": "1",
+                        "catnId": "401",
+                        "catvCodCategoria": "14",
+                        "cantidadFavoritos": "3",
+                        "listaCaracteristicasProducto": [
+                            {
+                                "idCaracteristica": "3324",
+                                "estilo": "titulo_rojo",
+                                "orden": "1",
+                                "idProducto": "1522",
+                                "nombre": "4GB"
+                            },
+                            {
+                                "idCaracteristica": "3325",
+                                "estilo": "titulo_gris",
+                                "orden": "2",
+                                "idProducto": "1522",
+                                "nombre": "S\/ 30"
+                            },
+                            {
+                                "idCaracteristica": "3326",
+                                "estilo": "titulo_gris",
+                                "orden": "3",
+                                "idProducto": "1522",
+                                "nombre": "x 15 d\u00edas"
+                            }
+                        ],
+                        "nombreProducto": "Paquete de 4 GB de Internet en Cobertura Internacional x 15 d\u00edas"
+                    },
+                    {
+                        "idTipoLinea": "2",
+                        "flagValidarSaldoPontis": "1",
+                        "nombreMetodoPago": "Claro Puntos",
+                        "iniVigencia": "2023-04-10 00:00:00",
+                        "codTipoLinea": "2",
+                        "tituloConfirma": "",
+                        "tipoVigencia": "DIAS",
+                        "idMetodoPago": "1",
+                        "subtituloConfirma": "",
+                        "moneda2": "Claro Puntos",
+                        "precio": "0",
+                        "moneda1": "",
+                        "subtitulo": "",
+                        "estadoMetodoPago": "0",
+                        "catvTitulo": "Paquetes de Cobertura Int.",
+                        "codigoPaquete": "SIN CODIGO",
+                        "idProductoDeCompraAsociado": "1523",
+                        "vigencia": "7",
+                        "finVigencia": "2099-12-30 00:00:00",
+                        "tituloProducto": "",
+                        "flagPontis": "0",
+                        "codigoProducto": "CIpaqDatosCISY6GBAddOnR2",
+                        "recomendadoCategoriaOrden": "9999",
+                        "idProductoDeCompra": "1523",
+                        "ordenMetodoPago": "1",
+                        "catnId": "401",
+                        "catvCodCategoria": "14",
+                        "cantidadFavoritos": "3",
+                        "listaCaracteristicasProducto": [
+                            {
+                                "idCaracteristica": "3327",
+                                "estilo": "titulo_rojo",
+                                "orden": "1",
+                                "idProducto": "1523",
+                                "nombre": "6GB"
+                            },
+                            {
+                                "idCaracteristica": "3328",
+                                "estilo": "titulo_gris",
+                                "orden": "2",
+                                "idProducto": "1523",
+                                "nombre": "S\/ 45"
+                            },
+                            {
+                                "idCaracteristica": "3329",
+                                "estilo": "titulo_gris",
+                                "orden": "3",
+                                "idProducto": "1523",
+                                "nombre": "x 15 d\u00edas"
+                            }
+                        ],
+                        "nombreProducto": "Paquete de 6 GB de Internet en Cobertura Internacional x 15 d\u00edas"
+                    },
+                    {
+                        "idTipoLinea": "2",
+                        "flagValidarSaldoPontis": "1",
+                        "nombreMetodoPago": "Claro Puntos",
+                        "iniVigencia": "2023-04-10 00:00:00",
+                        "codTipoLinea": "2",
+                        "tituloConfirma": "",
+                        "tipoVigencia": "DIAS",
+                        "idMetodoPago": "1",
+                        "subtituloConfirma": "",
+                        "moneda2": "Claro Puntos",
+                        "precio": "0",
+                        "moneda1": "",
+                        "subtitulo": "",
+                        "estadoMetodoPago": "0",
+                        "catvTitulo": "Paquetes de Cobertura Int.",
+                        "codigoPaquete": "SIN CODIGO",
+                        "idProductoDeCompraAsociado": "1524",
+                        "vigencia": "30",
+                        "finVigencia": "2099-12-30 00:00:00",
+                        "tituloProducto": "",
+                        "flagPontis": "0",
+                        "codigoProducto": "CIpaqDatosCISY10GBAddOnR2",
+                        "recomendadoCategoriaOrden": "9999",
+                        "idProductoDeCompra": "1524",
+                        "ordenMetodoPago": "1",
+                        "catnId": "401",
+                        "catvCodCategoria": "14",
+                        "cantidadFavoritos": "3",
+                        "listaCaracteristicasProducto": [
+                            {
+                                "idCaracteristica": "3330",
+                                "estilo": "titulo_rojo",
+                                "orden": "1",
+                                "idProducto": "1524",
+                                "nombre": "10GB"
+                            },
+                            {
+                                "idCaracteristica": "3331",
+                                "estilo": "titulo_gris",
+                                "orden": "2",
+                                "idProducto": "1524",
+                                "nombre": "S\/ 65"
+                            },
+                            {
+                                "idCaracteristica": "3332",
+                                "estilo": "titulo_gris",
+                                "orden": "3",
+                                "idProducto": "1524",
+                                "nombre": "x 15 d\u00edas"
+                            }
+                        ],
+                        "nombreProducto": "Paquete de 10 GB de Internet en Cobertura Internacional x15 d\u00edas"
+                    }
+                ],
+                "defaultServiceResponse": {
+                    "idSesion": "ebf1ba51-52fc-47a4-be8d-0e78591a2940",
+                    "mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
+                    "idTransaccional": "416d36d2-7765-47dc-8d58-068688dd2f40",
+                    "idRespuesta": "0"
+                }
+            },
+            "Header": {
+                "HeaderResponse": {
+                    "status": {
+                        "type": "0",
+                        "code": "0",
+                        "msgid": "DPS01-4f731157-5911-4eb6-b645-625101c82b0e",
+                        "message": "EJECUCI\u00d3N CON \u00c9XITO"
+                    },
+                    "pid": "b3db57ab-e0d1-468a-8cd9-c9d042cd809e",
+                    "consumer": "",
+                    "timestamp": "2025-07-21T09:49:57-05:00",
+                    "VarArg": ""
+                }
+            }
+        }
+    }
+}

@@ -11,7 +11,7 @@ export class RegistrarLogService {
 
   registrarLogSP(comentario: any, data: any) {
     console.log('Registrando log SP', comentario, data);
-    this.wcs.postCommentData(environment.urlComprasyPAgosWef.registrarLogSP, comentario, data).subscribe(() => { });
+    //this.wcs.postCommentData(environment.urlComprasyPAgosWef.registrarLogSP, comentario, data).subscribe(() => { });
   }
 
 }

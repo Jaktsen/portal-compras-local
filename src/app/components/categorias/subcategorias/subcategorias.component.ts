@@ -43,7 +43,7 @@ export class SubcategoriasComponent implements OnInit {
 
   productoElegido = null;
 
-  listaMetodosPago;
+  listaMetodosPago: any[] = [];
   obtenerMetodosPagoIdRespuesta: any;
 
   codigoCatOrSub = '';
@@ -54,7 +54,8 @@ export class SubcategoriasComponent implements OnInit {
     admin : '',
     tmcode:'',
     flagPivot : '',
-    idCategoria:''
+    idCategoria:'',
+    idSesion:''
   }
   identificadorUsuarioToBeRequestType = null
 
@@ -87,6 +88,8 @@ export class SubcategoriasComponent implements OnInit {
     this.reqValidarDegradacion.idProductoServicio = this.servicioCompartido.idProductoServicio;
     this.reqValidarDegradacion.admin = this.servicioCompartido.isAdmin;
     this.reqValidarDegradacion.tmcode = this.servicioCompartido.codigoPlanTarifario;
+    this.reqValidarDegradacion.idSesion=this.servicioCompartido.idSesion;
+    console.log('this.servicioCompartido.idSesion:',this.servicioCompartido.idSesion)
     if (this.servicioCompartido.isONE){
       this.reqValidarDegradacion.flagPivot = '1';
     }else{
@@ -99,7 +102,7 @@ export class SubcategoriasComponent implements OnInit {
     if (idRespuesta === "0") {
       this.isDegradado = this.validarDegradacionService.validarDegradacionResponse.degradado;
       this.identificadorUsuarioToBeRequestType = this.validarDegradacionService.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType
-      if(this.isDegradado === "true")
+      if(this.isDegradado)
         {
           this.omp
           .obtenerMetodosDePago(this.productoElegido,this.creditoSaldo.lblSaldoPrepago,this.identificadorUsuarioToBeRequestType)
@@ -121,17 +124,17 @@ export class SubcategoriasComponent implements OnInit {
   
         this.mostrarMedioPagos = true;
     }else {
-      const data = {
+       const data = {
         content: Constantes.WPSMensajeError.value.DEGRADACION_MENSAJE,
-        mainButtonBehavior: ButtonBehavior.SimplyCloseAndResetProducts,
-        title: Constantes.WPSMensajeError.value.DEGRADACION_TITULO,
-        buttonMessage: "Entendido",
-        isInvertedButton: null,
-        imagen: null,
-      };
-      this.uiService.openPopup(data);
+         mainButtonBehavior: ButtonBehavior.SimplyCloseAndResetProducts,
+         title: Constantes.WPSMensajeError.value.DEGRADACION_TITULO,
+         buttonMessage: "Entendido",
+         isInvertedButton: null,
+         imagen: null,
+       };
+       this.uiService.openPopup(data);
+
     }
- 
 
     },this.reqValidarDegradacion);
 
@@ -218,10 +221,12 @@ export class SubcategoriasComponent implements OnInit {
   habilitarMetodoPago(arg: boolean) {
     this.mostrarMedioPagos = false;
     if (this.productoElegido) {
-    if(this.servicioCompartido.tipoLinea === '2'){
+    if(this.servicioCompartido.tipoLinea === '2') {
+  
       this.validarDegradacion(arg);
 
     }else{
+      
       this.omp
       .obtenerMetodosDePago(this.productoElegido,this.creditoSaldo.lblSaldoPrepago,this.identificadorUsuarioToBeRequestType)
       .subscribe((response) => {

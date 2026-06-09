@@ -282,7 +282,7 @@ export class DataLayerService {
   }
 
   gtm_purchase(servicio: any) {
-    console.log('servicioservicioservicio');
+    console.log('servicioservicioservicio-1');
     
     console.log(servicio);
     
@@ -328,7 +328,7 @@ export class DataLayerService {
   }
 
   gtm_purchase_recarga(servicio: any) {
-    console.log('servicioservicioservicio');
+    console.log('servicioservicioservicio-2');
     
     console.log(servicio);
     

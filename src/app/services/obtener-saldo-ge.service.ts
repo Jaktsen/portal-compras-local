@@ -29,11 +29,14 @@ export class ObtenerSaldoGEService {
     .subscribe(
       response => {
         //console.log(response)
-        const rptaServicio = response.comunResponseType.MessageResponse
-        let idRespuesta = rptaServicio.Body.defaultServiceResponse.idRespuesta;
+        //const rptaServicio = response.comunResponseType.MessageResponse
+        const rptaServicio=response;
+        //let idRespuesta = rptaServicio.Body.defaultServiceResponse.idRespuesta;
+        let idRespuesta=rptaServicio.defaultServiceResponse.idRespuesta;
         if (Number(idRespuesta) === 0) {
           this.obtenerCreditoSaldoResponse.idRespuesta = idRespuesta;
-          this.obtenerCreditoSaldoResponse.creditoSaldo.lblSaldoPrepago = rptaServicio.Body.saldoLinea
+          //this.obtenerCreditoSaldoResponse.creditoSaldo.lblSaldoPrepago = rptaServicio.Body.saldoLinea
+          this.obtenerCreditoSaldoResponse.creditoSaldo.lblSaldoPrepago = rptaServicio.saldoLinea
           //console.log(this.obtenerCreditoSaldoResponse);
           callback();
         }else{

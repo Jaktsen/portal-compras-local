@@ -6,6 +6,9 @@ import { environment } from 'src/environments/environment';
 import { Constantes } from './services/constants';
 import { QueryStringService } from './services/query-string.service';
 import { Router } from '@angular/router';
+import { SessionService } from './services/session';
+import { DesencriptarPcService } from './services/desencriptar-pc.service';
+import { ServicioCompartidoService } from 'src/app/core/services/servicio-compartido.service';
 
 declare var $: any;
 declare const window: any;
@@ -28,12 +31,14 @@ export class AppComponent implements OnInit {
     private wcmService: WcmService,
     private router: Router,
     private go: GlobalObjectService,
-    private ms: MethodsService
-  ) {}
+    private ms: MethodsService,
+    private idSession: SessionService,
+    private desencriptarPcService: DesencriptarPcService,
+    private queryString: QueryStringService,
+    private sc: ServicioCompartidoService,
+  ) { }
 
   ngOnInit() {
-
-
     this.qss.extraerQueryStringMultiple([
       'canal',
       'rec',
@@ -42,24 +47,42 @@ export class AppComponent implements OnInit {
       'root',
       'token',
       'idxp',
-      'mp'
+      'mp',
+      'listnum'
     ]);
 
+    const adminValue = this.qss.getQueryString('admin') || '0';
+    this.sc.isAdmin = adminValue;
 
-    this.idxp = this.qss.getQueryString('idxp');
-    if(this.idxp == null){
-      this.idxp == 0;
 
+
+    const token = this.qss.getQueryString('listnum')
+      || (environment.urlComprasyPAgosMiClaroApp && environment.urlComprasyPAgosMiClaroApp.token);
+
+    if (token && token !== Constantes.EMPTY_STRING) {
+      const canal = this.qss.getQueryString('canal') || sessionStorage.getItem('canal') || '';
+      this.desencriptarPcService.desencriptarPC(token, canal, (num: string | null) => {
+        if (num) {
+          this.qss.paramsStore['num'] = num;
+        }
+        this.continuarInit();
+      });
+    } else {
+      this.continuarInit();
     }
-    this.mp = this.qss.getQueryString('mp');
-        
-    if(this.mp == null || this.mp == 'null'){
-
-      this.mp == 0;
   }
 
-    this.urlCanal = this.qss.getQueryString('canal');
+  private continuarInit() {
+    this.idxp = this.qss.getQueryString('idxp');
+    if (this.idxp == null) {
+      this.idxp == 0;
+    }
+    this.mp = this.qss.getQueryString('mp');
+    if (this.mp == null || this.mp == 'null') {
+      this.mp == 0;
+    }
 
+    this.urlCanal = this.qss.getQueryString('canal');
     if (!this.urlCanal) {
       this.urlCanal = sessionStorage.getItem('canal');
     }
@@ -88,10 +111,14 @@ export class AppComponent implements OnInit {
       this.router.navigateByUrl('/confirma', { queryParams: { token: mpToken }, skipLocationChange: true });
       return;
     } else {
-       if (environment.urlComprasyPAgosMiClaroApp && environment.urlComprasyPAgosMiClaroApp.token != Constantes.EMPTY_STRING) {
+      if (environment.urlComprasyPAgosMiClaroApp && environment.urlComprasyPAgosMiClaroApp.token != Constantes.EMPTY_STRING) {
         sessionStorage.setItem('isEmbeddedChannel', '1');
         sessionStorage.setItem('embeddedToken', environment.urlComprasyPAgosMiClaroApp.token);
       } else {
+        const num = this.queryString.getQueryString('num');
+        if (num != null && num !== "") {
+          sessionStorage.setItem('flagNum', '1');
+        }
         sessionStorage.setItem('isEmbeddedChannel', '0');
         sessionStorage.setItem('embeddedToken', '');
       }
@@ -138,11 +165,11 @@ export class AppComponent implements OnInit {
             '&listnum=' +
             environment.urlComprasyPAgosMiClaroApp.token;
         } else if (Constantes.PORTAL_FLOW.RECARGAS_CANALES.indexOf(sessionStorage.getItem('tCanal')) > -1
-            && sessionStorage.getItem('tRec') == '1') {
+          && sessionStorage.getItem('tRec') == '1') {
           const tCanal = sessionStorage.getItem('tCanal');
           reloadUrl = `${Constantes.urlPortal.portalInternetClaro}?cn=${tCanal}&rec=1`;
         } else if (sessionStorage.getItem('canal') == '2' || sessionStorage.getItem('canal') == '3'
-            || sessionStorage.getItem('canal') == '9') {
+          || sessionStorage.getItem('canal') == '9') {
           reloadUrl =
             Constantes.urlPortal.portalInternetClaro +
             '?cn=' +
