@@ -81,13 +81,6 @@
   <script src="assets/wcm/ordenarMetodosDePago.json?subtype=js"></script>
   <script src="assets/wcm/ordenarRecomendados.json?subtype=js"></script>
   <script src="assets/wcm/MensajeDeErrorDegradaciones.json?subtype=js"></script>
-  <!-- jmpago.js NO se carga aquí estáticamente.
-       El componente Angular (ngOnInit) lo carga dinámicamente con loadScript(sa.motorPagosUrl)
-       DESPUÉS de que Angular y jQuery (scripts.HASH.js) ya están disponibles.
-       Si se pusiera un tag estático con defer aquí, jmpago.js ejecutaría ANTES que
-       scripts.HASH.js (jQuery), causando "$ is not defined" en línea 627 de jmpago.js
-       y el Motor de Pagos nunca inicializaría. -->
 
 </body>
-
 </html>

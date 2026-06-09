@@ -3,20 +3,6 @@
  * Post-install / pre-test patch for Node.js 17+ compatibility with
  * Angular 8 / Webpack 4.
  *
- *   webpack-dev-middleware util.js: guard every `req.headers.range`
- *   access against synthetic requests where req.headers is undefined.
- *   Karma + Angular CLI 8 on Node 17+ produces such requests when
- *   serving static assets (e.g. self-hosted .woff2/.ttf fonts added for
- *   the SRI mitigation), causing
- *     "TypeError: Cannot read properties of undefined (reading 'range')"
- *   and aborting karma-server mid-suite.
- *
- * Wired in package.json both as `postinstall` and `pretest` so the patch
- * is applied even if the CI pipeline runs `npm ci --ignore-scripts` and
- * then jumps straight to `npm run test`.
- *
- * Idempotent via a trailing marker. Non-fatal — failures only warn so
- * they never break `npm ci` in CI.
  */
 
 const fs = require('fs');
