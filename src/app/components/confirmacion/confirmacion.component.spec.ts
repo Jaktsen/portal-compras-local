@@ -1,14 +1,13 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { DatePipe, DecimalPipe, SlicePipe } from '@angular/common';
-import { Router } from '@angular/router';
+import { fakeAsync, tick } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
 
 import { ConfirmacionComponent } from './confirmacion.component';
-import { ServicioCompartidoService } from '../../core/services/servicio-compartido.service';
-import { WcmService } from '../../services/wcm.service';
+import { ServicioCompartidoService } from 'src/app/core/services/servicio-compartido.service';
 import { ConfirmarAdelantoService } from 'src/app/services/confirmar-adelanto.service';
 import { ServiciosPagosService } from 'src/app/services/servicios-pagos.service';
+import { WcmService } from 'src/app/services/wcm.service';
 import { PopupService } from './../../services/popup.service';
 import { PagarProductoCompraService } from 'src/app/services/pagar-producto-compra.service';
 import { MethodsService } from 'src/app/services/methods.service';
@@ -20,20 +19,34 @@ import { UiServiceService } from './../../services/ui-service.service';
 import { DataLayerService } from '../../services/data-layer.service';
 import { WefClientService } from 'src/app/core/http/wef-client.service';
 import { SessionService } from 'src/app/services/session';
+import { ServicioCompartidoExitoService } from 'src/app/core/services/servicio-compartido-exito.service';
+import { Router } from '@angular/router';
 import { Constantes } from 'src/app/services/constants';
+import { ButtonBehavior } from '../dialog/dialog.component';
 
 describe('ConfirmacionComponent', () => {
   let component: ConfirmacionComponent;
-  let fixture: ComponentFixture<ConfirmacionComponent>;
-
+  let routerMock: jasmine.SpyObj<Router>;
   let servicioCompartidoMock: any;
+  let confirmarAdelantoServiceMock: any;
+  let popupServiceMock: any;
+  let pagarProductoCompraServiceMock: any;
   let wcmServiceMock: any;
+  let servicioPagoMock: any;
+  let servicioCompartidoExitoMock: any;
   let methodsServiceMock: any;
   let ompMock: any;
+  let goMock: any;
+  let enviarTokenServiceMock: any;
+  let logSPMock: any;
+  let uiServiceMock: any;
   let dataLayerMock: any;
   let sessionServiceMock: any;
+  let pagoMock: any;
 
-  beforeEach(async(() => {
+  beforeEach(() => {
+    routerMock = jasmine.createSpyObj('Router', ['navigateByUrl']);
+
     servicioCompartidoMock = {
       msisdn: '966789703',
       autenticado: true,
@@ -57,21 +70,47 @@ describe('ConfirmacionComponent', () => {
       origen: 'WEB',
       idSesion: 'SESSION001',
       tipoVal: '',
+      isAdmin: false,
       isRecargas: jasmine.createSpy('isRecargas').and.returnValue(false)
+    };
+
+    confirmarAdelantoServiceMock = {
+      confirmarAdelanto: jasmine.createSpy('confirmarAdelanto')
+    };
+
+    popupServiceMock = {
+      changeResetActionMessage: jasmine.createSpy('changeResetActionMessage'),
+      changeMessage: jasmine.createSpy('changeMessage')
+    };
+
+    pagarProductoCompraServiceMock = {
+      pagarProductoCompra: jasmine.createSpy('pagarProductoCompra')
     };
 
     wcmServiceMock = {
       terminos: {
         cargo_recibo: 'cargo_recibo'
       },
-      whitelistConfig: {}
+      whitelistConfig: {},
+      getMensajeDegradacionesMovil: jasmine.createSpy('getMensajeDegradacionesMovil')
+    };
+
+    servicioPagoMock = {
+      regInicioTransaccionPagoTC: jasmine.createSpy('regInicioTransaccionPagoTC')
+    };
+
+    servicioCompartidoExitoMock = {
+      actualizarDatos: jasmine.createSpy('actualizarDatos')
     };
 
     methodsServiceMock = {
       isCurrentCategoryGiftCard: jasmine.createSpy('isCurrentCategoryGiftCard').and.returnValue(false),
       isPortalEmbedded: jasmine.createSpy('isPortalEmbedded').and.returnValue(true),
       isFlowPortalRecargas: jasmine.createSpy('isFlowPortalRecargas').and.returnValue(false),
-      isProductCanjeEventos: jasmine.createSpy('isProductCanjeEventos').and.returnValue(false)
+      isProductCanjeEventos: jasmine.createSpy('isProductCanjeEventos').and.returnValue(false),
+      converToArray: jasmine.createSpy('converToArray').and.callFake((value: any) => Array.isArray(value) ? value : [value]),
+      enviarSMSToken: jasmine.createSpy('enviarSMSToken'),
+      requestTokenSMS: jasmine.createSpy('requestTokenSMS').and.returnValue({}),
     };
 
     ompMock = {
@@ -83,6 +122,25 @@ describe('ConfirmacionComponent', () => {
         fechaCompra: '2099-12-01 00:00:00.0',
         idMetodoPago: '2'
       }
+    };
+
+    goMock = {
+      callbackUrl: '',
+      savePortalComprasMotorPagosCallbackUrl: jasmine.createSpy('savePortalComprasMotorPagosCallbackUrl').and.callFake(function () {
+        goMock.callbackUrl = 'https://callback.test/portal';
+      })
+    };
+
+    enviarTokenServiceMock = {
+      validarTokenxSMS: jasmine.createSpy('validarTokenxSMS').and.returnValue(of(true))
+    };
+
+    logSPMock = {
+      registrarLogSP: jasmine.createSpy('registrarLogSP')
+    };
+
+    uiServiceMock = {
+      openPopup: jasmine.createSpy('openPopup')
     };
 
     dataLayerMock = {
@@ -102,41 +160,36 @@ describe('ConfirmacionComponent', () => {
       getSessionId: jasmine.createSpy('getSessionId').and.returnValue('SESSION_TEST')
     };
 
-    TestBed.configureTestingModule({
-      declarations: [ConfirmacionComponent],
-      imports: [ReactiveFormsModule],
-      providers: [
-        DatePipe,
-        DecimalPipe,
-        SlicePipe,
-        { provide: Router, useValue: { navigateByUrl: jasmine.createSpy('navigateByUrl') } },
-        { provide: ServicioCompartidoService, useValue: servicioCompartidoMock },
-        { provide: WcmService, useValue: wcmServiceMock },
-        { provide: ConfirmarAdelantoService, useValue: { confirmarAdelanto: jasmine.createSpy('confirmarAdelanto') } },
-        { provide: ServiciosPagosService, useValue: { regInicioTransaccionPagoTC: jasmine.createSpy('regInicioTransaccionPagoTC') } },
-        { provide: PopupService, useValue: { changeResetActionMessage: jasmine.createSpy('changeResetActionMessage'), changeMessage: jasmine.createSpy('changeMessage') } },
-        { provide: PagarProductoCompraService, useValue: { pagarProductoCompra: jasmine.createSpy('pagarProductoCompra') } },
-        { provide: MethodsService, useValue: methodsServiceMock },
-        { provide: ObtenerMetodosPagoService, useValue: ompMock },
-        { provide: GlobalObjectService, useValue: { callbackUrl: '', savePortalComprasMotorPagosCallbackUrl: jasmine.createSpy('savePortalComprasMotorPagosCallbackUrl') } },
-        { provide: EnviarTokenService, useValue: { validarTokenxSMS: jasmine.createSpy('validarTokenxSMS') } },
-        { provide: RegistrarLogService, useValue: { registrarLogSP: jasmine.createSpy('registrarLogSP') } },
-        { provide: UiServiceService, useValue: { openPopup: jasmine.createSpy('openPopup') } },
-        { provide: DataLayerService, useValue: dataLayerMock },
-        { provide: WefClientService, useValue: {} },
-        { provide: SessionService, useValue: sessionServiceMock }
-      ],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-      .overrideComponent(ConfirmacionComponent, {
-        set: { template: '' }
-      })
-      .compileComponents();
-  }));
+    pagoMock = {
+      flujoPago: jasmine.createSpy('flujoPago')
+    };
+    (window as any).pago = pagoMock;
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ConfirmacionComponent);
-    component = fixture.componentInstance;
+    sessionStorage.clear();
+
+    component = new ConfirmacionComponent(
+      new FormBuilder(),
+      routerMock,
+      servicioCompartidoMock as ServicioCompartidoService,
+      confirmarAdelantoServiceMock as ConfirmarAdelantoService,
+      popupServiceMock as PopupService,
+      pagarProductoCompraServiceMock as PagarProductoCompraService,
+      wcmServiceMock as WcmService,
+      servicioPagoMock as ServiciosPagosService,
+      servicioCompartidoExitoMock as ServicioCompartidoExitoService,
+      methodsServiceMock as MethodsService,
+      new DatePipe('es-PE'),
+      new SlicePipe(),
+      new DecimalPipe('es-PE'),
+      ompMock as ObtenerMetodosPagoService,
+      goMock as GlobalObjectService,
+      enviarTokenServiceMock as EnviarTokenService,
+      logSPMock as RegistrarLogService,
+      uiServiceMock as UiServiceService,
+      dataLayerMock as DataLayerService,
+      {} as WefClientService,
+      sessionServiceMock as SessionService
+    );
 
     component.seleccionData = {
       metodoSeleccionada: {
@@ -159,7 +212,8 @@ describe('ConfirmacionComponent', () => {
         cantidad: '10',
         simboloMoneda: 'S/',
         vigencia: '7',
-        isProductPrestame: false
+        isProductPrestame: false,
+        flagPontis: '0'
       },
       categoriaSeleccionada: {
         codCategoria: '1',
@@ -173,7 +227,7 @@ describe('ConfirmacionComponent', () => {
       }
     };
 
-    component.creditoSaldo = {};
+    component.creditoSaldo = {} as any;
     component.primerPago = '2';
     component.tipoSeccion = 'compras';
     component.isDeepLink = false;
@@ -182,54 +236,478 @@ describe('ConfirmacionComponent', () => {
   });
 
   it('debe inicializar valores base en ngOnInit', () => {
-    fixture.detectChanges();
+    component.ngOnInit();
 
-    expect(component.terminosCargoRecibo).toEqual('cargo_recibo');
-    expect(component.showFooter).toBe(true);
-    expect(component.isIFILTE).toBe(true);
-    expect(component.tipoMetodo).toEqual('2');
-    expect(component.segundoPago).toEqual('2');
-    expect(component.numeroCelular).toEqual('966789703');
+    expect(component.terminosCargoRecibo).toBe('cargo_recibo');
+    expect(component.showFooter).toBeTrue();
+    expect(component.isIFILTE).toBeTrue();
+    expect(component.tipoMetodo).toBe('2');
+    expect(component.segundoPago).toBe('2');
+    expect(component.numeroCelular).toBe('966789703');
+    expect(component.esCargoRecibo).toBeTrue();
     expect(dataLayerMock.gtm_add_payment_info).toHaveBeenCalled();
   });
 
-  it('debe calcular correctamente el costo con IGV', () => {
+  it('ngOnInit debe configurar gift card, recarga y título especial', () => {
+    methodsServiceMock.isCurrentCategoryGiftCard.and.returnValue(true);
+    methodsServiceMock.isFlowPortalRecargas.and.returnValue(true);
+    component.seleccionData.categoriaSeleccionada.codCategoria = '10';
+    component.seleccionData.productoSeleccionado.dedicatoria = {
+      nombre_solicitante: 'Ana',
+      mensaje_opc: 'Hola',
+      nombre_destinatario: 'ana@test.com'
+    };
+    component.seleccionData.metodoSeleccionada = {
+      tipoMetodoPago: '3',
+      codigo: '3',
+      nombre: 'Tarjeta',
+      simboloMoneda: 'S/',
+      fechaCompra: '2099-12-01 00:00:00.0',
+      idMetodoPago: '3'
+    };
+
+    component.ngOnInit();
+
+    expect(component.title).toBe('Confirma tu recarga');
+    expect(component.labelComprarTC).toBe('Recargar');
+    expect(component.infoBoxPairs.length).toBe(4);
+    expect(component.seleccionData.giftCardPersonalizationData.de).toBe('Ana');
+    expect(component.seleccionData.giftCardPersonalizationData.mensaje).toBe('Hola');
+    expect(component.seleccionData.giftCardPersonalizationData.para).toBe('ana@test.com');
+  });
+
+  it('getCostoConIGVValue debe formatear precio con dos decimales', () => {
     const value = (component as any).getCostoConIGVValue();
-    expect(value).toEqual('S/10.00');
+    expect(value).toBe('S/10.00');
   });
 
-  it('debe retornar el numero de paso 4 cuando no es recarga ni roaming', () => {
-    const value = (component as any).getNumeroPaso();
-    expect(value).toEqual('4');
+  it('getTipoRoaming y getNumeroPaso deben retornar valores correctos', () => {
+    expect((component as any).getTipoRoaming()).toBe('');
+    expect((component as any).getNumeroPaso()).toBe('4');
+
+    methodsServiceMock.isFlowPortalRecargas.and.returnValue(true);
+    expect((component as any).getNumeroPaso()).toBe('3');
+
+    methodsServiceMock.isFlowPortalRecargas.and.returnValue(false);
+    component.seleccionData.categoriaSeleccionada.idCategoriaDeCompra = '7';
+    component.seleccionData.productoSeleccionado.vigencia = '30';
+    expect((component as any).getTipoRoaming()).toBe('30');
+    expect((component as any).getNumeroPaso()).toBe('6');
   });
 
-  it('debe construir getrequestFinTransaccion con datos de sesion y pivot', () => {
-    const request = component.getrequestFinTransaccion('ORD001', 'TOKEN001', 'correo@test.com');
+  it('volver debe resetear métodos de pago y emitir cierre', () => {
+    spyOn(component.cerrarConfirmacion, 'emit');
 
-    expect(request.numeroOrden).toEqual('ORD001');
-    expect(request.objeto).toEqual('TOKEN001');
-    expect(request.emailNotificacion).toEqual('test@correo.com');
-    expect(request.flagPivot).toEqual('1');
-    expect(request.idSesion).toEqual('SESSION_TEST');
-    expect(request.productoServicioBeneficiario).toEqual('51966789703');
-    expect(request.identificadorUsuarioRequest.tipoDocumento).toEqual('DNI');
-    expect(request.identificadorUsuarioRequest.numeroDocumento).toEqual('12345678');
-    expect(request.notificacionBeneficiario.emailBeneficiario).toEqual('test@correo.com');
+    component.volver();
+
+    expect(popupServiceMock.changeResetActionMessage).toHaveBeenCalledWith('reset_metodo');
+    expect(component.cerrarConfirmacion.emit).toHaveBeenCalledWith(false);
   });
 
-  it('debe construir getrequestComprasyPagos para otras compras', () => {
-    const request = component.getrequestComprasyPagos(
-      Constantes.WPSIndicadorRequest.value.indicadorOtrasCompras,
-      ''
+  it('abreTerminos, abreTerminosCargo, aceptarTYC y cerrarTYC deben actualizar flags', () => {
+    servicioCompartidoMock.isRecargas.and.returnValue(true);
+    component.abreTerminos();
+    expect(dataLayerMock.gtm_Event_term).toHaveBeenCalledWith('recargas_confirmacion_pago_click', 'terminos y condiciones');
+    expect(component.mostrarTYC).toBeTrue();
+
+    component.abreTerminosCargo();
+    expect(component.mostrarTYCCargoRecibo).toBeTrue();
+
+    component.aceptarTYC();
+    expect(component.terminosAceptados).toBeTrue();
+    expect(component.mostrarTYC).toBeFalse();
+    expect(component.mostrarTYCCargoRecibo).toBeFalse();
+
+    component.mostrarTYC = true;
+    component.cerrarTYC();
+    expect(component.mostrarTYC).toBeFalse();
+  });
+
+  it('estadoTermino debe alternar término y enviar eventos según origen', () => {
+    component.isExpress = true;
+    component.estadoTermino();
+    expect(dataLayerMock.gtm_Event_check_express).toHaveBeenCalledWith(
+      'compras_confirmacion_pago_change',
+      'acepto los terminos y condiciones',
+      'on',
+      'express'
+    );
+    expect(component.terminosAceptados).toBeTrue();
+
+    component.estadoTermino();
+    expect(dataLayerMock.gtm_Event_check_express).toHaveBeenCalledWith(
+      'compras_confirmacion_pago_change',
+      'acepto los terminos y condiciones',
+      'off',
+      'express'
     );
 
-    expect(request.codigoCategoria).toEqual('1');
-    expect(request.idCategoriaDeCompra).toEqual('1');
-    expect(request.idProductoDeCompra).toEqual('1001');
-    expect(request.idMetodoPago).toEqual('2');
-    expect(request.codTipoLinea).toEqual('1');
-    expect(request.identificadorUsuarioRequest.email).toEqual('test@correo.com');
-    expect(request.identificadorUsuarioRequest.tipoDocumento).toEqual('DNI');
-    expect(request.identificadorUsuarioRequest.numeroDocumento).toEqual('12345678');
+    component.isExpress = false;
+    component.isDeepLink = true;
+    component.terminosAceptados = false;
+    component.estadoTermino();
+    expect(dataLayerMock.gtm_Event_check_express).toHaveBeenCalledWith(
+      'compras_confirmacion_pago_change',
+      'acepto los terminos y condiciones',
+      'on',
+      'deeplink'
+    );
+
+    component.isDeepLink = false;
+    servicioCompartidoMock.isRecargas.and.returnValue(true);
+    component.terminosAceptados = false;
+    component.estadoTermino();
+    expect(dataLayerMock.gtm_Event_check).toHaveBeenCalledWith(
+      'recargas_confirmacion_pago_change',
+      'acepto los terminos y condiciones',
+      'on'
+    );
+  });
+
+  it('mostrarPopupUps y abrirUps deben abrir popup y resetear loading', () => {
+    component.mostrarLoading = true;
+    component.mostrarPopupUps('Mensaje error', 'Titulo error');
+
+    expect(uiServiceMock.openPopup).toHaveBeenCalledWith(jasmine.objectContaining({
+      content: 'Mensaje error',
+      title: 'Titulo error',
+      mainButtonBehavior: ButtonBehavior.Reload
+    }));
+    expect(component.mostrarLoading).toBeFalse();
+
+    component.abrirUps();
+    expect(uiServiceMock.openPopup).toHaveBeenCalled();
+  });
+
+  it('requesConfirmarCompraExitosa debe delegar datos al servicio compartido de éxito', () => {
+    component.requesConfirmarCompraExitosa({ numeroOperacion: 'OP1' } as any);
+
+    expect(servicioCompartidoExitoMock.actualizarDatos).toHaveBeenCalled();
+  });
+
+  it('getrequestFinTransaccion debe construir request con datos de sesión, notificación y pivot', () => {
+    const request = component.getrequestFinTransaccion('ORD001', 'TOKEN001', 'correo@test.com');
+
+    expect(request.numeroOrden).toBe('ORD001');
+    expect(request.objeto).toBe('TOKEN001');
+    expect(request.emailNotificacion).toBe('test@correo.com');
+    expect(request.flagPivot).toBe('1');
+    expect(request.idSesion).toBe('SESSION_TEST');
+    expect(request.productoServicioBeneficiario).toBe('51966789703');
+    expect(request.identificadorUsuarioRequest.tipoDocumento).toBe('DNI');
+    expect(request.identificadorUsuarioRequest.numeroDocumento).toBe('12345678');
+    expect(request.notificacionBeneficiario.emailBeneficiario).toBe('test@correo.com');
+    expect(request.channelCode).toBe('23');
+    expect(request.codigoCanal).toBe('3');
+  });
+
+  it('getMarketActivity y catHasWCM deben responder según datos', () => {
+    expect((component as any).getMarketActivity()).toBeNull();
+    component.seleccionData.productoSeleccionado.flagPontis = '1';
+    expect((component as any).getMarketActivity()).toBe('1');
+
+    expect((component as any).catHasWCM()).toBeFalsy();
+    component.seleccionData.categoriaSeleccionada.wcm = { urlNotificacion: 'x' };
+    expect((component as any).catHasWCM()).toEqual(component.seleccionData.categoriaSeleccionada.wcm);
+  });
+
+  it('getrequestComprasyPagos debe construir request para ofertas, favoritos, roaming, compraTC y otras compras', () => {
+    let request = component.getrequestComprasyPagos(Constantes.WPSIndicadorRequest.value.indicadorOfertas, 'Z1');
+    expect(request.idCategoria).toBe('1');
+    expect(request.codigoCategoria).toBe('Z1');
+
+    request = component.getrequestComprasyPagos(Constantes.WPSIndicadorRequest.value.indicadorFavoritos, '');
+    expect(request.idCategoria).toBe('966789703');
+    expect(request.codigoCategoria).toBe('51966789703');
+
+    servicioCompartidoMock.tipoVal = Constantes.WPSTipoClic.value.clicPaises;
+    component.seleccionData.categoriaSeleccionada.idCategoriaDeCompra = '7';
+    component.seleccionData.productoSeleccionado.catnId = '8';
+    component.seleccionData.productoSeleccionado.vigencia = '30';
+    sessionStorage.setItem('zone_pais', 'PERU');
+    request = component.getrequestComprasyPagos(Constantes.WPSIndicadorRequest.value.indicadorRoaming, '');
+    expect(request.idCategoriaDeCompra).toBe('8');
+    expect(request.idProductoDeCompra).toBe('1001');
+    expect(request.asuntoCorreoCanje).toBe('PERU');
+    expect(request.vigenciaProducto).toBe('30');
+
+    methodsServiceMock.isFlowPortalRecargas.and.returnValue(true);
+    component.seleccionData.metodoSeleccionada.codigo = Constantes.WPSMediosDePago.tarjetaCredito.codigo;
+    request = component.getrequestComprasyPagos(Constantes.WPSIndicadorRequest.value.indicadorCompraTC, '');
+    expect(request.idProductoDeCompra).toBe('1001');
+    expect(request.idMetodoPago).toBe('2');
+    expect(request.channelCode).toBe('23');
+    expect(request.endpointURI).toBe('/gestionrecargasrs/resources/recargas/registros');
+
+    methodsServiceMock.isFlowPortalRecargas.and.returnValue(false);
+    component.seleccionData.categoriaSeleccionada.wcm = {
+      urlNotificacion: 'url',
+      fechaSorteo: 'fecha',
+      asuntoCorreo: 'asunto',
+      textoNotificacion: 'texto',
+      LinkCondicionesSorteo: 'link'
+    };
+    request = component.getrequestComprasyPagos(Constantes.WPSIndicadorRequest.value.indicadorOtrasCompras, '');
+    expect(request.codigoCategoria).toBe(component.seleccionData.categoriaSeleccionada.codCategoria);
+    expect(request.idProductoDeCompra).toBe('1001');
+    expect(request.notificacionURLImage).toBe('url');
+    expect(request.identificadorUsuarioRequest.email).toBe('test@correo.com');
+  });
+
+  it('getMotorPagosTipoCompra, formatPriceTwoDecimals e isEventosFunc deben cubrir ramas importantes', () => {
+    expect(component.getMotorPagosTipoCompra(Constantes.PC_CATEGORIAS_COMPRA.internet)).toBe(Constantes.MOTOR_PAGOS_TIPOS_COMPRA['PAQUETE MEGAS']);
+    expect(component.getMotorPagosTipoCompra('999')).toBe(Constantes.MOTOR_PAGOS_TIPOS_COMPRA.OTROS);
+
+    expect(component.formatPriceTwoDecimals('10')).toBe('10.00');
+    expect(component.formatPriceTwoDecimals('')).toBe(Constantes.EMPTY_STRING);
+
+    sessionStorage.setItem('eventoEsc', JSON.stringify({ id: 'EV1' }));
+    component.seleccionData.categoriaSeleccionada.codCategoria = Constantes.WPSCategoriasDeCompra.canjeEventosSub1;
+    component.isEventosFunc();
+    expect(component.esEventos).toBeTrue();
+    expect(component.eventoCanje).toEqual({ id: 'EV1' });
+  });
+
+  it('comprar debe guardar favorito y enrutar a hacerCompraTC u otrasCompras según medio', () => {
+    spyOn(component, 'hacerCompraTC');
+    spyOn(component, 'otrasCompras');
+    sessionStorage.clear();
+    component.tipoSeccion = 'favoritos';
+
+    component.seleccionData.metodoSeleccionada.codigo = Constantes.WPSMediosDePago.tarjetaCredito.codigo;
+    component.comprar();
+    expect(sessionStorage.getItem('favMedioPagos')).toBe('2,2');
+    expect(component.hacerCompraTC).toHaveBeenCalled();
+
+    component.seleccionData.metodoSeleccionada.codigo = Constantes.WPSMediosDePago.puntosClaro.codigo;
+    component.comprar();
+    expect(component.otrasCompras).toHaveBeenCalledWith(true);
+
+    component.seleccionData.metodoSeleccionada.codigo = Constantes.WPSMediosDePago.cargarEnRecibo.codigo;
+    component.comprar();
+    expect(component.otrasCompras).toHaveBeenCalledWith(false);
+  });
+
+  it('comprar debe disparar eventos de recarga cuando isRecargas es true', () => {
+    spyOn(component, 'otrasCompras');
+    servicioCompartidoMock.isRecargas.and.returnValue(true);
+    methodsServiceMock.converToArray.and.returnValue([{ nombre: '1 gb' }]);
+
+    component.comprar();
+
+    expect(dataLayerMock.gtm_Event_recargar).toHaveBeenCalled();
+    expect(dataLayerMock.gtm_add_payment_info).toHaveBeenCalled();
+    expect(dataLayerMock.gtm_event_RecargarC).toHaveBeenCalled();
+  });
+
+  it('hacerCompraTC debe abrir flujo de pago cuando regInicioTransaccionPagoTC responde OK', fakeAsync(() => {
+    component.seleccionData.metodoSeleccionada.codigo = Constantes.WPSMediosDePago.tarjetaCredito.codigo;
+    component.seleccionData.metodoSeleccionada.idMetodoPago = '3';
+    component.seleccionData.productoSeleccionado.idMetodoPago = '3';
+    servicioPagoMock.regInicioTransaccionPagoTC.and.returnValue({
+      toPromise: () => Promise.resolve({
+        defaultServiceResponse: { idRespuesta: '0' },
+        numeroOrden: 'ORD123',
+        motorPagosToken: 'TOKEN123'
+      })
+    });
+
+    component.hacerCompraTC();
+    tick();
+
+    expect(servicioCompartidoExitoMock.actualizarDatos).toHaveBeenCalled();
+    expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA)).toBeTruthy();
+    expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION)).toBeTruthy();
+    expect(pagoMock.flujoPago).toHaveBeenCalled();
+  }));
+
+  it('hacerCompraTC debe abrir popup de error cuando regInicioTransaccionPagoTC devuelve idRespuesta != 0 o falla', fakeAsync(() => {
+    servicioPagoMock.regInicioTransaccionPagoTC.and.returnValue({
+      toPromise: () => Promise.resolve({
+        defaultServiceResponse: { idRespuesta: '1' }
+      })
+    });
+
+    component.hacerCompraTC();
+    tick();
+    expect(uiServiceMock.openPopup).toHaveBeenCalled();
+
+    servicioPagoMock.regInicioTransaccionPagoTC.and.returnValue({
+      toPromise: () => Promise.reject({ status: 500 })
+    });
+    component.hacerCompraTC();
+    tick();
+    expect(uiServiceMock.openPopup).toHaveBeenCalled();
+  }));
+
+  it('otrasCompras debe navegar a constancia cuando pagarProductoCompra responde exitosamente', fakeAsync(() => {
+    pagarProductoCompraServiceMock.pagarProductoCompra.and.returnValue({
+      toPromise: () => Promise.resolve({
+        defaultServiceResponse: { idRespuesta: '0' },
+        numeroOperacion: 'OP1'
+      })
+    });
+
+    component.otrasCompras(false);
+    tick();
+    tick(2000);
+
+    expect(servicioCompartidoExitoMock.actualizarDatos).toHaveBeenCalled();
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/confirma', { skipLocationChange: true });
+    expect(component.enProceso).toBeTrue();
+  }));
+
+  it('otrasCompras debe mostrar popups especiales para roaming 17 y 18, y popup genérico en errores', fakeAsync(() => {
+    pagarProductoCompraServiceMock.pagarProductoCompra.and.returnValue({
+      toPromise: () => Promise.resolve({
+        defaultServiceResponse: { idRespuesta: '17' }
+      })
+    });
+
+    component.otrasCompras(false);
+    tick();
+    expect(uiServiceMock.openPopup).toHaveBeenCalledWith(jasmine.objectContaining({
+      title: Constantes.WPSMensajeError.value.ROAMING_TITULO_PAQUETE_VIGENTE
+    }));
+
+    pagarProductoCompraServiceMock.pagarProductoCompra.and.returnValue({
+      toPromise: () => Promise.resolve({
+        defaultServiceResponse: { idRespuesta: '18' }
+      })
+    });
+    component.otrasCompras(false);
+    tick();
+    expect(uiServiceMock.openPopup).toHaveBeenCalledWith(jasmine.objectContaining({
+      title: Constantes.WPSMensajeError.value.mensaje7
+    }));
+
+    spyOn(component, 'abrirUps');
+    pagarProductoCompraServiceMock.pagarProductoCompra.and.returnValue({
+      toPromise: () => Promise.resolve({
+        defaultServiceResponse: { idRespuesta: '99', mensaje: 'otro' }
+      })
+    });
+    component.otrasCompras(false);
+    tick();
+    expect(component.abrirUps).toHaveBeenCalled();
+
+    pagarProductoCompraServiceMock.pagarProductoCompra.and.returnValue({
+      toPromise: () => Promise.reject({ status: 500 })
+    });
+    component.otrasCompras(false);
+    tick();
+    expect(component.abrirUps).toHaveBeenCalled();
+  }));
+
+  it('currentLineIsInWhitelist debe responder según whitelistConfig', () => {
+    wcmServiceMock.whitelistConfig[Constantes.MOTOR_PAGOS_WHITELIST_NODE_ORDER] = {
+      [Constantes.MOTOR_PAGOS_WHITELIST_NODE_NAME]: {
+        state: Constantes.MOTOR_PAGOS_CONSTANTS.MOTORPAGOS_SWITCH_ENABLED
+      }
+    };
+
+    expect(component.currentLineIsInWhitelist(
+      Constantes.MOTOR_PAGOS_WHITELIST_NODE_ORDER,
+      Constantes.MOTOR_PAGOS_WHITELIST_NODE_NAME
+    )).toBeTrue();
+
+    wcmServiceMock.whitelistConfig = {};
+    expect(component.currentLineIsInWhitelist(
+      Constantes.MOTOR_PAGOS_WHITELIST_NODE_ORDER,
+      Constantes.MOTOR_PAGOS_WHITELIST_NODE_NAME
+    )).toBeFalse();
+  });
+
+  it('getrequestConfirmarAdelanto debe construir request con datos del servicio compartido', () => {
+    sessionStorage.setItem('canal', '8');
+    const request = component.getrequestConfirmarAdelanto('ADEL1');
+
+    expect(request.idProductoDeCompra).toBe('ADEL1');
+    expect(request.canalTemporal).toBe('8');
+    expect(request.numeroLinea).toBe('51966789703');
+    expect(request.emailNotificacion).toBe('test@correo.com');
+    expect(request.tmCode).toBe('TM01');
+    expect(request.prepagoCode).toBe('PP01');
+    expect(request.idSesion).toBe('SESSION001');
+  });
+
+  it('confirmarAdelanto debe navegar a confirma cuando respuesta es exitosa y mostrar popup en error', fakeAsync(() => {
+    confirmarAdelantoServiceMock.confirmarAdelanto.and.returnValue({
+      toPromise: () => Promise.resolve({
+        defaultServiceResponse: {
+          idRespuesta: 0,
+          mensaje: 'OK'
+        }
+      })
+    });
+
+    component.confirmarAdelanto('ADEL1');
+    tick();
+    tick(3000);
+
+    expect(servicioCompartidoExitoMock.actualizarDatos).toHaveBeenCalled();
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/confirma', { skipLocationChange: true });
+
+    confirmarAdelantoServiceMock.confirmarAdelanto.and.returnValue({
+      toPromise: () => Promise.resolve({
+        defaultServiceResponse: {
+          idRespuesta: 1,
+          mensaje: 'ERR'
+        }
+      })
+    });
+    component.confirmarAdelanto('ADEL1');
+    tick();
+    expect(uiServiceMock.openPopup).toHaveBeenCalled();
+
+    confirmarAdelantoServiceMock.confirmarAdelanto.and.returnValue({
+      toPromise: () => Promise.reject({ status: 500 })
+    });
+    component.confirmarAdelanto('ADEL1');
+    tick();
+    expect(uiServiceMock.openPopup).toHaveBeenCalled();
+  }));
+
+  it('checkPlaceHolder, cerrarPopUp y enviarSMSToken deben ejecutar sus acciones', () => {
+    component.placeHolder = 'Ingresa código temporal';
+    component.checkPlaceHolder();
+    expect(component.placeHolder).toBeNull();
+    expect(dataLayerMock.gtm_event_cargoRecibo).toHaveBeenCalledWith('compras_confirmacion_pago_click', 'ingrese codigo temporal');
+
+    component.checkPlaceHolder();
+    expect(component.placeHolder).toBe('Ingresa código temporal');
+
+    component.shouldGoBackToCategoriesAfterClosingPopup = true;
+    component.showPopup = true;
+    component.cerrarPopUp(false);
+    expect(component.showPopup).toBeFalse();
+    expect(popupServiceMock.changeMessage).toHaveBeenCalledWith('go_back');
+
+    component.textoForm.controls.telephone.setValue('123456');
+    component.enviarSMSToken();
+    expect(methodsServiceMock.enviarSMSToken).toHaveBeenCalled();
+    expect(dataLayerMock.gtm_event_cargoRecibo).toHaveBeenCalledWith('compras_confirmacion_pago_click', 'intentelo nuevamente');
+  });
+
+  it('comprarAutenticadoNoTC y validarTokenxSMS deben delegar según estado y validez', () => {
+    spyOn(component, 'confirmarAdelanto');
+    spyOn(component, 'comprar');
+    component.isProductPrestame = true;
+
+    component.comprarAutenticadoNoTC();
+    expect(component.confirmarAdelanto).toHaveBeenCalledWith('1001');
+
+    component.isProductPrestame = false;
+    component.comprarAutenticadoNoTC();
+    expect(component.comprar).toHaveBeenCalled();
+
+    component.textoForm.controls.telephone.setValue('123456');
+    enviarTokenServiceMock.validarTokenxSMS.and.returnValue(of(true));
+    component.validarTokenxSMS();
+    expect(enviarTokenServiceMock.validarTokenxSMS).toHaveBeenCalledWith('123456');
+
+    enviarTokenServiceMock.validarTokenxSMS.and.returnValue(of(false));
+    component.validarTokenxSMS();
+    expect(component.textoForm.controls.telephone.errors).toEqual({ incorrect: true });
   });
 });
