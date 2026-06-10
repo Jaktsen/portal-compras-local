@@ -201,7 +201,7 @@ describe('MethodsService', () => {
       scMock.tipoLinea = '2';
       expect(service.esLineaPrepago()).toBeFalse();
 
-      scMock.canal = Constantes.CANALES.MICLARO_APP;
+      scMock.canal = Constantes.CanalesIntegradosMCW[0];
       expect(service.isPortalEmbedded()).toBeTrue();
       scMock.canal = '999';
       expect(service.isPortalEmbedded()).toBeFalse();
