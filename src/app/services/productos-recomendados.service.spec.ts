@@ -49,6 +49,22 @@ describe('ProductosRecomendadosService', () => {
     );
   });
 
+  function buildRequestRecomendado(overrides: any = {}): any {
+    return {
+      msisdn: '999999999',
+      codigocaptcha: '',
+      fuenteIngreso: '',
+      autenticado: '1',
+      tipoLinea: '1',
+      tipoCliente: '1',
+      idCuenta: '134',
+      idRecibo: '134',
+      idSesion: 'SESSION_TEST',
+      tipoPermiso: '1',
+      ...overrides
+    };
+  }
+
   function buildProducto(overrides: any = {}) {
     return {
       idProductoDeCompra: '1001',
@@ -142,7 +158,7 @@ describe('ProductosRecomendadosService', () => {
   });
 
   it('getProductosRecomendados debe poblar listaProductosCompra cuando idRespuesta es 0', (done) => {
-    const requestRecomendado: any = { linea: '999999999' };
+    const requestRecomendado = buildRequestRecomendado();
 
     wcsMock.post.and.returnValue(of(buildResponse()));
 
@@ -159,11 +175,12 @@ describe('ProductosRecomendadosService', () => {
   });
 
   it('getProductosRecomendados debe convertir un objeto único a arreglo', (done) => {
+    const requestRecomendado = buildRequestRecomendado();
     const producto = buildProducto({ idProductoDeCompra: '2001', catvCodCategoria: '1' });
 
     wcsMock.post.and.returnValue(of(buildResponse({ listaProductosDeCompra: producto })));
 
-    service.getProductosRecomendados({}, () => {
+    service.getProductosRecomendados(requestRecomendado, () => {
       expect(service.obtenerRecomendadosResponse.listaProductosCompra.length).toBe(1);
       expect(service.obtenerRecomendadosResponse.listaProductosCompra[0].idProductoDeCompra).toBe('2001');
       done();
@@ -171,6 +188,7 @@ describe('ProductosRecomendadosService', () => {
   });
 
   it('getProductosRecomendados debe aplicar whitelist y remover prestame si la línea no está permitida', (done) => {
+    const requestRecomendado = buildRequestRecomendado();
     wcmServiceMock.whitelistConfig[1] = {
       prestame: {
         state: '1',
@@ -180,7 +198,7 @@ describe('ProductosRecomendadosService', () => {
 
     wcsMock.post.and.returnValue(of(buildResponse()));
 
-    service.getProductosRecomendados({}, () => {
+    service.getProductosRecomendados(requestRecomendado, () => {
       expect(service.obtenerRecomendadosResponse.listaProductosCompra.length).toBe(1);
       expect(service.obtenerRecomendadosResponse.listaProductosCompra[0].catvCodCategoria).toBe('1');
       done();
@@ -188,11 +206,12 @@ describe('ProductosRecomendadosService', () => {
   });
 
   it('getProductosRecomendados debe dejar la lista vacía si idRespuesta es diferente de 0', (done) => {
+    const requestRecomendado = buildRequestRecomendado();
     wcsMock.post.and.returnValue(of(buildResponse({
       defaultServiceResponse: { idRespuesta: '1' }
     })));
 
-    service.getProductosRecomendados({}, () => {
+    service.getProductosRecomendados(requestRecomendado, () => {
       expect(service.obtenerRecomendadosResponse.idRespuesta).toBe('1');
       expect(service.obtenerRecomendadosResponse.listaProductosCompra).toEqual([]);
       done();
@@ -200,11 +219,12 @@ describe('ProductosRecomendadosService', () => {
   });
 
   it('getProductosRecomendados debe dejar lista vacía si listaProductosDeCompra es undefined', (done) => {
+    const requestRecomendado = buildRequestRecomendado();
     wcsMock.post.and.returnValue(of(buildResponse({
       listaProductosDeCompra: undefined
     })));
 
-    service.getProductosRecomendados({}, () => {
+    service.getProductosRecomendados(requestRecomendado, () => {
       expect(service.obtenerRecomendadosResponse.idRespuesta).toBe('0');
       expect(service.obtenerRecomendadosResponse.listaProductosCompra).toEqual([]);
       done();
@@ -212,12 +232,13 @@ describe('ProductosRecomendadosService', () => {
   });
 
   it('getProductosRecomendados debe entrar al catch de procesamiento si la respuesta viene mal formada', (done) => {
+    const requestRecomendado = buildRequestRecomendado();
     wcsMock.post.and.returnValue(of({} as any));
 
     service.obtenerRecomendadosResponse.idRespuesta = 'PREVIO';
     service.obtenerRecomendadosResponse.listaProductosCompra = ['algo'];
 
-    service.getProductosRecomendados({}, () => {
+    service.getProductosRecomendados(requestRecomendado, () => {
       expect(service.obtenerRecomendadosResponse.idRespuesta).toBeNull();
       expect(service.obtenerRecomendadosResponse.listaProductosCompra).toEqual([]);
       done();
@@ -225,11 +246,12 @@ describe('ProductosRecomendadosService', () => {
   });
 
   it('getProductosRecomendados debe marcar errorService cuando el servicio falla', (done) => {
+    const requestRecomendado = buildRequestRecomendado();
     wcsMock.post.and.returnValue(throwError({ status: 500 }));
 
     service.obtenerRecomendadosResponse.errorService = false;
 
-    service.getProductosRecomendados({}, () => {
+    service.getProductosRecomendados(requestRecomendado, () => {
       expect(service.obtenerRecomendadosResponse.errorService).toBeTrue();
       done();
     });
@@ -237,7 +259,8 @@ describe('ProductosRecomendadosService', () => {
 
   it('actualShowRecommended$ debe reflejar el valor actualizado por setActualShowRecommended$', (done) => {
     const emittedValues: boolean[] = [];
-    const sub = service.actualShowRecommended$.subscribe(value => {
+    let sub: any;
+    sub = service.actualShowRecommended$.subscribe(value => {
       emittedValues.push(value);
       if (emittedValues.length === 2) {
         expect(emittedValues[0]).toBeTrue();
