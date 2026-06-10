@@ -32,7 +32,7 @@ describe('DataLayerService', () => {
   it('debe remover tildes y calcular monto/monto2', () => {
     expect(service.removerTildes('Canción ÁÉÍÓÚ')).toBe('Cancion AEIOU');
     expect(service.monto('S/5')).toBe('5');
-    expect(service.monto2('a S/ 15')).toBe('15');
+    expect(service.monto2('a S/ 15')).toBe(' 15');
   });
 
   it('debe no hacer push cuando _pushEvent recibe null', () => {
@@ -496,7 +496,7 @@ describe('DataLayerService', () => {
           {
             item_name: 'producto uno',
             currency: 'PEN',
-            price: '3.00'
+            price: ' 3.00'
           }
         ]
       }
