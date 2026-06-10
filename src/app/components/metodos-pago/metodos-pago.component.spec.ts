@@ -48,7 +48,14 @@ describe('MetodosPagoComponent', () => {
     methodsMock.isFlowPortalRecargas.and.returnValue(false);
     methodsMock.isIFILTE.and.returnValue(false);
     methodsMock.isValidEmail.and.returnValue(true);
-    methodsMock.requestTokenSMS.and.returnValue({ mailCelEnvio: '51999999999' });
+    methodsMock.requestTokenSMS.and.returnValue({
+      mailCelEnvio: '51999999999',
+      codigoSecreto: '',
+      mail: '',
+      contrasena: '',
+      tipoDocumento: 'DNI',
+      numeroDocumento: '12345678'
+    });
     methodsMock.convertTipoMetodoPagoAIndicador.and.returnValue('4');
     methodsMock.isWhitelistSwitchOn.and.returnValue(false);
 
@@ -449,7 +456,7 @@ describe('MetodosPagoComponent', () => {
 
     component.seleccionarMedio(metodo);
 
-    expect(component.omp.medioSeleccionado).toBeUndefined();
+    expect(ompMock.medioSeleccionado).toBeNull();
     expect(component.mandarConfirmacion.emit).not.toHaveBeenCalled();
   });
 
