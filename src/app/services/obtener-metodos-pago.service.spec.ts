@@ -1,725 +1,580 @@
-/*import { ServicioCompartidoService } from './../core/services/servicio-compartido.service';
-import { HttpClientModule } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
-import { WefClientService } from '../core/http/wef-client.service';
-import { MethodsService } from './methods.service';
-import { ObtenerCreditoSaldoProductoService } from './obtener-credito-saldo-producto.service';
-import { default as mockPagoSimple } from '../../assets/mocks/tests/obtenerMetodosDePago/obtenerMetodosPago.json';
-import { default as mockCPNotEnough } from '../../assets/mocks/tests/obtenerMetodosDePago/claroPuntosNoSuficientesPuntos.json';
-import { default as mockCRNotEnoughCred } from '../../assets/mocks/tests/obtenerMetodosDePago/pagoCargoReciboNoSuficienteCredito.json';
-import { default as mockErrorPaqueteIlimitado } from '../../assets/mocks/tests/obtenerMetodosDePago/errorPaqueteIlimitado.json';
-import { default as mockShowSPNotEnough } from '../../assets/mocks/tests/obtenerMetodosDePago/mostrarMensajeSaldoPrepagoInsuf.json';
-import { default as mockNoShowSPNotEnough } from '../../assets/mocks/tests/obtenerMetodosDePago/noMostrarMensajeSaldoPrepagoInsuf.json';
-import { default as mockErrorIDRespuesta } from '../../assets/mocks/tests/obtenerMetodosDePago/errorIdRespuesta.json';
-
+import { of, throwError } from 'rxjs';
 
 import { ObtenerMetodosPagoService } from './obtener-metodos-pago.service';
-import { of, throwError } from 'rxjs';
 import { Constantes } from './constants';
-import { GlobalObjectService } from './global-object.service';
-
-const mockConfigBloqueoWCM = [
-  {
-    Codigos: [
-      {
-        M1: [
-          { codigo: 'BLOQ_ROB', descripcion: 'Bloqueo por Robo' },
-          { codigo: 'BLOQ_PER', descripcion: 'Bloqueo por Perdida' },
-          { codigo: 'BLOQ_FRA', descripcion: 'Bloqueo por Fraude' },
-          { codigo: 'BLOQ_APC', descripcion: 'Bloqueo a Pedido del Cliente' },
-          { codigo: 'BLOQ_PRO', descripcion: 'Bloqueo por Uso Prohibido' },
-          { codigo: 'BLOQ_S20', descripcion: 'Bloqueo S20 x fraude' },
-          { codigo: 'BLOQ_S10', descripcion: 'Bloqueo S10 x fraude ( antes del BL S20)' },
-          { codigo: 'BLOQ_DSC', descripcion: 'Bloqueo por Desconocimiento' }
-        ]
-      },
-      {
-        M2: [
-          { codigo: 'BLOQ_COB', descripcion: 'Bloqueo por Cobranzas' },
-          { codigo: 'BLOQ_FIN', descripcion: 'Bloqueo por Financiamiento' },
-          { codigo: 'BLOQ_SAC', descripcion: 'Bloqueo por SAC' },
-          { codigo: 'BLOQ_SES', descripcion: 'Bloqueo por SES' }
-        ]
-      },
-      {
-        M3: [
-          { codigo: 'BLOQ_LC', descripcion: 'Bloqueo por Límite de Crédito' }
-        ]
-      }
-    ]
-  },
-  {
-    Mensajes: [
-      {
-        titulo: 'La línea ingresada se encuentra bloqueada',
-        mensaje: 'Para ayudarte con el desbloqueo, comunícate con un asesor llamando al <strong>123</strong> ' +
-            'desde un móvil Claro o al <strong>0800 00123</strong> desde un fijo',
-        comment: 'Bloque de PopUp'
-      },
-      {
-        titulo: '',
-        mensaje: 'No puedes cargar la compra a tu recibo debido<br>a que tienes una <strong>deuda pendiente de pago</strong>',
-        comment: 'CR - deuda pendiente '
-      },
-      {
-        titulo: '',
-        mensaje: 'No puedes cargar la compra a tu recibo debido<br>a que has <strong>superado tu límite de crédito</strong>',
-        comment: 'CR - limite de credito'
-      }
-    ]
-  }
-];
+import { WefClientService } from '../core/http/wef-client.service';
+import { MethodsService } from './methods.service';
+import { ServicioCompartidoService } from 'src/app/core/services/servicio-compartido.service';
+import { GlobalObjectService } from 'src/app/services/global-object.service';
+import { ObtenerSaldoGEService } from './obtener-saldo-ge.service';
+import { environment } from 'src/environments/environment';
 
 describe('ObtenerMetodosPagoService', () => {
-  const wefSpy = jasmine.createSpyObj('WefClientService', ['post']);
-  const goSpy = jasmine.createSpyObj('GlobalObjectService', ['getObject']);
-  let wefClientSpy: jasmine.SpyObj<WefClientService>;
-  let goClientSpy: jasmine.SpyObj<GlobalObjectService>;
-  const ocspStub =  {
-    obtenerCreditoSaldoResponse: {
-      creditoSaldo: {
-        lineaCredito: '100',
-        lblSaldoPrepago: 100
-      }
+  let service: ObtenerMetodosPagoService;
+
+  let wefClientMock: jasmine.SpyObj<WefClientService>;
+  let methodsMock: jasmine.SpyObj<MethodsService>;
+  let goMock: jasmine.SpyObj<GlobalObjectService>;
+  let scMock: any;
+  let ocspMock: any;
+
+  const mockConfigBloqueoWCM = [
+    {
+      Codigos: [
+        {},
+        {
+          M2: [
+            { codigo: 'BLOQ_COB', descripcion: 'Bloqueo por cobranzas' }
+          ]
+        },
+        {
+          M3: [
+            { codigo: 'BLOQ_LC', descripcion: 'Bloqueo por límite de crédito' }
+          ]
+        }
+      ]
+    },
+    {
+      Mensajes: [
+        {},
+        {
+          titulo: '',
+          mensaje: 'No puedes cargar la compra a tu recibo debido&lt;br&gt;a que tienes una deuda pendiente'
+        },
+        {
+          titulo: '',
+          mensaje: 'No puedes cargar la compra a tu recibo debido&lt;br&gt;a que superaste tu límite de crédito'
+        }
+      ]
     }
-  };
-  const scStub =  {
-    isIFILTE: false,
-    isAdmin: false,
-    codigoBloqueo: null,
-    isblockCR: false
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [ObtenerMetodosPagoService, MethodsService,
-      { provide: WefClientService, useValue: wefSpy },
-      { provide: ObtenerCreditoSaldoProductoService, useValue: ocspStub },
-      { provide: ServicioCompartidoService, useValue: scStub },
-      { provide: GlobalObjectService, useValue: goSpy }
-    ],
-    imports: [HttpClientModule],
+  ];
+
+  const mockOrdenMetodos = [
+    {
+      tipoCliente: 'POSTPAGO',
+      star: 'STAR_POST',
+      listaMetodosDePago: { 4: 1, 3: 2, 2: 3, 1: 4 }
+    },
+    {
+      tipoCliente: 'PREPAGO',
+      star: 'STAR_PRE',
+      listaMetodosDePago: { 3: 1, 2: 2, 4: 3, 1: 4 }
+    }
+  ];
+
+  beforeEach(() => {
+    wefClientMock = jasmine.createSpyObj('WefClientService', ['post']);
+    methodsMock = jasmine.createSpyObj('MethodsService', [
+      'converToArray',
+      'isProductCanjeEventos',
+      'isFlowPortalRecargas'
+    ]);
+    goMock = jasmine.createSpyObj('GlobalObjectService', ['getObject']);
+
+    methodsMock.converToArray.and.callFake((value: any) => {
+      return Array.isArray(value) ? value : [value];
+    });
+    methodsMock.isProductCanjeEventos.and.returnValue(false);
+    methodsMock.isFlowPortalRecargas.and.returnValue(false);
+
+    goMock.getObject.and.callFake((key: string) => {
+      if (key === 'configBloqueos') {
+        return mockConfigBloqueoWCM;
+      }
+      if (key === 'ordenarMetodos') {
+        return mockOrdenMetodos;
+      }
+      return null;
+    });
+
+    scMock = {
+      isIFILTE: false,
+      isAdmin: false,
+      codigoBloqueo: null,
+      isblockCR: false,
+      msisdn: '999999999',
+      tipoLinea: '1',
+      tipoCliente: '1',
+      tipoDocumento: 'DNI',
+      numeroDocumento: '12345678',
+      idSesion: 'SESSION_TEST',
+      canal: '1',
+      pivot: '0',
+      codigoPlanTarifario: 'PLAN001',
+      codigoPlanComercial: 'COM001'
+    };
+
+    ocspMock = {};
+
+    service = new ObtenerMetodosPagoService(
+      wefClientMock,
+      methodsMock,
+      scMock as ServicioCompartidoService,
+      ocspMock as ObtenerSaldoGEService,
+      goMock
+    );
+  });
+
+  function buildMetodoPago(overrides: any = {}) {
+    return {
+      idMetodoPago: '1',
+      tipoMetodoPago: '1',
+      nombre: 'Claro Puntos',
+      fechaVigencia: '2099-12-31 00:00:00.0',
+      fechaCompra: '2099-12-01 00:00:00.0',
+      precioMoneda: '10',
+      simboloMoneda: 'S/',
+      cantidad: '10',
+      unidadCantidad: 'MB',
+      estado: '1',
+      totalClaroPuntos: '100',
+      flagMuestraTerminosCondiciones: false,
+      ...overrides
+    };
   }
-  ));
 
-  function validar(metodoPago, mock) {
-    expect(metodoPago.response.nombre).toEqual(mock.nombre);
-    expect(metodoPago.response.codigo).toEqual(mock.tipoMetodoPago);
-    expect(metodoPago.response.idMetodoPago).toEqual(mock.tipoMetodoPago);
-    expect(metodoPago.response.fechaVigencia).toEqual(mock.fechaVigencia);
-    expect(metodoPago.response.fechaCompra).toEqual(mock.fechaCompra);
-    expect(metodoPago.response.precioMoneda).toEqual(mock.precioMoneda);
-    expect(metodoPago.response.simboloMoneda).toEqual(mock.simboloMoneda);
-    expect(metodoPago.response.cantidad).toEqual(mock.cantidad);
-    expect(metodoPago.response.unidadCantidad).toEqual(mock.unidadCantidad);
-
-    expect(metodoPago.estado).toEqual(mock.estado);
+  function buildProducto(overrides: any = {}) {
+    return {
+      idProductoDeCompra: '1001',
+      codTipoLinea: '1',
+      catvCodCategoria: '1',
+      idTipoLinea: '',
+      codigoProducto: 'COD001',
+      dynamicProductFlux: false,
+      precioMoneda: '10',
+      vigencia: 5,
+      ...overrides
+    };
   }
-  it('should obtain los metodos de pago para un producto generico', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
 
-    goClientSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goClientSpy.getObject.and.returnValue(mockConfigBloqueoWCM);
-    service.configBloqueos = goClientSpy.getObject('configBloqueos');
-
-    console.log('dataerronea', JSON.stringify(mockPagoSimple));
-    const wefObtenerMetodosPagoMock = JSON.parse(JSON.stringify(mockPagoSimple));
-    console.log('eeee', wefObtenerMetodosPagoMock);
-    wefClientSpy.post.and.returnValue(of(wefObtenerMetodosPagoMock));
-    expect(service).toBeTruthy();
-    const productoSeleccionado = {
-      codTipoLinea: '1',
-      idProductoDeCompra: '1223',
-      catvCodCategoria: '12222'
+  function buildResponse(listaMetodoPago: any[], idRespuesta: string = '0', flagPaqueteIlimitado: boolean = false) {
+    return {
+      defaultServiceResponse: {
+        idRespuesta,
+        flagPaqueteIlimitado
+      },
+      listaMetodoPago
     };
-    service.obtenerMetodosDePago(productoSeleccionado).subscribe(res => {
-      expect(res.idRespuesta).toEqual(wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta);
-      expect(res.listMetodoPago.length).toEqual(4);
-      // tests por cada metodo de pago
-      res.listMetodoPago.forEach((metodoPago) => {
-        if (metodoPago.tipoMetodoPago == Constantes.WPSMediosDePago.puntosClaro.codigo) {
-          expect(metodoPago.response).not.toBeNull();
-          expect(metodoPago.medioClaroPuntos).not.toBeNull();
-          expect(metodoPago.medioClaroPuntos.response).toEqual(metodoPago.response);
+  }
 
-          const mockClaroPuntos = wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.listaMetodoPago
-              .filter(m => m.nombre == 'Claro Puntos')[0];
-          expect(metodoPago.medioClaroPuntos.idMetodoPago).toEqual(mockClaroPuntos.idMetodoPago);
-          expect(metodoPago.medioClaroPuntos.nombre).toEqual(mockClaroPuntos.nombre);
-          expect(metodoPago.medioClaroPuntos.precioPuntos).toEqual(mockClaroPuntos.precioMoneda);
-          expect(metodoPago.medioClaroPuntos.cantidad).toEqual(mockClaroPuntos.cantidad);
-          expect(metodoPago.medioClaroPuntos.claroPuntos).toEqual(mockClaroPuntos.totalClaroPuntos);
+  it('debe crear el servicio y cargar configBloqueos y ordenarMetodos desde GlobalObjectService', () => {
+    expect(service).toBeTruthy();
+    expect(goMock.getObject).toHaveBeenCalledWith('configBloqueos');
+    expect(goMock.getObject).toHaveBeenCalledWith('ordenarMetodos');
+    expect(service.configBloqueos).toEqual(mockConfigBloqueoWCM);
+    expect(service.listaOrdenadaMetodoPago).toEqual(mockOrdenMetodos);
+  });
 
-          validar(metodoPago, mockClaroPuntos);
+  it('debe ordenar metodos de pago y dejar deshabilitados al final', () => {
+    const listMetodoPago = [
+      { nombre: 'Claro Puntos', tipoMetodoPago: '1', estado: '1' },
+      { nombre: 'Saldo de Recarga', tipoMetodoPago: '4', estado: '1' },
+      { nombre: 'Tarjeta', tipoMetodoPago: '3', estado: '1' },
+      { nombre: 'Cargo en Recibo', tipoMetodoPago: '2', estado: '0' }
+    ];
 
+    const ordered = service.ordenarMetodosPago(listMetodoPago, { 3: 1, 2: 2, 4: 3, 1: 4 });
 
-        }
-        if (metodoPago.tipoMetodoPago == Constantes.WPSMediosDePago.cargarEnRecibo.codigo) {
-          expect(metodoPago.response).not.toBeNull();
-          expect(metodoPago.medioPagarRecibo).not.toBeNull();
-          expect(metodoPago.medioPagarRecibo.response).toEqual(metodoPago.response);
+    expect(ordered[0].tipoMetodoPago).toBe('3');
+    expect(ordered[1].tipoMetodoPago).toBe('4');
+    expect(ordered[2].tipoMetodoPago).toBe('1');
+    expect(ordered[3].tipoMetodoPago).toBe('2');
+  });
 
-          const mockCargoRecibo = wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.listaMetodoPago
-              .filter(m => m.nombre == 'Cargo en Recibo')[0];
-          console.log('mockCargoRecibo', mockCargoRecibo);
-          expect(metodoPago.medioPagarRecibo.mensaje).toEqual(Constantes.mensajes.metodo_pago_cargo_recibo_mensaje);
-          expect(metodoPago.medioPagarRecibo.idMetodoPago).toEqual(mockCargoRecibo.idMetodoPago);
-          expect(metodoPago.medioPagarRecibo.nombre).toEqual(mockCargoRecibo.nombre);
-          expect(metodoPago.medioPagarRecibo.verTerminos).toEqual(mockCargoRecibo.flagMuestraTerminosCondiciones);
+  it('debe retornar error generico cuando post falla', (done) => {
+    wefClientMock.post.and.returnValue(throwError({ status: 500 }));
 
-          validar(metodoPago, mockCargoRecibo);
-
-        }
-        if (metodoPago.tipoMetodoPago == Constantes.WPSMediosDePago.tarjetaCredito.codigo) {
-          expect(metodoPago.response).not.toBeNull();
-          expect(metodoPago.medioTarjetaCredito).not.toBeNull();
-          expect(metodoPago.medioTarjetaCredito.response).toEqual(metodoPago.response);
-          console.log('errrrrr', JSON.stringify(metodoPago));
-
-          const mockTC = wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.listaMetodoPago
-              .filter(m => m.nombre == 'Tarjeta de Crédito/Débito')[0];
-          console.log('mockTC', mockTC);
-          expect(metodoPago.medioTarjetaCredito.idMetodoPago).toEqual(mockTC.idMetodoPago);
-          expect(metodoPago.medioTarjetaCredito.nombre).toEqual(mockTC.nombre);
-
-          validar(metodoPago, mockTC);
-
-        }
-        if (metodoPago.tipoMetodoPago == Constantes.WPSMediosDePago.saldoPrepago.codigo) {
-          expect(metodoPago.response).not.toBeNull();
-          expect(metodoPago.medioSaldoPrepago).not.toBeNull();
-          expect(metodoPago.medioSaldoPrepago.response).toEqual(metodoPago.response);
-
-          const mockTC = wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.listaMetodoPago
-              .filter(m => m.nombre == 'Saldo de Recarga')[0];
-          expect(metodoPago.medioSaldoPrepago.idMetodoPago).toEqual(mockTC.idMetodoPago);
-          expect(metodoPago.medioSaldoPrepago.nombre).toEqual(mockTC.nombre);
-
-          validar(metodoPago, mockTC);
-
-        }
-      });
-
-      //  //ordenar leyenda tc 3 claro puntos 1 recibo 2 saldo recarga 4
-      //  listMetodoPago= this.ordenarMetodosPago(listMetodoPago,{ 3: 1, 2: 2, 4: 3, 1: 4 });
-      let i = 0;
-      res.listMetodoPago.forEach(metodoPago => {
-        if (i == 0) {
-          expect(metodoPago.tipoMetodoPago).toEqual(Constantes.WPSMediosDePago.tarjetaCredito.codigo);
-        } else if (i == 1) {
-          expect(metodoPago.tipoMetodoPago).toEqual(Constantes.WPSMediosDePago.cargarEnRecibo.codigo);
-        } else if (i == 2) {
-          expect(metodoPago.tipoMetodoPago).toEqual(Constantes.WPSMediosDePago.saldoPrepago.codigo);
-        } else if (i == 3) {
-          expect(metodoPago.tipoMetodoPago).toEqual(Constantes.WPSMediosDePago.puntosClaro.codigo);
-        }
-        i++;
-      });
-
+    service.obtenerMetodosDePago(buildProducto(), '100').subscribe((res: any) => {
+      expect(res.idRespuesta).toBe(Constantes.obtenerMegodosPago_GenericErrorCode);
+      expect(res.listMetodoPago).toEqual([]);
+      expect(res.flagPaqueteIlimitado).toBe(false);
+      expect(res.tipoMetodoPagoStar).toBe('');
+      done();
     });
   });
-  it('should obtain solo 1 metodo saldo prepago para un producto pontis', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
 
-    goClientSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goClientSpy.getObject.and.returnValue(mockConfigBloqueoWCM);
-    service.configBloqueos = goClientSpy.getObject('configBloqueos');
-
-
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const wefObtenerMetodosPagoMock = JSON.parse(JSON.stringify(mockPagoSimple));
-    wefClientSpy.post.and.returnValue(of(wefObtenerMetodosPagoMock));
-    expect(service).toBeTruthy();
-    const productoSeleccionado = {
-      codTipoLinea: '1',
-      idProductoDeCompra: '1223',
-      catvCodCategoria: Constantes.WPSCategoriasDeCompra.pontis
-    };
-    service.obtenerMetodosDePago(productoSeleccionado).subscribe(res => {
-      console.log('RES........' + JSON.stringify(res));
-      expect(res.idRespuesta).toEqual(wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta);
-      expect(res.listMetodoPago.length).toEqual(1);
-      expect(res.listMetodoPago[0].tipoMetodoPago).toEqual(Constantes.WPSMediosDePago.saldoPrepago.codigo);
-      // tests por cada metodo de pago
-      res.listMetodoPago.forEach((metodoPago) => {
-        if (metodoPago.tipoMetodoPago == Constantes.WPSMediosDePago.saldoPrepago.codigo) {
-          expect(metodoPago.response).not.toBeNull();
-          expect(metodoPago.medioSaldoPrepago).not.toBeNull();
-          expect(metodoPago.medioSaldoPrepago.response).toEqual(metodoPago.response);
-
-          const mockTC = wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.listaMetodoPago[1];
-          expect(metodoPago.medioSaldoPrepago.idMetodoPago).toEqual(mockTC.idMetodoPago);
-          expect(metodoPago.medioSaldoPrepago.nombre).toEqual(mockTC.nombre);
-
-          validar(metodoPago, mockTC);
-
-        }
-      });
-
-    });
-  });
-  it('should obtain 3 metodos salvo cargo en recibo para un producto exclusivo online y prepago', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-
-    goClientSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goClientSpy.getObject.and.returnValue(mockConfigBloqueoWCM);
-    service.configBloqueos = goClientSpy.getObject('configBloqueos');
-
-
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const wefObtenerMetodosPagoMock = JSON.parse(JSON.stringify(mockPagoSimple));
-    wefClientSpy.post.and.returnValue(of(wefObtenerMetodosPagoMock));
-    expect(service).toBeTruthy();
-    const productoSeleccionado = {
-      codTipoLinea: '1',
-      idProductoDeCompra: '1223',
-      catvCodCategoria: Constantes.WPSCategoriasDeCompra.paquetesExclusivosOnline
-    };
-    service.obtenerMetodosDePago(productoSeleccionado).subscribe(res => {
-      expect(res.idRespuesta).toEqual(wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta);
-      expect(res.listMetodoPago.length).toEqual(3);
-      const exclusivoOnlineMetodosPago = [
-        Constantes.WPSMediosDePago.saldoPrepago.codigo,
-        Constantes.WPSMediosDePago.puntosClaro.codigo,
-        Constantes.WPSMediosDePago.tarjetaCredito.codigo
-      ];
-      expect(exclusivoOnlineMetodosPago.includes(res.listMetodoPago[0].tipoMetodoPago)).toBeTruthy();
-      expect(exclusivoOnlineMetodosPago.includes(res.listMetodoPago[1].tipoMetodoPago)).toBeTruthy();
-      expect(exclusivoOnlineMetodosPago.includes(res.listMetodoPago[2].tipoMetodoPago)).toBeTruthy();
-
-    });
-  });
-  it('should obtain 1 metodo solo claro puntos para un producto canje eventos', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const wefObtenerMetodosPagoMock = JSON.parse(JSON.stringify(mockPagoSimple));
-    service.configBloqueos = mockConfigBloqueoWCM;
-    wefClientSpy.post.and.returnValue(of(wefObtenerMetodosPagoMock));
-    expect(service).toBeTruthy();
-    const productoSeleccionado = {
-      codTipoLinea: '1',
-      idProductoDeCompra: '1223',
-      catvCodCategoria: Constantes.WPSCategoriasDeCompra.canjeEventosSub1
-    };
-    service.obtenerMetodosDePago(productoSeleccionado).subscribe(res => {
-      expect(res.idRespuesta).toEqual(wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta);
-      expect(res.listMetodoPago.length).toEqual(1);
-      expect(res.listMetodoPago[0].tipoMetodoPago).toEqual(Constantes.WPSMediosDePago.puntosClaro.codigo);
-    });
-  });
-  it('should obtain 0 metodo cuando idRespuesta y dpIdRespuesta no son zero', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-
-    goClientSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goClientSpy.getObject.and.returnValue(mockConfigBloqueoWCM);
-    service.configBloqueos = goClientSpy.getObject('configBloqueos');
-
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const wefObtenerMetodosPagoMock = mockErrorIDRespuesta;
-    wefClientSpy.post.and.returnValue(of(wefObtenerMetodosPagoMock));
-    expect(service).toBeTruthy();
-    const productoSeleccionado = {
-      codTipoLinea: '1',
-      idProductoDeCompra: '1223',
-      catvCodCategoria: '1111'
-    };
-    service.obtenerMetodosDePago(productoSeleccionado).subscribe(res => {
-      expect(res.idRespuesta).toEqual(wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta);
-      expect(res.listMetodoPago.length).toEqual(0);
-    });
-  });
-  it('should obtain 0 metodo cuando hay error 500 de servidor', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-
-    goClientSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goClientSpy.getObject.and.returnValue(mockConfigBloqueoWCM);
-    service.configBloqueos = goClientSpy.getObject('configBloqueos');
-
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    wefClientSpy.post.and.returnValue(throwError({ status: 500 }));
-
-    expect(service).toBeTruthy();
-    const productoSeleccionado = {
-      codTipoLinea: '1',
-      idProductoDeCompra: '1223',
-      catvCodCategoria: '1111'
-    };
-    service.obtenerMetodosDePago(productoSeleccionado).subscribe(res => {
-      expect(res.idRespuesta).toEqual(Constantes.obtenerMegodosPago_GenericErrorCode);
-      expect(res.listMetodoPago.length).toEqual(0);
-    });
-  });
-  it('should disable enabled claro puntos when there are not enough puntos for non canje eventos product', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-
-    goClientSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goClientSpy.getObject.and.returnValue(mockConfigBloqueoWCM);
-    service.configBloqueos = goClientSpy.getObject('configBloqueos');
-
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const wefObtenerMetodosPagoMock = mockCPNotEnough;
-
-
-    wefClientSpy.post.and.returnValue(of(wefObtenerMetodosPagoMock));
-    expect(service).toBeTruthy();
-    const productoSeleccionado = {
-      codTipoLinea: '1',
-      idProductoDeCompra: '1223',
-      catvCodCategoria: '1111'
-    };
-    service.obtenerMetodosDePago(productoSeleccionado).subscribe(res => {
-      console.log('error list', res.listMetodoPago);
-      expect(res.idRespuesta).toEqual(wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta);
-      const claroPuntosMetodo = res.listMetodoPago
-          .filter(metodoPago => metodoPago.tipoMetodoPago == Constantes.WPSMediosDePago.puntosClaro.codigo)[0];
-      expect(claroPuntosMetodo.estado).toEqual('0');
-      expect(claroPuntosMetodo.customErrorPopup.showError).toBeFalsy();
-      expect(claroPuntosMetodo.customErrorPopup.messageTitle).toEqual(Constantes.WPSMensajeError.value.upps);
-      expect(claroPuntosMetodo.customErrorPopup.message).toBe('xyz');
-    });
-  });
-  it('should disable enabled cargo en recibo when there is not enough credit', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-
-    goClientSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goClientSpy.getObject.and.returnValue(mockConfigBloqueoWCM);
-    service.configBloqueos = goClientSpy.getObject('configBloqueos');
-
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const wefObtenerMetodosPagoMockJsonFile = mockCRNotEnoughCred;
-    const wefObtenerMetodosPagoMock =    JSON.parse(JSON.stringify( wefObtenerMetodosPagoMockJsonFile));
-
-
-    wefClientSpy.post.and.returnValue(of(wefObtenerMetodosPagoMock));
-    expect(service).toBeTruthy();
-    const productoSeleccionado = {
-      codTipoLinea: '1',
-      idProductoDeCompra: '1223',
-      catvCodCategoria: '1111'
-    };
-    service.obtenerMetodosDePago(productoSeleccionado).subscribe(res => {
-      expect(res.idRespuesta).toEqual(wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta);
-      const metodoPago = res.listMetodoPago.filter(met => met.tipoMetodoPago == Constantes.WPSMediosDePago.cargarEnRecibo.codigo)[0];
-      expect(metodoPago.estado).toEqual('0');
-      expect(metodoPago.medioPagarRecibo.mensaje).toEqual(Constantes.mensajes.metodo_pago_cargo_recibo_mensaje);
-    });
-  });
-  it('should prepare ErrorPaqueteIlimitado info for backend disabled TC', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-
-    goClientSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goClientSpy.getObject.and.returnValue(mockConfigBloqueoWCM);
-    service.configBloqueos = goClientSpy.getObject('configBloqueos');
-
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const wefObtenerMetodosPagoMock = JSON.parse(JSON.stringify(mockErrorPaqueteIlimitado));
-
-    const errorPaqueteIlimitadoMessage = 'yyyyyy';
-
-
-    wefClientSpy.post.and.returnValue(of(wefObtenerMetodosPagoMock));
-    expect(service).toBeTruthy();
-    const productoSeleccionado = {
-      codTipoLinea: '1',
-      idProductoDeCompra: '1223',
-      catvCodCategoria: '1111'
-    };
-    service.obtenerMetodosDePago(productoSeleccionado).subscribe(res => {
-      expect(res.idRespuesta).toEqual(wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta);
-      const metodoPago = res.listMetodoPago.filter(met => met.tipoMetodoPago == Constantes.WPSMediosDePago.tarjetaCredito.codigo)[0];
-      expect(metodoPago.estado).toEqual('0');
-      expect(metodoPago.customErrorPopup.showError).toBeTruthy();
-      expect(metodoPago.customErrorPopup.messageTitle).toBe(Constantes.WPSMensajeError.value.atencion);
-      expect(metodoPago.customErrorPopup.message).toBe(errorPaqueteIlimitadoMessage);
-    });
-  });
-  it('should set mostrarMensajeSaldoPrepagoInsuficiente false given haySaldoPrepagoSuficiente, met SP comes enabled and cred is 100',
-      () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-
-    goClientSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goClientSpy.getObject.and.returnValue(mockConfigBloqueoWCM);
-    service.configBloqueos = goClientSpy.getObject('configBloqueos');
-
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const wefObtenerMetodosPagoMock = Object.assign({}, mockNoShowSPNotEnough);
-
-
-
-    wefClientSpy.post.and.returnValue(of(wefObtenerMetodosPagoMock));
-    expect(service).toBeTruthy();
-    const productoSeleccionado = {
-      codTipoLinea: '1',
-      idProductoDeCompra: '1223',
-      catvCodCategoria: '1111'
-    };
-    service.obtenerMetodosDePago(productoSeleccionado).subscribe(res => {
-      expect(res.idRespuesta).toEqual(wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta);
-      const metodoPago = res.listMetodoPago.filter(met => met.tipoMetodoPago == Constantes.WPSMediosDePago.saldoPrepago.codigo)[0];
-      expect(metodoPago.estado).toEqual('1');
-      expect(metodoPago.mostrarMensajeSaldoPrepagoInsuficiente).toBeFalsy();
-    });
-  });
-  it('should set mostrarMensajeSaldoPrepagoInsuficiente true given no haySaldoPrepagoSuficiente and met SP comes enabled, cred es 100',
-      () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-
-    goClientSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goClientSpy.getObject.and.returnValue(mockConfigBloqueoWCM);
-    service.configBloqueos = goClientSpy.getObject('configBloqueos');
-
-
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const wefObtenerMetodosPagoMock = JSON.parse(JSON.stringify(mockShowSPNotEnough));
-
-    wefClientSpy.post.and.returnValue(of(wefObtenerMetodosPagoMock));
-    expect(service).toBeTruthy();
-    const productoSeleccionado = {
-      codTipoLinea: '1',
-      idProductoDeCompra: '1223',
-      catvCodCategoria: '1111'
-    };
-    service.obtenerMetodosDePago(productoSeleccionado).subscribe(res => {
-      expect(res.idRespuesta).toEqual(wefObtenerMetodosPagoMock.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta);
-      const metodoPago = res.listMetodoPago.filter(met => met.tipoMetodoPago == Constantes.WPSMediosDePago.saldoPrepago.codigo)[0];
-      console.log(metodoPago);
-      expect(metodoPago.estado).toEqual('0');
-      expect(metodoPago.mostrarMensajeSaldoPrepagoInsuficiente).toBeTruthy();
-    });
-  });
-});
-
-describe('ObtenerMetodosPagoService > getMetodosPagoProductoInformacionLink > categoria SMS', () => {
-  const wefSpy = jasmine.createSpyObj('WefClientService', ['post']);
-
-  let wefClientSpy: jasmine.SpyObj<WefClientService>;
-  const ocspStub =  {
-  };
-  const scStub =  {
-    tipoCliente: '2',
-    tipoLinea: '1'
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [ObtenerMetodosPagoService, MethodsService,
-      { provide: WefClientService, useValue: wefSpy },
-      { provide: ObtenerCreditoSaldoProductoService, useValue: ocspStub },
-      { provide: ServicioCompartidoService, useValue: scStub }
-    ],
-    imports: [HttpClientModule],
-  }));
-  it('should return getMetodosPagoProductoInformacionLink OK', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-    service.configBloqueos = mockConfigBloqueoWCM;
-
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    expect(service.getMetodosPagoProductoInformacionLink( Constantes.WPSCategoriasDeCompra.smsmms))
-        .toEqual('https://www.claro.com.pe/personas/movil/beneficios-adicionales/sms-ilimitado-1sol/');
-  });
-});
-describe('ObtenerMetodosPagoService > getMetodosPagoProductoInformacionLink > linea corporativa', () => {
-  const wefSpy = jasmine.createSpyObj('WefClientService', ['post']);
-  let wefClientSpy: jasmine.SpyObj<WefClientService>;
-  const ocspStub =  {
-  };
-  const scStub =  {
-    tipoCliente: '2',
-    tipoLinea: '2'
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [ObtenerMetodosPagoService, MethodsService,
-      { provide: WefClientService, useValue: wefSpy },
-      { provide: ObtenerCreditoSaldoProductoService, useValue: ocspStub },
-      { provide: ServicioCompartidoService, useValue: scStub }
-    ],
-    imports: [HttpClientModule],
-  }));
-  it('should return getMetodosPagoProductoInformacionLink OK', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    expect(service.getMetodosPagoProductoInformacionLink('categoria'))
-        .toEqual('https://www.claro.com.pe/negocios/movil/recargas/?tab=internet');
-  });
-});
-describe('ObtenerMetodosPagoService > getMetodosPagoProductoInformacionLink > flujo recargas y prepago', () => {
-  const wefSpy = jasmine.createSpyObj('WefClientService', ['post']);
-  let wefClientSpy: jasmine.SpyObj<WefClientService>;
-  const ocspStub =  {
-  };
-  const ms = {
-    isFlowPortalRecargas: () => true
-  };
-  const scStub =  {
-    tipoCliente: '2',
-    tipoLinea: '1',
-    canal: '8',
-    recarga: true
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [ObtenerMetodosPagoService, MethodsService,
-      { provide: WefClientService, useValue: wefSpy },
-      { provide: ObtenerCreditoSaldoProductoService, useValue: ocspStub },
-      { provide: ServicioCompartidoService, useValue: scStub },
-      { provide: MethodsService, useValue: ms }
-    ],
-    imports: [HttpClientModule],
-  }));
-  it('should return getMetodosPagoProductoInformacionLink OK', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    expect(service.getMetodosPagoProductoInformacionLink('categoria'))
-        .toEqual('https://www.claro.com.pe/personas/movil/prepago/?tab=recarga5');
-  });
-});
-describe('ObtenerMetodosPagoService > getMetodosPagoProductoInformacionLink > flujo recargas y no prepago', () => {
-  const wefSpy = jasmine.createSpyObj('WefClientService', ['post']);
-  let wefClientSpy: jasmine.SpyObj<WefClientService>;
-  const ocspStub =  {
-  };
-  const scStub =  {
-    tipoCliente: '1',
-    tipoLinea: '2',
-    canal: '8',
-    recarga: true
-  };
-  const ms = {
-    isFlowPortalRecargas: () => true
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [ObtenerMetodosPagoService, MethodsService,
-      { provide: WefClientService, useValue: wefSpy },
-      { provide: ObtenerCreditoSaldoProductoService, useValue: ocspStub },
-      { provide: ServicioCompartidoService, useValue: scStub },
-      { provide: MethodsService, useValue: ms }
-    ],
-    imports: [HttpClientModule],
-  }));
-  it('should return getMetodosPagoProductoInformacionLink OK', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    expect(service.getMetodosPagoProductoInformacionLink('categoria'))
-        .toEqual('https://www.claro.com.pe/personas/movil/beneficios-adicionales/?tab=postpago');
-  });
-});
-describe('ObtenerMetodosPagoService > ordenarMetodosPago ', () => {
-  const wefSpy = jasmine.createSpyObj('WefClientService', ['post']);
-  let wefClientSpy: jasmine.SpyObj<WefClientService>;
-  const ocspStub =  {
-  };
-  const scStub =  {
-    tipoCliente: '1',
-    tipoLinea: '2',
-    canal: '1',
-    recarga: false
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [ObtenerMetodosPagoService, MethodsService,
-      { provide: WefClientService, useValue: wefSpy },
-      { provide: ObtenerCreditoSaldoProductoService, useValue: ocspStub },
-      { provide: ServicioCompartidoService, useValue: scStub }
-    ],
-    imports: [HttpClientModule],
-  }));
-  it('should return ordenarMetodosPago OK', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-    service.configBloqueos = mockConfigBloqueoWCM;
-
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    let listMetodoPago = [
-      {
+  it('debe obtener y ordenar metodos de pago con respuesta exitosa y flagPaqueteIlimitado', (done) => {
+    const listaMetodoPago = [
+      buildMetodoPago({
+        idMetodoPago: '21',
+        tipoMetodoPago: Constantes.WPSMediosDePago.puntosClaro.codigo,
         nombre: 'Claro Puntos',
-        tipoMetodoPago: '1',
-      },
-      {
-        nombre: 'Saldo de Recarga',
-        tipoMetodoPago: '4'
-      },
-      {
-        nombre: 'Tarjeta de Crédito/Débito',
-        tipoMetodoPago: '3'
-      },
-      {
+        totalClaroPuntos: '100',
+        cantidad: '10'
+      }),
+      buildMetodoPago({
+        idMetodoPago: '2',
+        tipoMetodoPago: Constantes.WPSMediosDePago.cargarEnRecibo.codigo,
         nombre: 'Cargo en Recibo',
-        tipoMetodoPago: '2'
-      }
-    ]
-      ;
-    listMetodoPago = service.ordenarMetodosPago(listMetodoPago, { 3: 1, 2: 2, 4: 3, 1: 4 });
-    let i = 0;
-    listMetodoPago.forEach(metodoPago => {
-      if (i == 0) {
-        expect(metodoPago.nombre).toEqual('Tarjeta de Crédito/Débito');
-      } else if (i == 1) {
-        expect(metodoPago.nombre).toEqual('Cargo en Recibo');
-      } else if (i == 2) {
-        expect(metodoPago.nombre).toEqual('Saldo de Recarga');
-      } else {
-        expect(metodoPago.nombre).toEqual('Claro Puntos');
-      }
-      i++;
+        flagMuestraTerminosCondiciones: true
+      }),
+      buildMetodoPago({
+        idMetodoPago: '3',
+        tipoMetodoPago: Constantes.WPSMediosDePago.tarjetaCredito.codigo,
+        nombre: 'Tarjeta'
+      }),
+      buildMetodoPago({
+        idMetodoPago: '4',
+        tipoMetodoPago: Constantes.WPSMediosDePago.saldoPrepago.codigo,
+        nombre: 'Saldo de Recarga',
+        precioMoneda: '5'
+      })
+    ];
+
+    wefClientMock.post.and.returnValue(of(buildResponse(listaMetodoPago, '0', true)));
+
+    service.obtenerMetodosDePago(buildProducto({ idTipoLinea: '' }), '100').subscribe((res: any) => {
+      expect(res.idRespuesta).toBe('0');
+      expect(res.flagPaqueteIlimitado).toBe('true');
+      expect(res.listMetodoPago.length).toBe(4);
+
+      expect(res.listMetodoPago[0].tipoMetodoPago).toBe(Constantes.WPSMediosDePago.tarjetaCredito.codigo);
+      expect(res.listMetodoPago[1].tipoMetodoPago).toBe(Constantes.WPSMediosDePago.cargarEnRecibo.codigo);
+      expect(res.listMetodoPago[2].tipoMetodoPago).toBe(Constantes.WPSMediosDePago.saldoPrepago.codigo);
+      expect(res.listMetodoPago[3].tipoMetodoPago).toBe(Constantes.WPSMediosDePago.puntosClaro.codigo);
+
+      done();
+    });
+  });
+
+  it('debe filtrar solo saldo prepago para productos pontis', (done) => {
+    const listaMetodoPago = [
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.puntosClaro.codigo,
+        nombre: 'Claro Puntos'
+      }),
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.saldoPrepago.codigo,
+        nombre: 'Saldo de Recarga'
+      }),
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.tarjetaCredito.codigo,
+        nombre: 'Tarjeta'
+      })
+    ];
+
+    wefClientMock.post.and.returnValue(of(buildResponse(listaMetodoPago)));
+
+    service.obtenerMetodosDePago(
+      buildProducto({ catvCodCategoria: Constantes.WPSCategoriasDeCompra.pontis }),
+      '100'
+    ).subscribe((res: any) => {
+      expect(res.listMetodoPago.length).toBe(1);
+      expect(res.listMetodoPago[0].tipoMetodoPago).toBe(Constantes.WPSMediosDePago.saldoPrepago.codigo);
+      done();
+    });
+  });
+
+  it('debe filtrar solo claro puntos para productos canje eventos', (done) => {
+    methodsMock.isProductCanjeEventos.and.returnValue(true);
+
+    const listaMetodoPago = [
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.puntosClaro.codigo,
+        nombre: 'Claro Puntos'
+      }),
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.saldoPrepago.codigo,
+        nombre: 'Saldo de Recarga'
+      }),
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.tarjetaCredito.codigo,
+        nombre: 'Tarjeta'
+      })
+    ];
+
+    wefClientMock.post.and.returnValue(of(buildResponse(listaMetodoPago)));
+
+    service.obtenerMetodosDePago(buildProducto(), '100').subscribe((res: any) => {
+      expect(res.listMetodoPago.length).toBe(1);
+      expect(res.listMetodoPago[0].tipoMetodoPago).toBe(Constantes.WPSMediosDePago.puntosClaro.codigo);
+      done();
+    });
+  });
+
+  it('debe eliminar cargo en recibo para paquetes exclusivos online prepago', (done) => {
+    const listaMetodoPago = [
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.cargarEnRecibo.codigo,
+        nombre: 'Cargo en Recibo'
+      }),
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.tarjetaCredito.codigo,
+        nombre: 'Tarjeta'
+      }),
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.saldoPrepago.codigo,
+        nombre: 'Saldo de Recarga'
+      })
+    ];
+
+    wefClientMock.post.and.returnValue(of(buildResponse(listaMetodoPago)));
+
+    service.obtenerMetodosDePago(
+      buildProducto({
+        catvCodCategoria: Constantes.WPSCategoriasDeCompra.paquetesExclusivosOnline,
+        codTipoLinea: '1'
+      }),
+      '100'
+    ).subscribe((res: any) => {
+      expect(res.listMetodoPago.some((m) => m.tipoMetodoPago === Constantes.WPSMediosDePago.cargarEnRecibo.codigo)).toBeFalse();
+      done();
+    });
+  });
+
+  it('debe ordenar por idTipoLinea y devolver tipoMetodoPagoStar', (done) => {
+    const listaMetodoPago = [
+      buildMetodoPago({
+        tipoMetodoPago: '1',
+        nombre: 'Claro Puntos'
+      }),
+      buildMetodoPago({
+        tipoMetodoPago: '4',
+        nombre: 'Saldo de Recarga'
+      }),
+      buildMetodoPago({
+        tipoMetodoPago: '3',
+        nombre: 'Tarjeta'
+      })
+    ];
+
+    wefClientMock.post.and.returnValue(of(buildResponse(listaMetodoPago)));
+
+    service.obtenerMetodosDePago(
+      buildProducto({ idTipoLinea: 'PREPAGO' }),
+      '100'
+    ).subscribe((res: any) => {
+      expect(res.tipoMetodoPagoStar).toBe('STAR_PRE');
+      expect(res.listMetodoPago[0].tipoMetodoPago).toBe('3');
+      done();
+    });
+  });
+
+  it('debe deshabilitar saldo prepago cuando el credito no alcanza', (done) => {
+    const listaMetodoPago = [
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.saldoPrepago.codigo,
+        nombre: 'Saldo de Recarga',
+        precioMoneda: '20',
+        estado: '1'
+      })
+    ];
+
+    wefClientMock.post.and.returnValue(of(buildResponse(listaMetodoPago)));
+
+    service.obtenerMetodosDePago(buildProducto(), '10').subscribe((res: any) => {
+      const metodo = res.listMetodoPago[0];
+      expect(metodo.estado).toBe('0');
+      expect(metodo.mostrarMensajeSaldoPrepagoInsuficiente).toBeTrue();
+      done();
+    });
+  });
+
+  it('debe mantener saldo prepago habilitado cuando el credito alcanza', (done) => {
+    const listaMetodoPago = [
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.saldoPrepago.codigo,
+        nombre: 'Saldo de Recarga',
+        precioMoneda: '5',
+        estado: '1'
+      })
+    ];
+
+    wefClientMock.post.and.returnValue(of(buildResponse(listaMetodoPago)));
+
+    service.obtenerMetodosDePago(buildProducto(), '10').subscribe((res: any) => {
+      const metodo = res.listMetodoPago[0];
+      expect(metodo.estado).toBe('1');
+      expect(metodo.mostrarMensajeSaldoPrepagoInsuficiente).toBeFalse();
+      done();
+    });
+  });
+
+  it('debe deshabilitar claro puntos cuando no alcanza la cantidad de puntos', (done) => {
+    const listaMetodoPago = [
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.puntosClaro.codigo,
+        nombre: 'Claro Puntos',
+        totalClaroPuntos: '5',
+        cantidad: '10',
+        estado: '1'
+      })
+    ];
+
+    wefClientMock.post.and.returnValue(of(buildResponse(listaMetodoPago)));
+
+    service.obtenerMetodosDePago(buildProducto(), '100').subscribe((res: any) => {
+      const metodo = res.listMetodoPago[0];
+      expect(metodo.estado).toBe('0');
+      expect(metodo.mostrarMensajeClaroPuntosInsuficiente).toBeTrue();
+      done();
+    });
+  });
+
+  it('debe deshabilitar cargo en recibo por codigo de deuda pendiente', (done) => {
+    scMock.codigoBloqueo = 'BLOQ_COB';
+
+    const listaMetodoPago = [
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.cargarEnRecibo.codigo,
+        nombre: 'Cargo en Recibo',
+        estado: '1'
+      })
+    ];
+
+    wefClientMock.post.and.returnValue(of(buildResponse(listaMetodoPago)));
+
+    service.obtenerMetodosDePago(buildProducto(), '100').subscribe((res: any) => {
+      const metodo = res.listMetodoPago[0];
+      expect(metodo.estado).toBe('0');
+      expect(metodo.medioPagarRecibo.mensaje).toContain('deuda pendiente');
+      done();
+    });
+  });
+
+  it('debe preparar customErrorPopup para tarjeta cuando backend la devuelve bloqueada por paquete ilimitado', (done) => {
+    const fieldCode = Constantes.WPSPaqueteIlimitadoConstantes.value.PaqueteIlimitadoCodeField;
+    const fieldMessage = Constantes.WPSPaqueteIlimitadoConstantes.value.PaqueteIlimitadoMessageField;
+
+    const tarjeta = buildMetodoPago({
+      tipoMetodoPago: Constantes.WPSMediosDePago.tarjetaCredito.codigo,
+      nombre: 'Tarjeta',
+      estado: '0'
     });
 
-    listMetodoPago = [
-      {
-        nombre: 'Claro Puntos',
-        tipoMetodoPago: '1',
-      }
-    ]
-      ;
-    listMetodoPago = service.ordenarMetodosPago(listMetodoPago, { 3: 1, 2: 2, 4: 3, 1: 4 });
-    expect(listMetodoPago[0].nombre).toEqual('Claro Puntos');
+    tarjeta[fieldCode] = '1';
+    tarjeta[fieldMessage] = 'Paquete ilimitado activo';
 
-  });
-});
+    wefClientMock.post.and.returnValue(of(buildResponse([tarjeta])));
 
-describe('ObtenerMetodosPagoService > getMetodosPagoProductoInformacionLink > else prepago', () => {
-  const wefSpy = jasmine.createSpyObj('WefClientService', ['post']);
-  let wefClientSpy: jasmine.SpyObj<WefClientService>;
-  const ocspStub =  {
-  };
-  const scStub =  {
-    tipoCliente: '1',
-    tipoLinea: '1',
-    canal: '1',
-    recarga: false
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [ObtenerMetodosPagoService, MethodsService,
-      { provide: WefClientService, useValue: wefSpy },
-      { provide: ObtenerCreditoSaldoProductoService, useValue: ocspStub },
-      { provide: ServicioCompartidoService, useValue: scStub }
-    ],
-    imports: [HttpClientModule],
-  }));
-  it('should return getMetodosPagoProductoInformacionLink OK', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const pqteMegasLink = 'https://www.claro.com.pe/personas/movil/prepago/paquetes/#megas';
-    expect(service.getMetodosPagoProductoInformacionLink('categoria')).toEqual(pqteMegasLink);
+    service.obtenerMetodosDePago(buildProducto(), '100').subscribe((res: any) => {
+      const metodo = res.listMetodoPago[0];
+      expect(metodo.estado).toBe('0');
+      expect(metodo.customErrorPopup.showError).toBeTrue();
+      expect(metodo.customErrorPopup.messageTitle).toBe(Constantes.WPSMensajeError.value.atencion);
+      expect(metodo.customErrorPopup.message).toBe('Paquete ilimitado activo');
+      done();
+    });
+  });
+
+  it('debe ajustar precioMoneda en dynamicProductFlux', (done) => {
+    const listaMetodoPago = [
+      buildMetodoPago({
+        tipoMetodoPago: Constantes.WPSMediosDePago.tarjetaCredito.codigo,
+        nombre: 'Tarjeta',
+        precioMoneda: '1'
+      })
+    ];
+
+    wefClientMock.post.and.returnValue(of(buildResponse(listaMetodoPago)));
+
+    service.obtenerMetodosDePago(
+      buildProducto({
+        dynamicProductFlux: true,
+        precioMoneda: '25'
+      }),
+      '100'
+    ).subscribe((res: any) => {
+      expect(res.listMetodoPago[0].precioMoneda).toBe('25');
+      done();
+    });
+  });
+
+  it('debe marcar isIFILTE en servicio compartido cuando codTipoLinea es 6', (done) => {
+    wefClientMock.post.and.returnValue(of(buildResponse([])));
+
+    service.obtenerMetodosDePago(
+      buildProducto({ codTipoLinea: '6' }),
+      '100'
+    ).subscribe(() => {
+      expect(scMock.isIFILTE).toBeTrue();
+      done();
+    });
+  });
+
+  it('debe usar request con dataLineaTobe cuando se envia dataLineaTobe', (done) => {
+    wefClientMock.post.and.returnValue(of(buildResponse([])));
+
+    const dataLineaTobe = {
+      idContrato: 'ID_CONTRATO',
+      coIdPub: 'CO_ID_PUB',
+      csId: 'CS_ID',
+      contractIdPub: 'CONTRACT_ID_PUB'
+    };
+
+    service.obtenerMetodosDePago(
+      buildProducto(),
+      '100',
+      dataLineaTobe
+    ).subscribe(() => {
+      expect(wefClientMock.post).toHaveBeenCalled();
+      done();
+    });
+  });
+
+  it('debe verificar codigos de bloqueo de deuda y limite de credito', () => {
+    service.confBloqueosCodigos2WCM = mockConfigBloqueoWCM[0].Codigos[1].M2;
+    service.confBloqueosCodigos3WCM = mockConfigBloqueoWCM[0].Codigos[2].M3;
+
+    expect(service.verificaCodigoDeudaPendiente('BLOQ_COB')).toBeTrue();
+    expect(service.verificaCodigoDeudaPendiente('NO_EXISTE')).toBeFalse();
+
+    expect(service.verificaCodigoLimiteCredito('BLOQ_LC')).toBeTrue();
+    expect(service.verificaCodigoLimiteCredito('NO_EXISTE')).toBeFalse();
+  });
+
+  it('debe resolver getMetodosPagoProductoInformacionLink para categoria SMS', () => {
+    expect(
+      service.getMetodosPagoProductoInformacionLink(Constantes.WPSCategoriasDeCompra.smsmms)
+    ).toBe('https://www.claro.com.pe/personas/movil/beneficios-adicionales/sms-ilimitado-1sol/');
+  });
+
+  it('debe resolver getMetodosPagoProductoInformacionLink para linea corporativa', () => {
+    scMock.tipoCliente = '2';
+    scMock.tipoLinea = '2';
+
+    expect(service.getMetodosPagoProductoInformacionLink('categoria')).toBe(
+      'https://www.claro.com.pe/negocios/movil/recargas/?tab=internet'
+    );
+  });
+
+  it('debe resolver getMetodosPagoProductoInformacionLink para flow recargas prepago', () => {
+    methodsMock.isFlowPortalRecargas.and.returnValue(true);
+    scMock.tipoCliente = '1';
+    scMock.tipoLinea = '1';
+
+    expect(service.getMetodosPagoProductoInformacionLink('categoria')).toBe(
+      'https://www.claro.com.pe/personas/movil/prepago/?tab=recarga5'
+    );
+  });
+
+  it('debe resolver getMetodosPagoProductoInformacionLink para flow recargas postpago', () => {
+    methodsMock.isFlowPortalRecargas.and.returnValue(true);
+    scMock.tipoCliente = '1';
+    scMock.tipoLinea = '2';
+
+    expect(service.getMetodosPagoProductoInformacionLink('categoria')).toBe(
+      'https://www.claro.com.pe/personas/movil/beneficios-adicionales/?tab=postpago'
+    );
+  });
+
+  it('debe resolver getMetodosPagoProductoInformacionLink para flujo normal prepago', () => {
+    methodsMock.isFlowPortalRecargas.and.returnValue(false);
+    scMock.tipoCliente = '1';
+    scMock.tipoLinea = '1';
+
+    expect(service.getMetodosPagoProductoInformacionLink('categoria')).toBe(
+      'https://www.claro.com.pe/personas/movil/prepago/paquetes/#megas'
+    );
+  });
+
+  it('debe resolver getMetodosPagoProductoInformacionLink para flujo normal postpago', () => {
+    methodsMock.isFlowPortalRecargas.and.returnValue(false);
+    scMock.tipoCliente = '1';
+    scMock.tipoLinea = '2';
+
+    expect(service.getMetodosPagoProductoInformacionLink('categoria')).toBe(
+      'https://www.claro.com.pe/personas/beneficios/movil/paquetes-internet/'
+    );
   });
 });
-describe('ObtenerMetodosPagoService > getMetodosPagoProductoInformacionLink > else postpago', () => {
-  const wefSpy = jasmine.createSpyObj('WefClientService', ['post']);
-  let wefClientSpy: jasmine.SpyObj<WefClientService>;
-  const ocspStub =  {
-  };
-  const scStub =  {
-    tipoCliente: '1',
-    tipoLinea: '2',
-    canal: '1',
-    recarga: false
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [ObtenerMetodosPagoService, MethodsService,
-      { provide: WefClientService, useValue: wefSpy },
-      { provide: ObtenerCreditoSaldoProductoService, useValue: ocspStub },
-      { provide: ServicioCompartidoService, useValue: scStub }
-    ],
-    imports: [HttpClientModule],
-  }));
-  it('should return getMetodosPagoProductoInformacionLink OK', () => {
-    const service: ObtenerMetodosPagoService = TestBed.get(ObtenerMetodosPagoService);
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const linkPostpago = 'https://www.claro.com.pe/personas/beneficios/movil/paquetes-internet/';
-    expect(service.getMetodosPagoProductoInformacionLink('categoria')).toEqual(linkPostpago);
-  });
-});
-*/
