@@ -11,6 +11,7 @@ describe('WefClientService', () => {
   let httpMock: jasmine.SpyObj<HttpClient>;
   let qssMock: jasmine.SpyObj<QueryStringService>;
   let originalProduction: boolean;
+  let originalRegInicioTransaccionPagoTC: any;
 
   beforeEach(() => {
     httpMock = jasmine.createSpyObj('HttpClient', ['get', 'post']);
@@ -19,12 +20,14 @@ describe('WefClientService', () => {
 
     service = new WefClientService(httpMock, qssMock);
     originalProduction = environment.production;
+    originalRegInicioTransaccionPagoTC = environment.urlComprasyPAgosWef.regInicioTransaccionPagoTC;
 
     sessionStorage.clear();
   });
 
   afterEach(() => {
     environment.production = originalProduction;
+    environment.urlComprasyPAgosWef.regInicioTransaccionPagoTC = originalRegInicioTransaccionPagoTC;
     sessionStorage.clear();
   });
 
@@ -142,9 +145,11 @@ describe('WefClientService', () => {
 
   it('post debe usar headers OnlyMotor para endpoints del motor en produccion', (done) => {
     sessionStorage.setItem('canal', '23');
-    httpMock.post.and.returnValue(of({ ok: true }));
 
-    const motorUrl = environment.urlComprasyPAgosWef.regInicioTransaccionPagoTC || 'comprasypagos/regInicioTransaccionPagoTC';
+    const motorUrl = 'https://miapp/comprasypagos/regInicioTransaccionPagoTC';
+    environment.urlComprasyPAgosWef.regInicioTransaccionPagoTC = motorUrl;
+
+    httpMock.post.and.returnValue(of({ ok: true }));
 
     service.post(motorUrl, { compra: true }).subscribe((res) => {
       expect(res).toEqual({ ok: true });
@@ -155,6 +160,7 @@ describe('WefClientService', () => {
 
       expect(args[0]).toBe(motorUrl);
       expect(options.headers.get('userId')).toBe('23');
+      expect(options.headers.get('Content-Type')).toBe('application/json');
       done();
     });
   });
@@ -235,6 +241,7 @@ describe('WefClientService', () => {
 
   it('convivenceUri debe activar production cuando la URL contiene comprasypagos y desactivarlo en otro caso', () => {
     environment.production = true;
+
     expect((service as any).convivenceUri('url-sin-match')).toBe('url-sin-match');
     expect(environment.production).toBeFalse();
 
