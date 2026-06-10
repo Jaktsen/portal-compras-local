@@ -1,7 +1,7 @@
 import { FormBuilder } from '@angular/forms';
 import { DatePipe, DecimalPipe, SlicePipe } from '@angular/common';
 import { fakeAsync, tick } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 
 import { ConfirmacionComponent } from './confirmacion.component';
 import { ServicioCompartidoService } from 'src/app/core/services/servicio-compartido.service';
@@ -110,7 +110,7 @@ describe('ConfirmacionComponent', () => {
       isProductCanjeEventos: jasmine.createSpy('isProductCanjeEventos').and.returnValue(false),
       converToArray: jasmine.createSpy('converToArray').and.callFake((value: any) => Array.isArray(value) ? value : [value]),
       enviarSMSToken: jasmine.createSpy('enviarSMSToken'),
-      requestTokenSMS: jasmine.createSpy('requestTokenSMS').and.returnValue({}),
+      requestTokenSMS: jasmine.createSpy('requestTokenSMS').and.returnValue({})
     };
 
     ompMock = {
@@ -424,6 +424,7 @@ describe('ConfirmacionComponent', () => {
     component.seleccionData.categoriaSeleccionada.idCategoriaDeCompra = '7';
     component.seleccionData.productoSeleccionado.catnId = '8';
     component.seleccionData.productoSeleccionado.vigencia = '30';
+    component.tipoRoaming = '30';
     sessionStorage.setItem('zone_pais', 'PERU');
     request = component.getrequestComprasyPagos(Constantes.WPSIndicadorRequest.value.indicadorRoaming, '');
     expect(request.idCategoriaDeCompra).toBe('8');
@@ -473,6 +474,7 @@ describe('ConfirmacionComponent', () => {
     spyOn(component, 'otrasCompras');
     sessionStorage.clear();
     component.tipoSeccion = 'favoritos';
+    component.segundoPago = '2';
 
     component.seleccionData.metodoSeleccionada.codigo = Constantes.WPSMediosDePago.tarjetaCredito.codigo;
     component.comprar();
@@ -492,6 +494,7 @@ describe('ConfirmacionComponent', () => {
     spyOn(component, 'otrasCompras');
     servicioCompartidoMock.isRecargas.and.returnValue(true);
     methodsServiceMock.converToArray.and.returnValue([{ nombre: '1 gb' }]);
+    component.seleccionData.productoSeleccionado.lblNombre = 'Recarga test';
 
     component.comprar();
 
@@ -514,6 +517,7 @@ describe('ConfirmacionComponent', () => {
 
     component.hacerCompraTC();
     tick();
+    tick(650);
 
     expect(servicioCompartidoExitoMock.actualizarDatos).toHaveBeenCalled();
     expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA)).toBeTruthy();
