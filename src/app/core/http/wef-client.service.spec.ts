@@ -68,10 +68,13 @@ describe('WefClientService', () => {
     service.get('http://api/test').subscribe((res) => {
       expect(res).toEqual({ ok: true });
       expect(httpMock.get).toHaveBeenCalled();
+
       const args = httpMock.get.calls.mostRecent().args;
+      const options = args[1] as { headers: HttpHeaders };
+
       expect(args[0]).toBe('http://api/test');
-      expect(args[1].headers.get('Content-Type')).toBe('application/json');
-      expect(args[1].headers.get('Accept')).toBe('application/json');
+      expect(options.headers.get('Content-Type')).toBe('application/json');
+      expect(options.headers.get('Accept')).toBe('application/json');
       done();
     });
   });
@@ -106,11 +109,14 @@ describe('WefClientService', () => {
     service.getTextJs('http://cdn/script.js').subscribe((res) => {
       expect(res).toBe('console.log("ok");');
       expect(httpMock.get).toHaveBeenCalled();
+
       const args = httpMock.get.calls.mostRecent().args;
+      const options = args[1] as { headers: HttpHeaders; responseType: string };
+
       expect(args[0]).toBe('http://cdn/script.js');
-      expect(args[1].responseType).toBe('text');
-      expect(args[1].headers.get('Accept')).toBe('text/js');
-      expect(args[1].headers.get('Content-Type')).toBe('text/js');
+      expect(options.responseType).toBe('text');
+      expect(options.headers.get('Accept')).toBe('text/js');
+      expect(options.headers.get('Content-Type')).toBe('text/js');
       done();
     });
   });
@@ -121,12 +127,15 @@ describe('WefClientService', () => {
     service.post('https://comprasypagos/otro-endpoint', { a: 1 }).subscribe((res) => {
       expect(res).toEqual({ ok: true });
       expect(httpMock.post).toHaveBeenCalled();
+
       const args = httpMock.post.calls.mostRecent().args;
+      const options = args[2] as { headers: HttpHeaders };
+
       expect(args[0]).toBe('https://comprasypagos/otro-endpoint');
       expect(args[1]).toEqual({ a: 1 });
-      expect(args[2].headers.get('Content-Type')).toBe('application/json');
-      expect(args[2].headers.get('Accept')).toBe('application/json');
-      expect(args[2].headers.get('userId')).toBe('3');
+      expect(options.headers.get('Content-Type')).toBe('application/json');
+      expect(options.headers.get('Accept')).toBe('application/json');
+      expect(options.headers.get('userId')).toBe('3');
       done();
     });
   });
@@ -140,9 +149,12 @@ describe('WefClientService', () => {
     service.post(motorUrl, { compra: true }).subscribe((res) => {
       expect(res).toEqual({ ok: true });
       expect(httpMock.post).toHaveBeenCalled();
+
       const args = httpMock.post.calls.mostRecent().args;
+      const options = args[2] as { headers: HttpHeaders };
+
       expect(args[0]).toBe(motorUrl);
-      expect(args[2].headers.get('userId')).toBe('23');
+      expect(options.headers.get('userId')).toBe('23');
       done();
     });
   });
@@ -205,15 +217,18 @@ describe('WefClientService', () => {
     service.postCommentData('https://api/comentario', { comentario: 'hola' }, { data: 123 }).subscribe((res) => {
       expect(res).toEqual({ ok: true });
       expect(httpMock.post).toHaveBeenCalled();
+
       const args = httpMock.post.calls.mostRecent().args;
+      const options = args[2] as { headers: HttpHeaders };
+
       expect(args[0]).toBe('https://api/comentario');
       expect(args[1] instanceof HttpParams).toBeTrue();
 
-      const requestJson = args[1].get('requestJson');
+      const requestJson = (args[1] as HttpParams).get('requestJson');
       expect(requestJson).toContain('comentario');
       expect(requestJson).toContain('data');
 
-      expect(args[2].headers.get('Content-Type')).toBe('application/x-www-form-urlencoded;charset=utf-8');
+      expect(options.headers.get('Content-Type')).toBe('application/x-www-form-urlencoded;charset=utf-8');
       done();
     });
   });
