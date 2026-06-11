@@ -500,17 +500,21 @@ describe('HomeComponent', () => {
   });
 
   it('cargarRecomendadosYObtenerSaldo debe obtener recomendados y saldo salvo cuando rec disabled', () => {
-    spyOn(component, 'obtenerRecomendados');
-    spyOn(component, 'obtenerCreditoSaldo');
+    const obtenerRecomendadosSpy = spyOn(component, 'obtenerRecomendados');
+    const obtenerCreditoSaldoSpy = spyOn(component, 'obtenerCreditoSaldo');
+
     methodsMock.isFlowPortalRecargasWithRecDisabled.and.returnValue(false);
     component.cargarRecomendadosYObtenerSaldo();
-    expect(component.obtenerRecomendados).toHaveBeenCalled();
-    expect(component.obtenerCreditoSaldo).toHaveBeenCalled();
+    expect(obtenerRecomendadosSpy).toHaveBeenCalled();
+    expect(obtenerCreditoSaldoSpy).toHaveBeenCalled();
 
     methodsMock.isFlowPortalRecargasWithRecDisabled.and.returnValue(true);
-    component.obtenerRecomendados.calls.reset();
+    obtenerRecomendadosSpy.calls.reset();
+    obtenerCreditoSaldoSpy.calls.reset();
+
     component.cargarRecomendadosYObtenerSaldo();
-    expect(component.obtenerRecomendados).not.toHaveBeenCalled();
+    expect(obtenerRecomendadosSpy).not.toHaveBeenCalled();
+    expect(obtenerCreditoSaldoSpy).not.toHaveBeenCalled();
   });
 
   it('validarDegradacion debe obtener métodos cuando degradado es true y mostrar popup cuando no lo es', fakeAsync(() => {
