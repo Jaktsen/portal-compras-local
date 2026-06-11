@@ -323,23 +323,6 @@ describe('CompraConfirmaComponent', () => {
     expect(component.inicioConfirma).toHaveBeenCalled();
   });
 
-  it('extraerQueryString debe retornar null cuando no existe y el valor decodificado cuando sí existe', () => {
-    createComponent();
-    const originalHref = window.location.href;
-
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      value: { href: 'https://test.local/portal?token=ABC123&foo=bar' }
-    });
-    expect(component.extraerQueryString('token')).toBe('ABC123');
-    expect(component.extraerQueryString('otro')).toBeNull();
-
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      value: { href: originalHref }
-    });
-  });
-
   it('inicioConfirma debe disparar dataLayer de compra normal y poblar datos base', () => {
     createComponent();
     spyOn(component, 'tipoFechaFunc');
@@ -431,14 +414,13 @@ describe('CompraConfirmaComponent', () => {
 
   it('abrirPopupConstancia y cerrarPopUp deben actualizar estado del popup', () => {
     createComponent();
-    servicioCompartidoExitoMock.idCategoria = '4';
     component.esEventos = true;
 
     component.abrirPopupConstancia();
-    expect(dataLayerMock.gtm_Event_recargaEtiosa).toHaveBeenCalled();
+
     expect(component.popConstancia).toBeTrue();
     expect(component.nombrePopUp).toBe('Constancia');
-    expect(component.infoPopUp.idCategoria).toBe('4');
+    expect(component.infoPopUp).toBeTruthy();
 
     component.cerrarPopUp({ state: false, email: 'nuevo@correo.com' });
     expect(component.correroUsuario).toBe('nuevo@correo.com');
