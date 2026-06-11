@@ -21,7 +21,7 @@ describe('ValidarDegradacionService', () => {
       ]
     });
 
-    service = TestBed.inject(ValidarDegradacionService);
+    service = TestBed.get(ValidarDegradacionService);
   });
 
   it('debe crearse y tener la estructura inicial de respuesta', () => {
@@ -79,7 +79,7 @@ describe('ValidarDegradacionService', () => {
     expect(service.validarDegradacionResponse.idSesion).toBe('SESSION_TEST');
     expect(service.validarDegradacionResponse.idTransaccional).toBe('TRANS_TEST');
     expect(service.validarDegradacionResponse.mensaje).toBe('OK');
-    expect(service.validarDegradacionResponse.degradado).toBeTrue();
+    expect(service.validarDegradacionResponse.degradado).toBe(true);
     expect(service.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType).toEqual({
       idContrato: 'IC01',
       coIdPub: 'CO01',
@@ -112,7 +112,7 @@ describe('ValidarDegradacionService', () => {
     expect(service.validarDegradacionResponse.idSesion).toBe('SESSION_NO_IDENTIFIER');
     expect(service.validarDegradacionResponse.idTransaccional).toBe('TRANS_NO_IDENTIFIER');
     expect(service.validarDegradacionResponse.mensaje).toBe('OK');
-    expect(service.validarDegradacionResponse.degradado).toBeFalse();
+    expect(service.validarDegradacionResponse.degradado).toBe(false);
     expect(service.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType).toEqual({
       idContrato: '',
       coIdPub: '',
@@ -156,6 +156,6 @@ describe('ValidarDegradacionService', () => {
     service.validarDegradacionServ(callback, { any: 'data' });
 
     expect(callback).toHaveBeenCalled();
-    expect(service.validarDegradacionResponse.idRespuesta).toBeNull();
+    expect(service.validarDegradacionResponse.idRespuesta).toBe(null);
   });
 });
