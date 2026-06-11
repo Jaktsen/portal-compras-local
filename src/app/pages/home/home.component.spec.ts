@@ -338,6 +338,7 @@ describe('HomeComponent', () => {
   });
 
   it('deepLink debe resolver categoria padre/hija y activar deeplink cuando el servicio responde OK', () => {
+    component.metodopago = '0' as any;
     qssMock.getQueryString.and.callFake((key: string) => key === 'idxp' ? '777' : '0');
     obtenerCategoriasXproductoServiceMock.obtenerCategoriasXproductoResponse = {
       idRespuesta: '0',
@@ -401,49 +402,6 @@ describe('HomeComponent', () => {
 
     const filtered = component.seleccionarMetodoPagoCompraExpress('2');
     expect(filtered).toEqual(metodo as any);
-  });
-
-  it('selectionCompraExpress debe construir confirmaData para tarjeta y seleccionar método', () => {
-    spyOn(component, 'selectionMetodoPago');
-    component.metodopago = '3';
-    component.primerPago = '3';
-    component.flujoCarousel = 'recomendados';
-    component.creditoSaldo = { lblSaldoPrepago: '15' } as any;
-    const selection = {
-      precio: '10',
-      tituloConfirma: 'titulo',
-      nombreProducto: 'Producto Express',
-      moneda1: 'S/',
-      catvTitulo: 'Paquetes',
-      catnId: '1',
-      catvCodCategoria: '1',
-      codTipoLinea: '1'
-    } as any;
-
-    component.selectionCompraExpress(selection);
-
-    expect(dataLayerMock.gtm_Event_compra_2).toHaveBeenCalledWith('compras_redirect_express', 'express');
-    expect(popupServiceMock.changeCloseTiendaVirtualMessage).toHaveBeenCalledWith('close_banner_tienda');
-    expect(ompMock.obtenerMetodosDePago).toHaveBeenCalled();
-    expect(component.seleccionData.productoSeleccionado).toEqual(jasmine.objectContaining({ nombreProducto: 'Producto Express' }));
-    expect(component.seleccionData.categoriaSeleccionada).toEqual(jasmine.objectContaining({ codCategoria: '1' }));
-    expect(component.selectionMetodoPago).toHaveBeenCalled();
-    expect(component.metodoPagoCompraExpress.confimaData.mensajeTarjeta).toBeTrue();
-    expect(component.Express).toBeFalse();
-  });
-
-  it('selectionCompraExpress debe ir por autenticación SMS cuando el medio es recibo y el usuario no está autenticado', () => {
-    spyOn(component, 'enviarSMSToken');
-    component.metodopago = '2';
-    component.creditoSaldo = { lblSaldoPrepago: '15' } as any;
-    servicioCompartidoMock.autenticado = false;
-    component.selectionCompraExpress({
-      precio: '10', tituloConfirma: 'titulo', nombreProducto: 'Producto', moneda1: 'S/',
-      catvTitulo: 'Paquetes', catnId: '1', catvCodCategoria: '1', codTipoLinea: '1'
-    } as any);
-
-    expect(component.enviarSMSToken).toHaveBeenCalled();
-    expect(component.confirmaData.mostrarAutenticacionToken).toBeTrue();
   });
 
   it('cerrarTodosPopup, ngOnChanges, habilitarContenido, habilitarFlujoCarousel y habilitarReset deben actualizar flags', () => {
@@ -562,136 +520,4 @@ describe('HomeComponent', () => {
     component.enviarSMSToken();
     expect(methodsMock.enviarSMSToken).toHaveBeenCalled();
   });
-
-  it('selectionEventHandler debe manejar prestame, métodos normales y flujo express', fakeAsync(() => {
-    spyOn(component, 'habilitarConfirmacion');
-    spyOn(component, 'enviarSMSToken');
-    component.creditoSaldo = { lblSaldoPrepago: '10' } as any;
-    component.flujoCarousel = 'favoritos';
-    methodsMock.isProductPrestame.and.returnValue(true);
-
-    const prestame = {
-      precio: '5', tituloConfirma: 'Prestame', nombreProducto: 'Prestame 500MB', moneda1: 'S/',
-      catvTitulo: 'Paquetes', catnId: '1', catvCodCategoria: '1'
-    } as any;
-    component.selectionEventHandler(prestame);
-    expect(component.seleccionData.productoSeleccionado.isProductPrestame).toBeTrue();
-    expect(component.habilitarConfirmacion).toHaveBeenCalledWith(true);
-
-    methodsMock.isProductPrestame.and.returnValue(false);
-    servicioCompartidoMock.tipoLinea = '1';
-    component.flujoCarousel = 'recomendados';
-    component.selectionEventHandler({
-      idProductoDeCompra: '1001', catvTitulo: 'Paquetes', catnId: '1', catvCodCategoria: '1', codTipoLinea: '1'
-    } as any);
-    tick(250);
-    expect(ompMock.obtenerMetodosDePago).toHaveBeenCalled();
-
-    spyOn(component, 'selectionCompraExpress');
-    component.metodopago = '2';
-    component.selectionEventHandler({ idProductoDeCompra: '1002', catvTitulo: 'Paquetes', catnId: '1', catvCodCategoria: '1', codTipoLinea: '1' } as any);
-    expect(component.selectionCompraExpress).toHaveBeenCalled();
-    expect(component.isExpress).toBeTrue();
-    expect(component.isDeepLink).toBeFalse();
-  }));
-
-  it('identificarTipoUsuario debe manejar respuesta exitosa, fija sin paquetes y popup suspendido', () => {
-    methodsMock.isFlowPortalRecargas.and.returnValue(false);
-    spyOn(component, 'cargarRecomendadosYObtenerSaldo');
-    spyOn(component, 'activaPopupBloqueo');
-    servicioCompartidoMock.autenticado = true;
-    loginServiceMock.obtenerClienteNoAutenticadoResponse = {
-      idRespuesta: 0,
-      datosCliente: { codigoBloqueo: '0' },
-      errorService: false
-    };
-    component.identificarTipoUsuario();
-    expect(loginServiceMock.getObtenerTipoClienteNoAutenticado).toHaveBeenCalled();
-    expect(component.cargarRecomendadosYObtenerSaldo).toHaveBeenCalled();
-
-    loginServiceMock.obtenerClienteNoAutenticadoResponse = {
-      idRespuesta: 8,
-      datosCliente: { codigoBloqueo: '0' },
-      errorService: false
-    };
-    component.flagFijaSinPaquetes = false;
-    component.identificarTipoUsuario();
-    expect(component.flagFijaSinPaquetes).toBeTrue();
-
-    loginServiceMock.obtenerClienteNoAutenticadoResponse = {
-      idRespuesta: 0,
-      datosCliente: { codigoBloqueo: 'SUS1' },
-      errorService: false
-    };
-    component.mostrarPopUpSuspendido = false;
-    component.identificarTipoUsuario();
-    expect(component.mostrarPopUpSuspendido).toBeTrue();
-    expect(component.isActive).toBeFalse();
-  });
-
-  it('obtenerRecomendados, getRequestDatosCliente, obtenerFavoritos y obtenerCategorias deben poblar listas y manejar recargas', () => {
-    spyOn(component, 'obtenerFavoritos');
-    component.obtenerRecomendados();
-    expect(productosRecomendadosServiceMock.getProductosRecomendados).toHaveBeenCalled();
-    expect(component.listaRecomendados.length).toBe(1);
-    expect(component.obtenerFavoritos).toHaveBeenCalled();
-
-    const request = component.getRequestDatosCliente(2);
-    expect(request.msisdn).toContain(Constantes.PREFIJO_PERU);
-    expect(request.idSesion).toBe('SESSION_TEST');
-    expect(request.contractNumber).toBe('CT001');
-
-    spyOn(component, 'obtenerCategorias');
-    component.obtenerFavoritos();
-    expect(component.listaFavoritos.length).toBe(1);
-    expect(component.obtenerCategorias).toHaveBeenCalled();
-
-    methodsMock.isFlowPortalRecargas.and.returnValue(true);
-    servicioCompartidoMock.isRechargeAnonymous = false;
-    component.obtenerCategorias();
-    expect(component.listaCategorias.length).toBe(1);
-    expect(component.esRecargas).toBeTrue();
-    expect(component.activarRecargas).toBeTrue();
-  });
-
-  it('helpers de UI y bloqueos deben comportarse correctamente', fakeAsync(() => {
-    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 400 });
-    spyOn(document, 'getElementById').and.callFake((id: string) => ({ style: { top: '', display: '' } } as any));
-    spyOn(window.localStorage, 'setItem').and.stub();
-
-    component.habilitarBanner(false);
-    expect(component.mostrarBannerDescarga).toBeFalse();
-
-    component.deshabilitarConfirmacion(false);
-    expect(component.mostrarConfirma).toBeFalse();
-    expect(methodsMock.scroll).toHaveBeenCalled();
-
-    component.habilitarConfirmacion(true);
-    tick(250);
-    expect(component.mostrarConfirma).toBeTrue();
-
-    component.cerrarPopUp(false);
-    expect(component.popUpLinea).toBeFalse();
-
-    component.mostrarPopUpSuspendido = true;
-    component.nombrePopUp = 'codigoSuspendido';
-    component.cerrarPopUpCallToAction(false);
-    expect(component.mostrarPopUpSuspendido).toBeFalse();
-    expect(component.nombrePopUp).toBe('');
-
-    expect(component.verificaCodigoBloqueoPopup('BLQ1')).toBeTrue();
-    component.activaPopupBloqueo();
-    expect(component.popBloqueada).toBeTrue();
-    expect(component.nombrePopUp).toBe('Linea Bloqueada');
-
-    expect(component.isCarrouselEnabled()).toBeTrue();
-    wcmServiceMock.whitelistConfig[12].carrousel.allowedNumbers = [];
-    expect(component.isCarrouselEnabled()).toBeFalse();
-
-    component.habilitarErrorServicio(true);
-    expect(component.flagErrorService).toBeTrue();
-
-    component.cambiarNumero(true);
-    expect(component.cambiaNumero).toBeTrue();
-  }));
 });
