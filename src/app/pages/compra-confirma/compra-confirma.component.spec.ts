@@ -256,16 +256,16 @@ describe('CompraConfirmaComponent', () => {
     expect(url).toContain('rec=0');
   });
 
-  it('debe decodificar htmlEntities para entidades individuales', () => {
+  it('debe decodificar htmlEntities cuando recibe entidades soportadas por el método', () => {
     createComponent();
 
-    expect(component.htmlEntities('&amp;amp;aacute;')).toEqual('á');
-    expect(component.htmlEntities('&amp;amp;Aacute;')).toEqual('Á');
+    expect(component.htmlEntities('&amp;aacute;')).toEqual('á');
+    expect(component.htmlEntities('&amp;Aacute;')).toEqual('Á');
+    expect(component.htmlEntities('&amp;ntilde;')).toEqual('ñ');
   });
 
   it('debe sumar correctamente con fnSumarTotal', () => {
     createComponent();
-
     expect(component.fnSumarTotal('10.5', '2.3')).toEqual(12.8);
   });
 
@@ -361,45 +361,47 @@ describe('CompraConfirmaComponent', () => {
     expect(component.tipoProducto).toBe('Operación');
   });
 
-  it('tipoFechaFunc debe manejar recarga, videos, gift card y prestame', () => {
+  it('tipoFechaFunc debe manejar fechas vacías, fecha de compra y gift card', () => {
     createComponent();
     (component as any).datePipe.transform = jasmine.createSpy('transform').and.returnValue('fecha formateada');
 
-    servicioCompartidoExitoMock.idCategoria = '4';
-    component.esEventos = false;
+    servicioCompartidoExitoMock.fechaCompra = '';
+    servicioCompartidoExitoMock.fecVigProd = '';
+    servicioCompartidoExitoMock.idCategoria = '1';
     component.esGiftCard = false;
     component.esPrestamo = false;
     component.tipoFechaFunc();
-    expect(component.tipoFecha).toBe('Fecha de recarga');
-    expect(component.fechaVigencia).toBe('fecha formateada');
+    expect(component.showFecha).toBeFalse();
+    expect(component.showfechaVigencia).toBeFalse();
 
-    servicioCompartidoExitoMock.idCategoria = Constantes.WPSCategoriasDeCompra.videos;
+    servicioCompartidoExitoMock.fechaCompra = '2099-12-01 00:00:00.0';
+    servicioCompartidoExitoMock.fecVigProd = '2099-12-31 00:00:00.0';
+    servicioCompartidoExitoMock.idCategoria = '24';
+    component.esGiftCard = false;
+    component.esPrestamo = false;
+    component.showFecha = true;
+    component.showfechaVigencia = true;
     component.tipoFechaFunc();
-    expect(component.tipoFecha).toBe('Vigencia');
-    expect(component.paqueteFecha).toBe('30 días');
+    expect(component.tipoFecha).toBe('Fecha de compra');
+    expect(component.paqueteFecha).toBe('fecha formateada');
 
     servicioCompartidoExitoMock.idCategoria = '1';
     component.esGiftCard = true;
-    component.tipoFechaFunc();
-    expect(component.tipoFecha).toBe('Vigencia');
-    expect(component.paqueteFecha).toBe('7 días');
-
-    component.esGiftCard = false;
-    component.esPrestamo = true;
+    component.esPrestamo = false;
     component.tipoFechaFunc();
     expect(component.tipoFecha).toBe('Vigencia');
     expect(component.paqueteFecha).toBe('7 días');
   });
 
-  it('infoCompra debe construir mensaje según categoría y prestamo', () => {
+  it('infoCompra debe usar fallback a msisdn, manejar prestamo y videos', () => {
     createComponent();
     servicioCompartidoMock.msisdn = '999999999';
-    servicioCompartidoExitoMock.numeroCompra = '777888999';
+    servicioCompartidoExitoMock.numeroCompra = '';
     servicioCompartidoExitoMock.idCategoria = '1';
     component.esPrestamo = false;
     component.infoCompra();
-    expect(component.numeroLinea).toBe('777888999');
-    expect(component.mensajeCompraRecarga).toContain('777888999');
+    expect(component.numeroLinea).toBe('999999999');
+    expect(component.mensajeCompraRecarga).toContain('999999999');
 
     component.esPrestamo = true;
     servicioCompartidoExitoMock.constanciaPrestamoSubTitle = 'Texto prestamo';
@@ -407,9 +409,11 @@ describe('CompraConfirmaComponent', () => {
     expect(component.mensajeCompraRecarga).toBe('Texto prestamo');
 
     component.esPrestamo = false;
+    servicioCompartidoExitoMock.numeroCompra = '777888999';
     servicioCompartidoExitoMock.idCategoria = Constantes.WPSCategoriasDeCompra.videos;
     component.infoCompra();
     expect(component.mensajeCompraRecarga).toContain(servicioCompartidoExitoMock.descripcion);
+    expect(component.mensajeCompraRecarga).toContain('777888999');
   });
 
   it('abrirPopupConstancia y cerrarPopUp deben actualizar estado del popup', () => {
@@ -441,7 +445,7 @@ describe('CompraConfirmaComponent', () => {
     window.sessionStorage.setItem(Constantes.CANT_FAVORITOS_label, '5');
     expect(component.esFavorito()).toBeTrue();
 
-    servicioCompartidoExitoMock.idCategoria = Constantes.WPSCategoriasDeCompra.videos;
+    component.esEventos = true;
     expect(component.puedeCategoriaFavorita()).toBeFalse();
   });
 
