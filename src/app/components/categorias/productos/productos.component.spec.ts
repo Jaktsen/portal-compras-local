@@ -297,6 +297,12 @@ describe('ProductosComponent', () => {
   }));
 
   it('escogerProd debe usar datalayer de película y de gift card según catnId', () => {
+    const fakeEl: any = { classList: { remove: jasmine.createSpy('remove') } };
+    spyOn(document, 'getElementById').and.returnValue(fakeEl);
+
+    component.productoEscogido = buildProduct({ idProductoDeCompra: 'previo' });
+    component.idProdEscogido = 'previo';
+
     const peli = buildProduct({ catnId: '8', nombreProducto: 'Pelicula X', vigencia: 'Semanal', precio: '7' });
     component.escogerProd(peli);
     expect(dataLayerMock.gtm_Event_paquete_pelicula).toHaveBeenCalledWith('compras_producto_click', 'Pelicula X', 'semanal', '70');
