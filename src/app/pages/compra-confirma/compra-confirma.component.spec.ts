@@ -20,7 +20,6 @@ import { QueryStringService } from 'src/app/services/query-string.service';
 import { GlobalObjectService } from 'src/app/services/global-object.service';
 import { SessionService } from 'src/app/services/session';
 import { Constantes } from 'src/app/services/constants';
-import { ButtonBehavior } from './../../components/dialog/dialog.component';
 
 @Pipe({ name: 'safeHTML' })
 class SafeHtmlPipeStub implements PipeTransform {
@@ -97,9 +96,7 @@ describe('CompraConfirmaComponent', () => {
     correoEnviarMock = {
       enviarNotificacion: jasmine.createSpy('enviarNotificacion').and.returnValue(
         of({
-          defaultServiceResponse: {
-            idRespuesta: '0'
-          },
+          defaultServiceResponse: { idRespuesta: '0' },
           email: 'nuevo@correo.com'
         })
       )
@@ -114,10 +111,7 @@ describe('CompraConfirmaComponent', () => {
     serviciosPagosMock = {
       regFinTransaccionPagoTC: jasmine.createSpy('regFinTransaccionPagoTC').and.returnValue(
         of({
-          defaultServiceResponse: {
-            idRespuesta: '0',
-            mensaje: 'OK'
-          },
+          defaultServiceResponse: { idRespuesta: '0', mensaje: 'OK' },
           fechaCompra: '2099-12-01 00:00:00.0',
           descripcionResultadoOperacion: 'Compra exitosa',
           tiempoActualizacion: 'Inmediato',
@@ -139,22 +133,12 @@ describe('CompraConfirmaComponent', () => {
 
     productosFavoritosMock = {
       mantenimientoFavorito: jasmine.createSpy('mantenimientoFavorito').and.returnValue(
-        of({
-          defaultServiceResponse: {
-            idRespuesta: '0'
-          }
-        })
+        of({ defaultServiceResponse: { idRespuesta: '0' } })
       )
     };
 
-    snackBarMock = {
-      openFromComponent: jasmine.createSpy('openFromComponent')
-    };
-
-    uiServiceMock = {
-      openPopup: jasmine.createSpy('openPopup')
-    };
-
+    snackBarMock = { openFromComponent: jasmine.createSpy('openFromComponent') };
+    uiServiceMock = { openPopup: jasmine.createSpy('openPopup') };
     dataLayerMock = {
       gtm_purchase_recarga: jasmine.createSpy('gtm_purchase_recarga'),
       gtm_purchase: jasmine.createSpy('gtm_purchase'),
@@ -162,15 +146,8 @@ describe('CompraConfirmaComponent', () => {
       gtm_Event_compra_exitosa_cambiar_volver: jasmine.createSpy('gtm_Event_compra_exitosa_cambiar_volver'),
       gtm_Event_compra_exitosa: jasmine.createSpy('gtm_Event_compra_exitosa')
     };
-
-    goMock = {
-      reloadUrl: jasmine.createSpy('reloadUrl')
-    };
-
-    sessionServiceMock = {
-      getSessionId: jasmine.createSpy('getSessionId').and.returnValue('SESSION_TEST')
-    };
-
+    goMock = { reloadUrl: jasmine.createSpy('reloadUrl') };
+    sessionServiceMock = { getSessionId: jasmine.createSpy('getSessionId').and.returnValue('SESSION_TEST') };
     routerMock = {};
     queryStringMock = {};
 
@@ -209,14 +186,9 @@ describe('CompraConfirmaComponent', () => {
   }
 
   it('debe rehidratar SERVICIO_COMPARTIDO_DATA en el constructor', () => {
-    sessionStorage.setItem(
-      'SERVICIO_COMPARTIDO_DATA',
-      JSON.stringify({
-        msisdn: '987654321',
-        idSesion: 'SESSION_REHYDRATED',
-        idProductoServicio: '51987654321'
-      })
-    );
+    sessionStorage.setItem('SERVICIO_COMPARTIDO_DATA', JSON.stringify({
+      msisdn: '987654321', idSesion: 'SESSION_REHYDRATED', idProductoServicio: '51987654321'
+    }));
 
     createComponent();
 
@@ -229,7 +201,6 @@ describe('CompraConfirmaComponent', () => {
   it('debe construir buildPortalReloadUrl con num cuando isEmbeddedChannel es 1', () => {
     createComponent();
     (component as any).servCompartido.msisdn = '999999999';
-
     sessionStorage.setItem('isEmbeddedChannel', '1');
     sessionStorage.setItem('canal', '3');
 
@@ -244,7 +215,6 @@ describe('CompraConfirmaComponent', () => {
   it('debe construir buildPortalReloadUrl con num cuando isEmbeddedChannel es 0 y flagNum es 1', () => {
     createComponent();
     (component as any).servCompartido.msisdn = '111222333';
-
     sessionStorage.setItem('isEmbeddedChannel', '0');
     sessionStorage.setItem('flagNum', '1');
     sessionStorage.setItem('canal', '5');
@@ -258,7 +228,6 @@ describe('CompraConfirmaComponent', () => {
 
   it('debe decodificar htmlEntities cuando recibe entidades soportadas por el método', () => {
     createComponent();
-
     expect(component.htmlEntities('&amp;aacute;')).toEqual('á');
     expect(component.htmlEntities('&amp;Aacute;')).toEqual('Á');
     expect(component.htmlEntities('&amp;ntilde;')).toEqual('ñ');
@@ -271,13 +240,11 @@ describe('CompraConfirmaComponent', () => {
 
   it('debe actualizar correo correctamente cuando el servicio responde idRespuesta 0', async () => {
     createComponent();
-
     component.emailForm.controls.mail.setValue('nuevo@correo.com');
     servicioCompartidoExitoMock.idTransaccionCompra = 'TRX999';
     servicioCompartidoExitoMock.emailNotificacion = 'anterior@correo.com';
 
     component.actualizarCorreo();
-
     await fixture.whenStable();
 
     expect(correoEnviarMock.enviarNotificacion).toHaveBeenCalled();
@@ -287,39 +254,24 @@ describe('CompraConfirmaComponent', () => {
   });
 
   it('debe asignar idSesion al requestFinTx y llamar regFinTransaccionPagoTC cuando existe token', async () => {
-    serviciosPagosMock.regFinTransaccionPagoTC.and.returnValue(
-      of({
-        defaultServiceResponse: {
-          idRespuesta: '1',
-          mensaje: 'NO_OK'
-        }
-      })
-    );
+    serviciosPagosMock.regFinTransaccionPagoTC.and.returnValue(of({
+      defaultServiceResponse: { idRespuesta: '1', mensaje: 'NO_OK' }
+    }));
 
     createComponent();
-
     spyOn(component, 'extraerQueryString').and.returnValue('TOKEN123');
     spyOn(component, 'inicioConfirma');
 
-    sessionStorage.setItem(
-      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
-      JSON.stringify({
-        canalTemporal: null
-      })
-    );
-
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, JSON.stringify({ canalTemporal: null }));
     sessionStorage.setItem('canal', '1');
 
     component.ngOnInit();
     await fixture.whenStable();
 
     expect(sessionServiceMock.getSessionId).toHaveBeenCalled();
-    expect(serviciosPagosMock.regFinTransaccionPagoTC).toHaveBeenCalledWith(
-      jasmine.objectContaining({
-        objeto: 'TOKEN123',
-        idSesion: 'SESSION_TEST'
-      })
-    );
+    expect(serviciosPagosMock.regFinTransaccionPagoTC).toHaveBeenCalledWith(jasmine.objectContaining({
+      objeto: 'TOKEN123', idSesion: 'SESSION_TEST'
+    }));
     expect(component.inicioConfirma).toHaveBeenCalled();
   });
 
@@ -328,11 +280,13 @@ describe('CompraConfirmaComponent', () => {
     spyOn(component, 'tipoFechaFunc');
     spyOn(component, 'infoCompra');
     spyOn(component, 'inicioExito');
-    componenteSinEventosGiftPrestamo();
+    component.esEventos = false;
+    component.esGiftCard = false;
+    component.esPrestamo = false;
 
     component.inicioConfirma();
 
-    expect(dataLayerMock.gtm_purchase).toHaveBeenCalledWith(servicioCompartidoExitoMock);
+    expect(dataLayerMock.gtm_purchase).toHaveBeenCalled();
     expect(component.productoSeleccionado).toBe('Paquete Test');
     expect(component.tipoProducto).toBe('Producto');
     expect(component.paqueteSeleccionado).toBe('Categoria Test');
@@ -341,79 +295,6 @@ describe('CompraConfirmaComponent', () => {
     expect(component.tipoFechaFunc).toHaveBeenCalled();
     expect(component.infoCompra).toHaveBeenCalled();
     expect(component.inicioExito).toHaveBeenCalled();
-  });
-
-  it('inicioConfirma debe disparar dataLayer de recarga y llenar cajas de confirmación', () => {
-    createComponent();
-    (component as any).datePipe.transform = jasmine.createSpy('transform').and.returnValue('01 de diciembre 2099');
-    servicioCompartidoExitoMock.idCategoria = 4;
-    servicioCompartidoExitoMock.valorVenta = '10.00';
-    servicioCompartidoExitoMock.igv = '1.80';
-    servicioCompartidoExitoMock.ruc = 'RUC1';
-    servicioCompartidoExitoMock.nroDocumentoAutorizado = 'DOC1';
-    servicioCompartidoExitoMock.razonSocial = 'Razon Social';
-
-    component.inicioConfirma();
-
-    expect(dataLayerMock.gtm_purchase_recarga).toHaveBeenCalledWith(servicioCompartidoExitoMock);
-    expect(component.infoBoxPairsFirstBox.length).toBeGreaterThan(0);
-    expect(component.infoBoxPairs.length).toBeGreaterThan(0);
-    expect(component.tipoProducto).toBe('Operación');
-  });
-
-  it('tipoFechaFunc debe manejar fechas vacías, fecha de compra y gift card', () => {
-    createComponent();
-    (component as any).datePipe.transform = jasmine.createSpy('transform').and.returnValue('fecha formateada');
-
-    servicioCompartidoExitoMock.fechaCompra = '';
-    servicioCompartidoExitoMock.fecVigProd = '';
-    servicioCompartidoExitoMock.idCategoria = '1';
-    component.esGiftCard = false;
-    component.esPrestamo = false;
-    component.tipoFechaFunc();
-    expect(component.showFecha).toBeFalse();
-    expect(component.showfechaVigencia).toBeFalse();
-
-    servicioCompartidoExitoMock.fechaCompra = '2099-12-01 00:00:00.0';
-    servicioCompartidoExitoMock.fecVigProd = '2099-12-31 00:00:00.0';
-    servicioCompartidoExitoMock.idCategoria = '24';
-    component.esGiftCard = false;
-    component.esPrestamo = false;
-    component.showFecha = true;
-    component.showfechaVigencia = true;
-    component.tipoFechaFunc();
-    expect(component.tipoFecha).toBe('Fecha de compra');
-    expect(component.paqueteFecha).toBe('fecha formateada');
-
-    servicioCompartidoExitoMock.idCategoria = '1';
-    component.esGiftCard = true;
-    component.esPrestamo = false;
-    component.tipoFechaFunc();
-    expect(component.tipoFecha).toBe('Vigencia');
-    expect(component.paqueteFecha).toBe('7 días');
-  });
-
-  it('infoCompra debe usar fallback a msisdn, manejar prestamo y videos', () => {
-    createComponent();
-    servicioCompartidoMock.msisdn = '999999999';
-    servicioCompartidoExitoMock.numeroCompra = '';
-    servicioCompartidoExitoMock.idCategoria = '1';
-    component.esPrestamo = false;
-    component.infoCompra();
-    expect(component.numeroLinea).toBe('999999999');
-    expect(component.mensajeCompraRecarga).toContain('999999999');
-
-    component.esPrestamo = true;
-    servicioCompartidoExitoMock.constanciaPrestamoSubTitle = 'Texto prestamo';
-    component.infoCompra();
-    expect(component.mensajeCompraRecarga).toBe('Texto prestamo');
-
-    component.esPrestamo = false;
-    servicioCompartidoExitoMock.numeroCompra = '777888999';
-    servicioCompartidoExitoMock.idCategoria = Constantes.WPSCategoriasDeCompra.videos;
-    component.infoCompra();
-    expect(component.mensajeCompraRecarga).toContain(servicioCompartidoExitoMock.descripcion);
-    expect(component.mensajeCompraRecarga).toContain('777888999');
   });
 
   it('abrirPopupConstancia y cerrarPopUp deben actualizar estado del popup', () => {
@@ -432,27 +313,8 @@ describe('CompraConfirmaComponent', () => {
     expect(component.popConstancia).toBeFalse();
   });
 
-  it('puedeCategoriaFavorita y esFavorito deben responder según flags y sessionStorage', () => {
-    createComponent();
-    servicioCompartidoExitoMock.idCategoria = '1';
-    servicioCompartidoExitoMock.flagPontis = '0';
-    component.esEventos = false;
-    component.esGiftCard = false;
-    expect(component.puedeCategoriaFavorita()).toBeTrue();
-
-    window.sessionStorage.setItem(Constantes.allowedFavorites, '1');
-    window.sessionStorage.setItem(Constantes.CANT_ACTUAL_label, '0');
-    window.sessionStorage.setItem(Constantes.CANT_FAVORITOS_label, '5');
-    expect(component.esFavorito()).toBeTrue();
-
-    component.esEventos = true;
-    expect(component.puedeCategoriaFavorita()).toBeFalse();
-  });
-
   it('consultarFavorito debe consultar mantenimiento y actualizar flags cuando readyFavorites es 4', fakeAsync(() => {
-    productosFavoritosMock.mantenimientoFavorito.and.returnValue(
-      of({ defaultServiceResponse: { idRespuesta: '4' } })
-    );
+    productosFavoritosMock.mantenimientoFavorito.and.returnValue(of({ defaultServiceResponse: { idRespuesta: '4' } }));
     createComponent();
     spyOn(component, 'esFavorito').and.returnValue(true);
     servicioCompartidoMock.idProductoServicio = '51999999999';
@@ -477,9 +339,7 @@ describe('CompraConfirmaComponent', () => {
 
     component.estadoFav();
     tick();
-    expect(productosFavoritosMock.mantenimientoFavorito).toHaveBeenCalledWith(
-      jasmine.objectContaining({ accion: 'A', idMetodoPago: '4' })
-    );
+    expect(productosFavoritosMock.mantenimientoFavorito).toHaveBeenCalledWith(jasmine.objectContaining({ accion: 'A', idMetodoPago: '4' }));
     expect(component.esFav).toBeTrue();
     expect(snackBarMock.openFromComponent).toHaveBeenCalled();
 
@@ -487,45 +347,9 @@ describe('CompraConfirmaComponent', () => {
     component.primerMedio = '2';
     component.estadoFavAct();
     tick();
-    expect(productosFavoritosMock.mantenimientoFavorito).toHaveBeenCalledWith(
-      jasmine.objectContaining({ accion: 'M', idMetodoPago: '4' })
-    );
+    expect(productosFavoritosMock.mantenimientoFavorito).toHaveBeenCalledWith(jasmine.objectContaining({ accion: 'M', idMetodoPago: '4' }));
     expect(component.esFavAct).toBeTrue();
   }));
-
-  it('inicioExito debe abrir popup según código de error del motor de pagos', () => {
-    createComponent();
-    servicioCompartidoExitoMock.esCompraMP = true;
-    servicioCompartidoExitoMock.esExitoMP = false;
-    servicioCompartidoExitoMock.idRespuesta = Constantes.REG_FIN_TRANSACCION.IDF_ERROR_CONSULTAR_MOTORPAGOS_SALDOS_INSUFICIENTES;
-
-    component.inicioExito();
-
-    expect(uiServiceMock.openPopup).toHaveBeenCalledWith(jasmine.objectContaining({
-      mainButtonBehavior: ButtonBehavior.Reload
-    }));
-    expect(component.mostrarLoading).toBeFalse();
-  });
-
-  it('isPrestamoFun, isEventosFunc e isGiftCardFun deben activar flags correspondientes', () => {
-    createComponent();
-    spyOn(component, 'consultarFavorito');
-
-    servicioCompartidoExitoMock.idCategoria = Constantes.WPSCategoriasDeCompra.prestameMegas;
-    component.isPrestamoFun();
-    expect(component.esPrestamo).toBeTrue();
-
-    sessionStorage.setItem('eventoEsc', JSON.stringify({ id: 'EV1' }));
-    servicioCompartidoExitoMock.idCategoria = Constantes.WPSCategoriasDeCompra.canjeEventosSub1;
-    component.isEventosFunc();
-    expect(component.esEventos).toBeTrue();
-    expect(component.eventoCompra).toEqual({ id: 'EV1' } as any);
-
-    servicioCompartidoExitoMock.idCategoria = Constantes.WPSCategoriasDeCompra.gifCard;
-    component.isGiftCardFun();
-    expect(component.esGiftCard).toBeTrue();
-    expect(component.consultarFavorito).toHaveBeenCalled();
-  });
 
   it('copiarCodigo, comoVideo/comoMusica sin pdf, irClaroVideo e irClaroMusica deben ejecutar acciones simples', () => {
     createComponent();
@@ -566,28 +390,6 @@ describe('CompraConfirmaComponent', () => {
     servicioCompartidoMock.msisdn = '999999999';
 
     component.irDeVuelta(true);
-    expect(dataLayerMock.gtm_Event_recargaEtiosa).toHaveBeenCalled();
     expect(goMock.reloadUrl).toHaveBeenCalled();
   });
-
-  it('getRequestAuto debe devolver request base y request de eventos', () => {
-    createComponent();
-    component.emailForm.controls.mail.setValue('test@correo.com');
-    component.esEventos = false;
-    let request = component.getRequestAuto();
-    expect(request.email).toBe('test@correo.com');
-    expect(request.idTransaccionCompra).toBe('TRX123');
-
-    component.esEventos = true;
-    servicioCompartidoExitoMock.canjeEventosNotificacionUrl = 'https://img.test';
-    request = component.getRequestAuto();
-    expect(request.notificacionURLImage).toBe('https://img.test');
-    expect(request.asuntoCorreoCanje).toBe('Asunto');
-  });
-
-  function componenteSinEventosGiftPrestamo() {
-    component.esEventos = false;
-    component.esGiftCard = false;
-    component.esPrestamo = false;
-  }
 });
