@@ -517,14 +517,15 @@ describe('CategoriasComponent', () => {
 
   it('isDisplayableCategory debe ocultar categorías deshabilitadas o presentes en hidden list', () => {
     expect(component.isDisplayableCategory({ catcEstado: '0', codCategoria: '1' })).toBeFalse();
-    const originalHidden = Constantes.WPSHiddenCategoriesInSeleccionaElPaqueteQueNecesitas;
-    try {
-      (Constantes as any).WPSHiddenCategoriesInSeleccionaElPaqueteQueNecesitas = ['11'];
-      expect(component.isDisplayableCategory({ catcEstado: '1', codCategoria: '11' })).toBeFalse();
-      expect(component.isDisplayableCategory({ catcEstado: '1', codCategoria: '22' })).toBeTrue();
-    } finally {
-      (Constantes as any).WPSHiddenCategoriesInSeleccionaElPaqueteQueNecesitas = originalHidden;
-    }
+
+    spyOnProperty(
+      Constantes,
+      'WPSHiddenCategoriesInSeleccionaElPaqueteQueNecesitas',
+      'get'
+    ).and.returnValue(['11']);
+
+    expect(component.isDisplayableCategory({ catcEstado: '1', codCategoria: '11' })).toBeFalse();
+    expect(component.isDisplayableCategory({ catcEstado: '1', codCategoria: '22' })).toBeTrue();
   });
 
   it('regresarCategorias debe resetear estado y emitir subcategoría nula', () => {
