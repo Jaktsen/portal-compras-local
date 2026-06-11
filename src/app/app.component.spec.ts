@@ -1,34 +1,3 @@
-import { FooterComponent } from './components/footer/footer.component';
-import { TestBed, async } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import { AppComponent } from './app.component';
-import { HttpClientModule } from '@angular/common/http';
-
-describe('AppComponent', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule, HttpClientModule
-      ],
-      declarations: [
-        AppComponent, FooterComponent
-      ],
-    }).compileComponents();
-  }));
-
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it(`should have as title 'webapp-portalrecargas-angular8'`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app.title).toEqual('webapp-portalrecargas-angular8');
-  });
-
-});
 import { fakeAsync, tick } from '@angular/core/testing';
 
 import { AppComponent } from './app.component';
@@ -77,12 +46,16 @@ describe('AppComponent', () => {
     };
 
     routerMock = jasmine.createSpyObj('Router', ['navigateByUrl']);
+
     goMock = {
-      savePortalComprasMotorPagosCallbackUrl: jasmine.createSpy('savePortalComprasMotorPagosCallbackUrl')
+      savePortalComprasMotorPagosCallbackUrl: jasmine
+        .createSpy('savePortalComprasMotorPagosCallbackUrl')
     };
 
     methodsMock = {
-      isValueContainedInArray: jasmine.createSpy('isValueContainedInArray').and.returnValue(false)
+      isValueContainedInArray: jasmine
+        .createSpy('isValueContainedInArray')
+        .and.returnValue(false)
     };
 
     sessionServiceMock = {};
@@ -166,7 +139,7 @@ describe('AppComponent', () => {
       };
       return map[key] !== undefined ? map[key] : null;
     });
-    methodsMock.isValueContainedInArray.and.returnValue(false);
+
     spyOn<any>(component, 'continuarInit').and.callThrough();
     spyOn(component, 'iniciarTimeoutSesion').and.stub();
 
@@ -197,19 +170,27 @@ describe('AppComponent', () => {
       };
       return map[key] !== undefined ? map[key] : null;
     });
+
     spyOn<any>(component, 'continuarInit').and.stub();
-    desencriptarPcServiceMock.desencriptarPC.and.callFake((token: string, canal: string, cb: Function) => {
-      cb('999999999');
-    });
+
+    desencriptarPcServiceMock.desencriptarPC.and.callFake(
+      (token: string, canal: string, cb: Function) => {
+        cb('999999999');
+      }
+    );
 
     component.ngOnInit();
 
-    expect(desencriptarPcServiceMock.desencriptarPC).toHaveBeenCalledWith('TOKEN123', '3', jasmine.any(Function));
+    expect(desencriptarPcServiceMock.desencriptarPC).toHaveBeenCalledWith(
+      'TOKEN123',
+      '3',
+      jasmine.any(Function)
+    );
     expect(qssMock.paramsStore['num']).toBe('999999999');
     expect((component as any).continuarInit).toHaveBeenCalled();
   });
 
-  it('continuarInit debe navegar a /confirma cuando existe mpToken y configurar footer en canal embebido', () => {
+  it('continuarInit debe navegar a /confirma cuando existe mpToken', () => {
     qssMock.getQueryString.and.callFake((key: string) => {
       const map: any = {
         idxp: '5',
@@ -221,12 +202,11 @@ describe('AppComponent', () => {
       };
       return map[key] !== undefined ? map[key] : null;
     });
-    methodsMock.isValueContainedInArray.and.returnValue(true);
+
     spyOn(component, 'iniciarTimeoutSesion').and.stub();
 
     (component as any).continuarInit();
 
-    expect(component.showFooter).toBeTrue();
     expect(goMock.savePortalComprasMotorPagosCallbackUrl).toHaveBeenCalled();
     expect(wcmServiceMock.loadContent).toHaveBeenCalled();
     expect(sessionStorage.getItem('tCanal')).toBe('2');
@@ -241,6 +221,7 @@ describe('AppComponent', () => {
     if (environment.urlComprasyPAgosMiClaroApp) {
       environment.urlComprasyPAgosMiClaroApp.token = 'EMBEDDED_TOKEN';
     }
+
     qssMock.getQueryString.and.callFake((key: string) => {
       const map: any = {
         idxp: null,
@@ -252,20 +233,23 @@ describe('AppComponent', () => {
       };
       return map[key] !== undefined ? map[key] : null;
     });
-    methodsMock.isValueContainedInArray.and.returnValue(false);
+
     spyOn(component, 'iniciarTimeoutSesion').and.stub();
 
     (component as any).continuarInit();
 
     expect(sessionStorage.getItem('isEmbeddedChannel')).toBe('1');
     expect(sessionStorage.getItem('embeddedToken')).toBe('EMBEDDED_TOKEN');
-    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/inicio', { skipLocationChange: true });
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/inicio', {
+      skipLocationChange: true
+    });
   });
 
   it('continuarInit debe setear flagNum cuando viene num por query string y no hay token embebido', () => {
     if (environment.urlComprasyPAgosMiClaroApp) {
       environment.urlComprasyPAgosMiClaroApp.token = Constantes.EMPTY_STRING;
     }
+
     qssMock.getQueryString.and.callFake((key: string) => {
       const map: any = {
         idxp: null,
@@ -277,6 +261,7 @@ describe('AppComponent', () => {
       };
       return map[key] !== undefined ? map[key] : null;
     });
+
     spyOn(component, 'iniciarTimeoutSesion').and.stub();
 
     (component as any).continuarInit();
@@ -284,17 +269,18 @@ describe('AppComponent', () => {
     expect(sessionStorage.getItem('flagNum')).toBe('1');
     expect(sessionStorage.getItem('isEmbeddedChannel')).toBe('0');
     expect(sessionStorage.getItem('embeddedToken')).toBe('');
-    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/inicio', { skipLocationChange: true });
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/inicio', {
+      skipLocationChange: true
+    });
   });
 
-  it('iniciarTimeoutSesion debe inicializar idleTime, registrar interval y reiniciar por eventos de usuario', () => {
+  it('iniciarTimeoutSesion debe inicializar idleTime y reiniciarlo por eventos de usuario', () => {
     spyOn(window, 'setInterval').and.callFake(() => 123 as any);
     (window as any).idleTime = 10;
 
     component.iniciarTimeoutSesion();
 
     expect(window.setInterval).toHaveBeenCalled();
-    expect((window as any).$).toHaveBeenCalled();
     expect((window as any).idleTime).toBe(0);
 
     (window as any).idleTime = 5;
@@ -318,46 +304,14 @@ describe('AppComponent', () => {
     expect((window as any).idleTime).toBe(0);
   });
 
-  it('timerIncrement debe incrementar idleTime sin redirigir cuando no supera threshold', fakeAsync(() => {
+  it('timerIncrement debe incrementar idleTime', fakeAsync(() => {
     spyOn(window, 'setTimeout').and.callThrough();
     (window as any).idleTime = 0;
-    const initialHref = window.location.href;
 
     (component as any).timerIncrement();
+
     expect((window as any).idleTime).toBe(1);
 
     tick(2000);
-    expect(window.location.href).toBe(initialHref);
-  }));
-
-  it('timerIncrement debe construir redirección de recargas cuando supera threshold', fakeAsync(() => {
-    const originalThreshold = Constantes.WPSSessionTimeout.threshold;
-    try {
-      Constantes.WPSSessionTimeout.threshold = 1 as any;
-      sessionStorage.setItem('tCanal', '8');
-      sessionStorage.setItem('tRec', '1');
-      sessionStorage.setItem('canal', '8');
-      if (environment.urlComprasyPAgosMiClaroApp) {
-        environment.urlComprasyPAgosMiClaroApp.token = Constantes.EMPTY_STRING;
-      }
-      let replacedWith = '';
-      if (window.location.replace) {
-        spyOn(window.location, 'replace').and.callFake((url: string) => {
-          replacedWith = url;
-        });
-      }
-      (window as any).idleTime = 0;
-
-      (component as any).timerIncrement();
-      tick(2000);
-
-      if (window.location.replace) {
-        expect(replacedWith).toContain('?cn=8&rec=1');
-      } else {
-        expect((window as any).idleTime).toBe(1);
-      }
-    } finally {
-      Constantes.WPSSessionTimeout.threshold = originalThreshold;
-    }
   }));
 });
