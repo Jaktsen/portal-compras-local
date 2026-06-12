@@ -101,7 +101,7 @@ export class ConfirmacionComponent implements OnInit {
     private ets: EnviarTokenService,
     private logSP: RegistrarLogService,
     private uiService: UiServiceService,
-    private _dataLayer: DataLayerService,
+    private readonly _dataLayer: DataLayerService,
     private readonly wcs: WefClientService,
     private readonly sessionService: SessionService
   ) {
@@ -863,15 +863,15 @@ export class ConfirmacionComponent implements OnInit {
         request.codigoMoneda = '1'
 
         request.idProductoServicio = this.servicioCompartido.idProductoServicio;
-        request.nombres = '',
-          request.apellidos = '',
-          request.razonSocial = '',
+        request.nombres = '';
+          request.apellidos = '';
+          request.razonSocial = '';
           request.channelCode = CHANNEL_CODE_RECARGAS;
         request.endpointURI = ENDPOINT_URI_REGISTRAR_RECARGA;
         request.msgid = request.msgid || `${MSGID_PREFIX}${uuidv4()}`;
         request.tipoLinea = '1';
 
-        this.servicioCompartido.emailNotificacion
+        //this.servicioCompartido.emailNotificacion
 
 
       } else {
@@ -1175,7 +1175,6 @@ export class ConfirmacionComponent implements OnInit {
       .confirmarAdelanto(requestConfirmarAdelanto)
       .toPromise()
       .then((response: any) => {
-        let serviceErrorMessage = '';
         try {
           if (response) {
 
@@ -1184,9 +1183,6 @@ export class ConfirmacionComponent implements OnInit {
             // const idRespuestaDP =
             //   response.comunResponseType.MessageResponse.Header.HeaderResponse
             //     .status.type;
-            serviceErrorMessage = response.defaultServiceResponse.mensaje
-              ? response.defaultServiceResponse.mensaje
-              : '';
             // if (parseInt(idRespuestaDP, 10) == 0) {
             if (idRespuesta == 0) {
               const pagarProductoDeCompraResponse = response;
