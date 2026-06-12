@@ -202,7 +202,7 @@
     <div class="una-prod-box" *ngIf="!todasPelis">
         <div class="prod-card-pelicula color_{{colorCat}}">
             <div class="imagen-pelicula">
-                <img alt="urlImagenCarrusel" src="{{productoEscogido.wcm.urlImagenCarrusel}}">
+                <img [attr.alt]="productoEscogido?.wcm?.detalleVideo?.tiutlo || productoEscogido?.nombreProducto || 'Película'" src="{{productoEscogido.wcm.urlImagenCarrusel}}">
             </div>
             <div class="precio-consideracion-box">
                 <div class="precio">{{productoEscogido.costo}}</div>
@@ -453,8 +453,8 @@
        
         <div class="prod-card-cob-int" id="prod_{{CobInt.idProductoDeCompra}}" *ngFor="let CobInt of listaProductos">
             <div class="imagen-cob-int" (click)="escogerProd(CobInt)">
-                <img *ngIf="isDesktop()" class="desktop" src="{{CobInt.wcmItem.ImagenDesktop}}">
-                <img *ngIf="!(isDesktop())" class="mobile" src="{{CobInt.wcmItem.ImagenMobile}}">
+                <img *ngIf="isDesktop()" class="desktop" src="{{CobInt.wcmItem.ImagenDesktop}}" alt="">
+                <img *ngIf="!(isDesktop())" class="mobile" src="{{CobInt.wcmItem.ImagenMobile}}" alt="">
             </div>
             <div class="precio-consideracion-box">
                 
