@@ -29,8 +29,10 @@ export class WefClientService {
 
 
   private generateSessionId(): string {
+    const randomValues = new Uint8Array(1);
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-      const r = (Math.random() * 16) | 0;
+      window.crypto.getRandomValues(randomValues);
+      const r = randomValues[0] & 0x0f;
       const v = c === 'x' ? r : (r & 0x3) | 0x8;
       return v.toString(16);
     });
