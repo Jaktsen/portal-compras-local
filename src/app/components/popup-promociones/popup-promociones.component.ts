@@ -24,7 +24,7 @@ export class PopupPromocionesComponent implements OnInit {
   esEventos = false;
 
   constructor(private formBuilder: FormBuilder, private enviarCorreo: CorreoEnviarService, private popupService: PopupService,
-              private ms: MethodsService,
+              private readonly ms: MethodsService,
               private readonly servicioCompartido: ServicioCompartidoService,
               private readonly trazabilidadService: RegistrarTrazabilidadOfertaService,
               private readonly sessionService: SessionService) {

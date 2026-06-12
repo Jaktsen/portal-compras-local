@@ -108,7 +108,7 @@ export class CategoriasComponent implements OnInit, OnChanges {
     private go: GlobalObjectService,
     private uiService: UiServiceService,
     private validarDegradacionService: ValidarDegradacionService,
-    private _dataLayer: DataLayerService,
+    private readonly _dataLayer: DataLayerService,
     private readonly sessionService: SessionService
   ) {}
 
@@ -229,18 +229,16 @@ export class CategoriasComponent implements OnInit, OnChanges {
             this.obtenerMetodosPagoIdRespuesta = response.idRespuesta;
             this.mostrarMedioPagos = arg;
           });
-        } else{
+        } else if (this.wcmService.mensajeDegradaciones === null){
           // Línea NO degradada → mostrar popup informativo
-          if (this.wcmService.mensajeDegradaciones === null) {
             this.wcmService.loadDataIntoVariable(
               environment.wcmResources.mensajeDegradacionesURL,
               'mensajeDegradaciones'
             ).then(() => {
               this.mostrarPopupNoDegradado();
             });
-          } else {
-            this.mostrarPopupNoDegradado();
-          }
+        }else{
+          this.mostrarPopupNoDegradado();
         } 
 
   
@@ -629,12 +627,10 @@ export class CategoriasComponent implements OnInit, OnChanges {
       } else {
         info = this.wcmService.getMensajeDegradacionesFijo();
       }
-    } else {
-      if (this.productoElegido.catvCodCategoria == '50') {
-        info = this.wcmService.getMensajeDegradacionesPaqueteInalambrico();
-      } else {
-        info = this.wcmService.getMensajeDegradacionesMovil();
-      }
+    } else if (this.productoElegido.catvCodCategoria == '50') {
+      info = this.wcmService.getMensajeDegradacionesPaqueteInalambrico();
+    } else{
+      info = this.wcmService.getMensajeDegradacionesMovil();
     }
     this.uiService.openPopup({
       content: info.descripcionError,

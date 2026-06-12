@@ -184,7 +184,7 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
     private obtenerCategoriasXproductoService: ObtenerCategoriaSubcategoriaProductoService,
     private readonly elementRef: ElementRef,
     private renderer: Renderer2,
-    private _dataLayer: DataLayerService,
+    private readonly _dataLayer: DataLayerService,
     public servicioCompartido: ServicioCompartidoService,
   ) {
     this.configBloqueos = this.go.getObject('configBloqueos');
@@ -706,18 +706,15 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
               }, 250);
             }
           });
-        }else {
-          // Línea NO degradada → mostrar popup informativo
-          if (this.wcmService.mensajeDegradaciones === null) {
-            this.wcmService.loadDataIntoVariable(
-              environment.wcmResources.mensajeDegradacionesURL,
-              'mensajeDegradaciones'
-            ).then(() => {
-              this.mostrarPopupNoDegradado(arg);
-            });
-          } else {
+        }else if (this.wcmService.mensajeDegradaciones === null){
+          this.wcmService.loadDataIntoVariable(
+            environment.wcmResources.mensajeDegradacionesURL,
+            'mensajeDegradaciones'
+          ).then(() => {
             this.mostrarPopupNoDegradado(arg);
-          }
+          });
+        }else {
+          this.mostrarPopupNoDegradado(arg);
         }
 
       } else {
@@ -1252,10 +1249,6 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
     return true;
   }
 
-  // private isChannelBemobiAndIsLineBemobiWhitelisted() {
-  //   return this.canalesBemobi.indexOf(this.servicioCompartido.canal) > -1;
-  // }
-
   habilitarErrorServicio(event) {
     this.flagErrorService = event;
   }
@@ -1275,12 +1268,11 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
       } else {
         info = this.wcmService.getMensajeDegradacionesFijo();
       }
-    } else {
-      if (productoElegido.catvCodCategoria == '50') {
-        info = this.wcmService.getMensajeDegradacionesPaqueteInalambrico();
-      } else {
-        info = this.wcmService.getMensajeDegradacionesMovil();
-      }
+    } else if (productoElegido.catvCodCategoria == '50') {
+      info = this.wcmService.getMensajeDegradacionesPaqueteInalambrico();
+    }
+    else{
+      info = this.wcmService.getMensajeDegradacionesMovil();
     }
     this.uiService.openPopup({
       content: info.descripcionError,

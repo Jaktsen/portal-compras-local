@@ -92,8 +92,8 @@ export class CompraConfirmaComponent implements OnInit {
     private rls: RegistrarLogService,
     private snackBar: MatSnackBar,
     private uiService: UiServiceService,
-    private _dataLayer: DataLayerService,
-    private queryString: QueryStringService,
+    private readonly _dataLayer: DataLayerService,
+    private readonly queryString: QueryStringService,
     private readonly go: GlobalObjectService,
     private readonly sessionService: SessionService
   ) {
@@ -1016,9 +1016,7 @@ export class CompraConfirmaComponent implements OnInit {
     const canal = sessionStorage.getItem('canal');
     let num = '';
 
-    if (isEmbeddedChannel === '1') {
-      num = this.servCompartido.msisdn;
-    } else if (isEmbeddedChannel === '0' && sessionStorage.getItem('flagNum') === '1') {
+    if (isEmbeddedChannel === '1' || (isEmbeddedChannel === '0' && sessionStorage.getItem('flagNum') === '1')) {
       num = this.servCompartido.msisdn;
     }
 

@@ -23,8 +23,8 @@ export class PopupGeneralComponent implements OnInit {
   esEventos = false;
 
   constructor(private formBuilder: FormBuilder, private enviarCorreo: CorreoEnviarService, private popupService: PopupService,
-              private ms: MethodsService,
-              private servicioCompartido: ServicioCompartidoService) {
+              private readonly ms: MethodsService,
+              private readonly servicioCompartido: ServicioCompartidoService) {
     this.correoForm = this.formBuilder.group({
       correo: ['', [Validators.required, Validators.minLength(5), Validators.email]]
     });

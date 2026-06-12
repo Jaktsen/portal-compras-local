@@ -14,7 +14,7 @@ import { ServicioCompartidoService } from '../core/services/servicio-compartido.
 })
 export class ProductosOfertaService {
   flagAgregar: boolean = false;
-  constructor(private wefClientService: WefClientService, private methodsService: MethodsService, private wcmService: WcmService,private servicioCompartido: ServicioCompartidoService) { }
+  constructor(private readonly wefClientService: WefClientService, private readonly methodsService: MethodsService, private readonly wcmService: WcmService,private readonly servicioCompartido: ServicioCompartidoService) { }
 
   obtenerOfertas(categoriaSeleccionada: any, zona?: any) {
     const productosOfertaRequest = new ProductosOfertaRequest(categoriaSeleccionada, Constantes.PREFIJO_PERU + this.servicioCompartido.msisdn, this.servicioCompartido.codigoPlanTarifario, this.servicioCompartido.codigoPlanComercial,this.servicioCompartido.idSesion,this.servicioCompartido.contractNumber, zona);

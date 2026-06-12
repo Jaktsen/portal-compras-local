@@ -13,8 +13,8 @@ export class CaptchaService {
   public errorFlag = false;
   public errorMessage = '';
 
-  constructor(private wefClientService: WefClientService,
-    private scs: ServicioCompartidoService
+  constructor(private readonly wefClientService: WefClientService,
+    private readonly scs: ServicioCompartidoService
   ) {}
 
   getCaptcha(callback) {
