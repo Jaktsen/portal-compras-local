@@ -72,87 +72,57 @@ export class AppComponent implements OnInit {
     }
   }
 
-  private normalizeValue(value: string | null): any {
-    return value == null || value === 'null' ? 0 : value;
-  }
-
-  private shouldShowFooter(isMCWEmbedded: boolean): boolean {
-    if (
-      this.urlCanal === Constantes.CANALES.MICLARO_CORPO ||
-      this.urlCanal === Constantes.CANALES.MICLARO_WEB
-    ) {
-      return true;
-    }
-    return !isMCWEmbedded;
-  }
-
-  private handleSessionStorage(): void {
-    const canal = this.qss.getQueryString('canal');
-    const recarga = this.qss.getQueryString('rec');
-
-    sessionStorage.setItem(
-      'tCanal',
-      canal ?? sessionStorage.getItem('canal')
-    );
-
-    sessionStorage.setItem(
-      'tRec',
-      recarga ?? sessionStorage.getItem('recarga')
-    );
-  }
-
-  private navigateToConfirma(token: string): void {
-    this.router.navigateByUrl('/confirma', {
-      queryParams: { token },
-      skipLocationChange: true
-    });
-  }
-
-  private handleEmbeddedChannel(): void {
-    const token = environment.urlComprasyPAgosMiClaroApp?.token;
-
-    if (token && token !== Constantes.EMPTY_STRING) {
-      sessionStorage.setItem('isEmbeddedChannel', '1');
-      sessionStorage.setItem('embeddedToken', token);
-      return;
-    }
-
-    const num = this.queryString.getQueryString('num');
-    if (num) {
-      sessionStorage.setItem('flagNum', '1');
-    }
-
-    sessionStorage.setItem('isEmbeddedChannel', '0');
-    sessionStorage.setItem('embeddedToken', '');
-  }
-
   private continuarInit() {
-    this.idxp = this.qss.getQueryString('idxp') ?? 0;
-    this.mp = this.normalizeValue(this.qss.getQueryString('mp'));
+    this.idxp = this.qss.getQueryString('idxp');
+    if (this.idxp == null) {
+      this.idxp == 0;
+    }
+    this.mp = this.qss.getQueryString('mp');
+    if (this.mp == null || this.mp == 'null') {
+      this.mp == 0;
+    }
 
-    this.urlCanal = this.qss.getQueryString('canal') || sessionStorage.getItem('canal');
-
+    this.urlCanal = this.qss.getQueryString('canal');
+    if (!this.urlCanal) {
+      this.urlCanal = sessionStorage.getItem('canal');
+    }
     const isMCWEmbedded = this.ms.isValueContainedInArray(
       this.urlCanal,
       Constantes.CanalesIntegradosMCW
     );
 
-    this.showFooter = this.shouldShowFooter(isMCWEmbedded);
+    this.showFooter = !isMCWEmbedded;
+
+    if (this.urlCanal === Constantes.CANALES.MICLARO_CORPO || this.urlCanal === Constantes.CANALES.MICLARO_WEB) {
+      this.showFooter = true;
+    }
 
     this.go.savePortalComprasMotorPagosCallbackUrl();
     this.wcmService.loadContent();
+    const mpToken = this.qss.getQueryString('token');
 
-    this.handleSessionStorage();
-
+    const queryStringCanal = this.qss.getQueryString('canal');
+    sessionStorage.setItem('tCanal', queryStringCanal != null ? queryStringCanal : sessionStorage.getItem('canal'));
+    const queryStringRecarga = this.qss.getQueryString('rec');
+    sessionStorage.setItem('tRec', queryStringRecarga != null ? queryStringRecarga : sessionStorage.getItem('recarga'));
     this.iniciarTimeoutSesion();
 
-    const mpToken = this.qss.getQueryString('token');
     if (mpToken) {
-      this.navigateToConfirma(mpToken);
+      this.router.navigateByUrl('/confirma', { queryParams: { token: mpToken }, skipLocationChange: true });
       return;
+    } else {
+      if (environment.urlComprasyPAgosMiClaroApp && environment.urlComprasyPAgosMiClaroApp.token != Constantes.EMPTY_STRING) {
+        sessionStorage.setItem('isEmbeddedChannel', '1');
+        sessionStorage.setItem('embeddedToken', environment.urlComprasyPAgosMiClaroApp.token);
+      } else {
+        const num = this.queryString.getQueryString('num');
+        if (num != null && num !== "") {
+          sessionStorage.setItem('flagNum', '1');
+        }
+        sessionStorage.setItem('isEmbeddedChannel', '0');
+        sessionStorage.setItem('embeddedToken', '');
+      }
     }
-
-    this.handleEmbeddedChannel();
 
     this.router.navigateByUrl('/inicio', { skipLocationChange: true });
   }
