@@ -14,7 +14,7 @@ export class RegistrarTrazabilidadOfertaService {
     errorService: false
   };
 
-  constructor(private wcs: WefClientService) { }
+  constructor(private readonly wcs: WefClientService) { }
 
   registrarTrazabilidadOferta(data: RegistrarTrazabilidadOfertaRequest, callback) {
     const url = environment.urlComprasyPAgosWef.registrarTrazabilidadOferta;

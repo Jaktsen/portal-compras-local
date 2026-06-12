@@ -13,7 +13,7 @@ import { QueryStringService } from './query-string.service';
 export class MethodsService {
 
     constructor(private wcm: WcmService, private sc: ServicioCompartidoService,
-                private enviarToken: EnviarTokenService, private go: GlobalObjectService, private queryString: QueryStringService) { }
+                private enviarToken: EnviarTokenService, private go: GlobalObjectService, private readonly queryString: QueryStringService) { }
 
     getPontisFlag = function(whitelistConfig, index, name, nroAutenticado, tipoLinea) {
         try {
@@ -426,7 +426,6 @@ export class MethodsService {
     reloadPortal() {
         let reloadUrl = Constantes.urlPortal.portalInternetClaroBase;
         const canal = sessionStorage.getItem('canal');
-        const embeddedToken = sessionStorage.getItem('embeddedToken');
         const isEmbeddedChannel = sessionStorage.getItem('isEmbeddedChannel') == '1';
         const num = this.queryString.getQueryString('num');
         if (this.isFlowPortalRecargas()) {

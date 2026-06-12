@@ -6,7 +6,7 @@ import { uuidv4 } from 'src/app/shared/utils/uuid';
 })
 export class SessionService {
  
-  private SESSION_KEY = 'idSesion';
+  private readonly SESSION_KEY = 'idSesion';
  
   constructor() {
     this.initSession();
