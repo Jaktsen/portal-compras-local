@@ -452,13 +452,13 @@
     <div class="container-prod-card-cob-int" *ngIf="todasCobInt"> 
        
         <div class="prod-card-cob-int" id="prod_{{CobInt.idProductoDeCompra}}" *ngFor="let CobInt of listaProductos">
-            <div class="imagen-cob-int" (click)="escogerProd(CobInt)">
+            <div class="imagen-cob-int" role="button" tabindex="0" (click)="escogerProd(CobInt)" (keydown.enter)="escogerProd(CobInt)" (keydown.space)="$event.preventDefault(); escogerProd(CobInt)">
                 <img *ngIf="isDesktop()" class="desktop" src="{{CobInt.wcmItem.ImagenDesktop}}" alt="">
                 <img *ngIf="!(isDesktop())" class="mobile" src="{{CobInt.wcmItem.ImagenMobile}}" alt="">
             </div>
             <div class="precio-consideracion-box">
                 
-                <div class="conside" (click)="mostrarCoberturaInt(CobInt)">Ver más <div class="ConInArrow"></div></div>
+                <div class="conside" role="button" tabindex="0" (click)="mostrarCoberturaInt(CobInt)" (keydown.enter)="mostrarCoberturaInt(CobInt)" (keydown.space)="$event.preventDefault(); mostrarCoberturaInt(CobInt)">Ver más <div class="ConInArrow"></div></div>
             </div>
         </div>
     </div>
@@ -466,16 +466,16 @@
     <div class="una-prod-box" *ngIf="!todasCobInt">
         <div class="prod-card-cob-int color_{{colorCat}}">
             <div class="imagen-cob-int">
-                <img *ngIf="isDesktop()" class="desktop" src="{{productoEscogido.wcmItem.ImagenDesktop}}">
-                <img *ngIf="!(isDesktop())" class="mobile" src="{{productoEscogido.wcmItem.ImagenMobile}}">
+                <img *ngIf="isDesktop()" class="desktop" src="{{productoEscogido.wcmItem.ImagenDesktop}}" alt="">
+                <img *ngIf="!(isDesktop())" class="mobile" src="{{productoEscogido.wcmItem.ImagenMobile}}" alt="">
             </div>
             <div class="precio-consideracion-box">
                 
-                <div class="conside" (click)="mostrarCoberturaInt(productoEscogido)">Ver más</div>
+                <div class="conside" role="button" tabindex="0" (click)="mostrarCoberturaInt(productoEscogido)" (keydown.enter)="mostrarCoberturaInt(productoEscogido)" (keydown.space)="$event.preventDefault(); mostrarCoberturaInt(productoEscogido)">Ver más</div>
             </div>
         </div>
 
-        <div class="cambio" (click)="regresarProductos()">CAMBIAR</div>
+        <div class="cambio" role="button" tabindex="0" (click)="regresarProductos()" (keydown.enter)="regresarProductos()" (keydown.space)="$event.preventDefault(); regresarProductos()">CAMBIAR</div>
     </div>
 </div>
 
@@ -484,7 +484,7 @@
     <div *ngIf="isDesktop()" class="modal-white" id="modalCobIntDesk">
         <div class="imagenMobile">
             <img alt="imgDestkop" src="{{cobIntPop.wcmItem.imgDesktop}}"> 
-            <div class="cerrar" (click)="cerrarPopUp()"></div>
+            <div class="cerrar" role="button" tabindex="0" (click)="cerrarPopUp()" (keydown.enter)="cerrarPopUp()" (keydown.space)="$event.preventDefault(); cerrarPopUp()"></div>
             <div class="info">
                <button class="botonAdquirir" (click)="escogerCobInt()">Adquirir por S/ {{cobIntPop.wcmItem.precio}}</button>
             </div>
@@ -494,7 +494,7 @@
     <div *ngIf="!(isDesktop())" class="modal-white" id="modalCobIntMobile">
         <div class="imagenMobile">
             <img alt="imgMobile" style="height: 100%;" src="{{cobIntPop.wcmItem.imgMobile}}">
-            <div class="cerrar" (click)="cerrarPopUp()"></div>
+            <div class="cerrar" role="button" tabindex="0" (click)="cerrarPopUp()" (keydown.enter)="cerrarPopUp()" (keydown.space)="$event.preventDefault(); cerrarPopUp()"></div>
             <div class="info" style="position: absolute;top: 91%;right: 3%; height: 57px;">
                 <button class="botonAdquirir" (click)="escogerCobInt()">Adquirir por S/ {{cobIntPop.wcmItem.precio}}</button>
             </div>
