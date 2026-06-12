@@ -23,7 +23,7 @@ export class WefClientService {
 
   public sessionId: string;
 
-  constructor(private http: HttpClient, private qss: QueryStringService) {
+  constructor(private readonly http: HttpClient, private readonly qss: QueryStringService) {
     this.sessionId = this.generateSessionId();
   }
 

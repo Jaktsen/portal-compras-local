@@ -25,7 +25,7 @@ export class LoginService {
   };
 
 
-  constructor(private wcs: WefClientService, public scs: ServicioCompartidoService, public sessionService: SessionService) { }
+  constructor(private readonly wcs: WefClientService, public scs: ServicioCompartidoService, public sessionService: SessionService) { }
 
   prepararObjetoCompartido(datoCliente, autenticado,idSesion) {
     const objDatosCliente = {

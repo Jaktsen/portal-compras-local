@@ -12,7 +12,7 @@ import { ServicioCompartidoService } from '../core/services/servicio-compartido.
 })
 export class EnviarTokenService {
 
-  constructor(private wcs: WefClientService, private servicioCompartidoService: ServicioCompartidoService) { }
+  constructor(private readonly wcs: WefClientService, private readonly servicioCompartidoService: ServicioCompartidoService) { }
 
   enviarTokenxSMS(request: any) {
     return this.wcs.post(environment.urlComprasyPAgosWef.enviarTokenxSMS, request);

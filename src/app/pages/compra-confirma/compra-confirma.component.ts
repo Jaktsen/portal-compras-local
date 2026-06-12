@@ -92,8 +92,8 @@ export class CompraConfirmaComponent implements OnInit {
     private rls: RegistrarLogService,
     private snackBar: MatSnackBar,
     private uiService: UiServiceService,
-    private _dataLayer: DataLayerService,
-    private queryString: QueryStringService,
+    private readonly _dataLayer: DataLayerService,
+    private readonly queryString: QueryStringService,
     private readonly go: GlobalObjectService,
     private readonly sessionService: SessionService
   ) {

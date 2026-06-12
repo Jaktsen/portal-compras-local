@@ -184,7 +184,7 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
     private obtenerCategoriasXproductoService: ObtenerCategoriaSubcategoriaProductoService,
     private readonly elementRef: ElementRef,
     private renderer: Renderer2,
-    private _dataLayer: DataLayerService,
+    private readonly _dataLayer: DataLayerService,
     public servicioCompartido: ServicioCompartidoService,
   ) {
     this.configBloqueos = this.go.getObject('configBloqueos');

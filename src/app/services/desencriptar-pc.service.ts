@@ -7,7 +7,7 @@ import { WefClientService } from '../core/http/wef-client.service';
 })
 export class DesencriptarPcService {
 
-  constructor(private wefClientService: WefClientService) {}
+  constructor(private readonly wefClientService: WefClientService) {}
 
   desencriptarPC(listnum: string, cn: string, callback: (num: string | null) => void) {
     const url = `${environment.urlComprasyPAgosWef.desencriptarPC}?listnum=${encodeURIComponent(listnum)}&cn=${cn}`;
