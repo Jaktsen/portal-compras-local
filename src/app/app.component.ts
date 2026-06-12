@@ -57,7 +57,7 @@ export class AppComponent implements OnInit {
 
 
     const token = this.qss.getQueryString('listnum')
-      || (environment.urlComprasyPAgosMiClaroApp?.token);
+      || (environment.urlComprasyPAgosMiClaroApp && environment.urlComprasyPAgosMiClaroApp.token);
 
     if (token && token !== Constantes.EMPTY_STRING) {
       const canal = this.qss.getQueryString('canal') || sessionStorage.getItem('canal') || '';
