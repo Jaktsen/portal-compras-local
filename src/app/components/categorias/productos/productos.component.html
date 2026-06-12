@@ -189,7 +189,7 @@
     <div *ngIf="todasPelis">
         <div class="prod-card-pelicula" id="prod_{{pelicula.idProductoDeCompra}}" *ngFor="let pelicula of listaPeliculasWCM">
             <div class="imagen-pelicula" (click)="escogerProd(pelicula)">
-                <img alt="urlImagenCarrusel" src="{{pelicula.wcm.urlImagenCarrusel}}">
+                <img [attr.alt]="pelicula?.wcm?.detalleVideo?.tiutlo || pelicula?.nombreProducto || 'Película'" src="{{pelicula.wcm.urlImagenCarrusel}}">
             </div>
             <div class="precio-consideracion-box">
                 <div class="precio">{{pelicula.wcm.costo}}</div>
