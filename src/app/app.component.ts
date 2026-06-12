@@ -94,7 +94,7 @@ export class AppComponent implements OnInit {
   }
 
   private setFooter() {
-    var isMCWEmbedded = this.ms.isValueContainedInArray(
+    const isMCWEmbedded = this.ms.isValueContainedInArray(
       this.urlCanal,
       Constantes.CanalesIntegradosMCW
     );
@@ -110,8 +110,8 @@ export class AppComponent implements OnInit {
   }
 
   private persistQueryParams() {
-    var canal = this.qss.getQueryString('canal');
-    var rec = this.qss.getQueryString('rec');
+    const canal = this.qss.getQueryString('canal');
+    const rec = this.qss.getQueryString('rec');
 
     sessionStorage.setItem(
       'tCanal',
@@ -132,7 +132,7 @@ export class AppComponent implements OnInit {
   }
 
   private handleEmbeddedChannel() {
-    var config = environment.urlComprasyPAgosMiClaroApp;
+    const config = environment.urlComprasyPAgosMiClaroApp;
 
     if (config && config.token !== Constantes.EMPTY_STRING) {
       sessionStorage.setItem('isEmbeddedChannel', '1');
@@ -140,7 +140,7 @@ export class AppComponent implements OnInit {
       return;
     }
 
-    var num = this.queryString.getQueryString('num');
+    const num = this.queryString.getQueryString('num');
     if (num != null && num !== '') {
       sessionStorage.setItem('flagNum', '1');
     }
