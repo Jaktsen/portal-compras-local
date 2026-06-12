@@ -1016,9 +1016,7 @@ export class CompraConfirmaComponent implements OnInit {
     const canal = sessionStorage.getItem('canal');
     let num = '';
 
-    if (isEmbeddedChannel === '1') {
-      num = this.servCompartido.msisdn;
-    } else if (isEmbeddedChannel === '0' && sessionStorage.getItem('flagNum') === '1') {
+    if (isEmbeddedChannel === '1' || (isEmbeddedChannel === '0' && sessionStorage.getItem('flagNum') === '1')) {
       num = this.servCompartido.msisdn;
     }
 
