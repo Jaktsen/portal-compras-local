@@ -73,7 +73,7 @@ export class ProductosComponent implements OnInit, OnChanges, AfterViewChecked {
   etiquetado
   info
   info2
-  showCoberturaPaquetesWCM : Boolean = false;
+  showCoberturaPaquetesWCM : boolean = false;
   constructor(private wcmService: WcmService, private popupService: PopupService,private _dataLayer: DataLayerService) {}
 
  
