@@ -1,27 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-    </script>
-    <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer','G-CF0W65221B');</script>
-      <!-- End Google Tag Manager -->
+
+<head>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+  </script>
+  <!-- Google Tag Manager -->
+  <script>(function (w, d, s, l, i) {
+      w[l] = w[l] || []; w[l].push({
+        'gtm.start':
+          new Date().getTime(), event: 'gtm.js'
+      }); var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+          'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', 'G-CF0W65221B');</script>
+  <!-- End Google Tag Manager -->
   <meta charset="utf-8">
-  <title>Portal de Compras</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self';
+    script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://motordepagos.claro.com.pe;
+    style-src 'self' 'unsafe-inline';
+    font-src 'self';
+    img-src 'self' data:;
+    connect-src 'self' https://motordepagos.claro.com.pe https://www.google-analytics.com;
+    frame-src 'self' https://www.googletagmanager.com;
+    form-action 'self';
+    object-src 'none';
+    base-uri 'self';
+    frame-ancestors 'self';">
+  <title>Portal de Comprasss</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, user-scalable=no">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
-  <!--<link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500&display=swap" rel="stylesheet" crossorigin>-->
-  <!-- <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.removeAttribute('media');"> -->
   <style>
-   /* fallback */
-  /*  @font-face {
+    /* fallback */
+    /*  @font-face {
       font-family: 'Material Icons';
       font-style: normal;
       font-weight: 400;
@@ -46,64 +58,65 @@
     }*/
   </style>
 
-    <!-- <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.removeAttribute('media');"> -->
-    <style>
-      /* fallback */
-      @font-face {
-        font-family: "Material Icons";
-        font-style: normal;
-        font-weight: 400;
-        font-display: block;
-        src: url(https://fonts.gstatic.com/s/materialicons/v82/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2)
-          format("woff2");
-      }
-      .material-icons {
-        font-family: "Material Icons";
-        font-weight: normal;
-        font-style: normal;
-        font-size: 24px;
-        line-height: 1;
-        letter-spacing: normal;
-        text-transform: none;
-        display: inline-block;
-        white-space: nowrap;
-        word-wrap: normal;
-        direction: ltr;
-        -webkit-font-feature-settings: "liga";
-        -webkit-font-smoothing: antialiased;
-        font-feature-settings: "liga";
-      }
-    </style>
+  <!-- <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.removeAttribute('media');"> -->
+  <style>
+    /* fallback */
+    @font-face {
+      font-family: "Material Icons";
+      font-style: normal;
+      font-weight: 400;
+      font-display: block;
+      src: url('/assets/fonts/google-material-icons.woff2') format("woff2");
+    }
 
-    <!-- wcm elements inicio -->
-    <script src="assets/wcm/mocks/wcmTags.js"></script>
-    <script src="assets/wcm/mocks/wcmTagsEnd.js"></script>
-    <!--<script async src="assets/wcm/mocks/paisesRoaming.json?subtype=js"></script>
+    .material-icons {
+      font-family: "Material Icons";
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "liga";
+    }
+  </style>
+
+  <!-- wcm elements inicio -->
+  <script src="assets/wcm/mocks/wcmTags.js"></script>
+  <script src="assets/wcm/mocks/wcmTagsEnd.js"></script>
+  <!--<script async src="assets/wcm/mocks/paisesRoaming.json?subtype=js"></script>
   <script async src="assets/wcm/mocks/paisesroamingsinfrontera.json?subtype=js"></script>-->
-    <script src="assets/wcm/mocks/whitelist.json?subtype=js"></script>
-    <script src="assets/wcm/mocks/configBloqueosWCM.json?subtype=js"></script>
-    <script src="assets/wcm/mocks/ordenarMetodosDePago.json?subtype=js"></script>
-    <script src="assets/wcm/mocks/ordenarRecomendados.json?subtype=js"></script>
-    <!-- wcm elements fin -->
 
-    <meta name="theme-color" content="#ef3829" />
-    <!-- Windows Phone -->
-    <meta name="msapplication-navbutton-color" content="#ef3829" />
-    <!-- iOS Safari -->
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="#ef3829" />
-  </head>
-  <body style="text-align: center !important; height: 92vh">
-    <!-- Google Tag Manager (noscript) -->
-    <noscript
-      ><iframe
-        src="https://www.googletagmanager.com/ns.html?id=GTM-TNKPMLW"
-        height="0"
-        width="0"
-        style="display: none; visibility: hidden"
-      ></iframe
-    ></noscript>
-    <!-- End Google Tag Manager (noscript) -->
-    <app-root></app-root>
-  </body>
+  <script async src="assets/wcm/mocks/paisesRoaming.json?subtype=js"></script>
+  <script async src="assets/wcm/mocks/paisesroamingsinfrontera.json?subtype=js"></script>
+
+  <script src="assets/wcm/mocks/whitelist.json?subtype=js"></script>
+  <script src="assets/wcm/mocks/configBloqueosWCM.json?subtype=js"></script>
+  <script src="assets/wcm/mocks/ordenarMetodosDePago.json?subtype=js"></script>
+  <script src="assets/wcm/mocks/ordenarRecomendados.json?subtype=js"></script>
+  <script src="assets/wcm/MensajeDeErrorDegradaciones.json?subtype=js"></script>
+  <!-- wcm elements fin -->
+
+  <meta name="theme-color" content="#ef3829" />
+  <!-- Windows Phone -->
+  <meta name="msapplication-navbutton-color" content="#ef3829" />
+  <!-- iOS Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="#ef3829" />
+</head>
+
+<body style="text-align: center !important; height: 92vh">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe title="Google Tag Manager" src="https://www.googletagmanager.com/ns.html?id=GTM-TNKPMLW" height="0" width="0"
+      style="display: none; visibility: hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <app-root></app-root>
+</body>
+
 </html>

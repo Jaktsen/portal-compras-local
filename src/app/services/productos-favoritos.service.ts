@@ -91,7 +91,7 @@ export class ProductosFavoritosService {
         let listaProductosFavoritos = [];
         this.obtenerFavoritosResponse.listaProductosFavoritos = [];
         const requestFavoritos = new ObtenerOfertasxCategoriaFavoritosRequest(
-            this.servicioCompartido.msisdn, Constantes.PREFIJO_PERU + this.servicioCompartido.msisdn
+            this.servicioCompartido.msisdn, Constantes.PREFIJO_PERU + this.servicioCompartido.msisdn, Constantes.PREFIJO_PERU + this.servicioCompartido.msisdn,this.servicioCompartido.codigoPlanTarifario, this.servicioCompartido.codigoPlanComercial, this.servicioCompartido.idSesion,this.servicioCompartido.contractNumber
         );
         const urlObtenerOfertaporCategoria = environment.urlComprasyPAgosWef.obtenerOfertas;
         this.resetObtenerFavoritosResponse();
@@ -99,11 +99,10 @@ export class ProductosFavoritosService {
             .subscribe(
                 response => {
                     try {
-                        const idRespuesta = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
-                        const idRespuestaDP = response.comunResponseType.MessageResponse.Header.HeaderResponse.status.type;
-                        if (Number(idRespuestaDP) === 0 && Number(idRespuesta) === 0) {
+                        const idRespuesta = response.defaultServiceResponse.idRespuesta;
+                        if (Number(idRespuesta) === 0) {
                             this.obtenerFavoritosResponse.idRespuesta = idRespuesta;
-                            const listProducto = response.comunResponseType.MessageResponse.Body.listaProductosDeCompra;
+                            const listProducto = response.listaProductosDeCompra;
                             if (listProducto) {
                                 listaProductosFavoritos = this.methodsService.converToArray(listProducto);
                                 const LP = listaProductosFavoritos.length;

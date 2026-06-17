@@ -81,7 +81,11 @@ export class InicioComponent implements OnInit {
         tipoCliente: '',
         tipoPermiso: '',
         planRoaming: '',
-        pivot: ''
+        pivot: '',
+        contractNumber: '',
+        csIdPub: '',
+        numeroDocumento: '',
+        tipoDocumento: ''
       };
       this.servicioCompartido.actualizarDatos(objDatosCliente);
 

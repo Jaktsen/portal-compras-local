@@ -18,6 +18,9 @@ import { SnackBarPopComponent } from 'src/app/components/snack-bar-pop/snack-bar
 import { UiServiceService } from './../../services/ui-service.service';
 import { ButtonBehavior } from './../../components/dialog/dialog.component';
 import { DataLayerService } from '../../services/data-layer.service';
+import { QueryStringService } from 'src/app/services/query-string.service';
+import { GlobalObjectService } from 'src/app/services/global-object.service';
+import { SessionService } from 'src/app/services/session';
 
 declare var android: any;
 declare var window: any;
@@ -52,7 +55,7 @@ export class CompraConfirmaComponent implements OnInit {
   esFavAct = false;
   showFooter = true;
   mostrarFavLoading = false;
-  mostrar= true;
+  mostrar = true;
 
   infoBoxPairs = [];
   infoBoxPairsFirstBox = [];
@@ -89,9 +92,14 @@ export class CompraConfirmaComponent implements OnInit {
     private rls: RegistrarLogService,
     private snackBar: MatSnackBar,
     private uiService: UiServiceService,
-    private _dataLayer: DataLayerService
+    private readonly _dataLayer: DataLayerService,
+    private readonly queryString: QueryStringService,
+    private readonly go: GlobalObjectService,
+    private readonly sessionService: SessionService
   ) {
     this.servicioCompartido = this.servCompartido;
+
+    const savedServCompartido = window.sessionStorage.getItem('SERVICIO_COMPARTIDO_DATA'); if (savedServCompartido) { try { const parsed = JSON.parse(savedServCompartido); Object.assign(this.servCompartido, parsed); this.servicioCompartido = this.servCompartido; } catch (e) { console.error('Error rehidratando servicioCompartido:', e); } }
     this.emailForm = this.formBuilder.group({
       mail: [
         '',
@@ -103,13 +111,13 @@ export class CompraConfirmaComponent implements OnInit {
   ngOnInit() {
     //console.log('Compra confirma');
     //console.log(this.servicioCompartidoExito.tipoMetodoPago);
-    
+
     //console.log(this.servicioCompartidoExito.esExito);
     //console.log(this.servicioCompartidoExito.esExitoMP);
-    
+
     this.servicioCompartidoExito.tipoMetodoPago == 3;
     this.mostrarLoading = true;
-    
+
     if (
       sessionStorage.getItem('favMedioPagos') != null ||
       sessionStorage.getItem('favMedioPagos') != undefined
@@ -144,7 +152,7 @@ export class CompraConfirmaComponent implements OnInit {
     }
 
     if (sessionStorage.getItem('canal') === Constantes.CANALES.MICLARO_CORPO
-        || sessionStorage.getItem('canal') === Constantes.CANALES.MICLARO_WEB) {
+      || sessionStorage.getItem('canal') === Constantes.CANALES.MICLARO_WEB) {
       this.showFooter = true;
     }
 
@@ -161,27 +169,35 @@ export class CompraConfirmaComponent implements OnInit {
       } else {
         requestFinTx.canalTemporal = '1';
       }
-      if(requestFinTx.canalTemporal == '23'){
+      if (requestFinTx.canalTemporal == '23') {
         this.mostrar = false;
       }
 
-      
+
       //console.log("REGISTROO", requestFinTx)
       if (requestFinTx) {
         requestFinTx.objeto = token;
+        requestFinTx.idSesion = this.sessionService.getSessionId();
         this.servicioPago
           .regFinTransaccionPagoTC(requestFinTx)
           .toPromise()
           .then((response: any) => {
-            const idRespuestaDP =
-              response.comunResponseType.MessageResponse.Header.HeaderResponse
-                .status.code;
+            // const idRespuestaDP =
+            //    response.comunResponseType.MessageResponse.Header.HeaderResponse
+            //     .status.code;
+            const idRespuesta = response
+              .defaultServiceResponse.idRespuesta
             const compraResponse =
-              response.comunResponseType.MessageResponse.Body;
+              response;
 
-            if (Number(idRespuestaDP) == 0) {
+            console.log('idRespuesta=>', idRespuesta)
+
+            if (Number(idRespuesta) == 0) {
+
+              console.log('ingrese')
+              console.log('response=>', response)
               const idRespuestaConsulta =
-                response.comunResponseType.MessageResponse.Body
+                response
                   .defaultServiceResponse.idRespuesta;
               const datosCompraCompartidaJson = window.sessionStorage.getItem(
                 Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA
@@ -193,15 +209,24 @@ export class CompraConfirmaComponent implements OnInit {
                 datosCompraCompartida
               );
 
+              console.log('datosCompraCompartida=>', datosCompraCompartida)
+
               if (Number(idRespuestaConsulta) == 0) {
+
+                console.log('ingrese idRespuestaConsulta', idRespuestaConsulta)
                 compraResponse.descripcionResultadoOperacion =
                   Constantes.COMPRA_EXITOSA_MENSAJE;
                 this.servicioCompartidoExito.esExitoMP = true;
               } else {
+
+                console.log('No ingrese idRespuestaConsulta', idRespuestaConsulta)
                 compraResponse.descripcionResultadoOperacion =
                   Constantes.COMPRA_ERROR_MENSAJE;
                 this.servicioCompartidoExito.esExitoMP = false;
               }
+
+              console.log('servicioCompartidoExito=>', this.servicioCompartidoExito)
+              console.log('compraResponse=>', compraResponse)
 
               this.servicioCompartidoExito.fechaCompra =
                 compraResponse.fechaCompra;
@@ -215,7 +240,7 @@ export class CompraConfirmaComponent implements OnInit {
                 compraResponse.idTransaccionCompra;
               this.servicioCompartidoExito.numeroOperacion =
                 compraResponse.numeroOperacion;
-              this.servicioCompartidoExito.pinCode = compraResponse.pincode;
+              this.servicioCompartidoExito.pinCode = compraResponse.pincodeEncriptado;
               this.servicioCompartidoExito.pdfBite =
                 compraResponse ? compraResponse.archivoPdfClaro : '';
               this.servicioCompartidoExito.conCopia =
@@ -236,9 +261,10 @@ export class CompraConfirmaComponent implements OnInit {
                 compraResponse.horaCompra;
               this.servicioCompartidoExito.esCompraMP = true;
               this.servicioCompartidoExito.mensajeBackend =
-                response.comunResponseType.MessageResponse.Body.defaultServiceResponse.mensaje;
+                response.defaultServiceResponse.mensaje;
               this.inicioConfirma();
             } else {
+              console.log('ingresa else')
               this.servicioCompartidoExito.esExitoMP = false;
               this.servicioCompartidoExito.esCompraMP = true;
               this.inicioConfirma();
@@ -250,8 +276,10 @@ export class CompraConfirmaComponent implements OnInit {
             window.sessionStorage.removeItem(
               Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION
             );
+
+            window.sessionStorage.removeItem('SERVICIO_COMPARTIDO_DATA');
           })
-          .catch((err) => {});
+          .catch((err) => { });
       }
     } else {
       this.inicioConfirma();
@@ -271,22 +299,16 @@ export class CompraConfirmaComponent implements OnInit {
   }
 
   inicioConfirma() {
-    // if (this.servicioCompartidoExito.idCategoria == 4) {
-    //   console.log(this.servicioCompartidoExito);
-      
-    //   this._dataLayer.gtm_purchase(this.servicioCompartidoExito);
-    // }else {
-    //   this._dataLayer.gtm_purchase(this.servicioCompartidoExito);
-    // }
-     if (this.servicioCompartidoExito.idCategoria == 4) {
+    console.log('this.servicioCompartidoExito==>', this.servicioCompartidoExito)
+    if (this.servicioCompartidoExito.idCategoria == 4) {
       console.log('recarga');
       this._dataLayer.gtm_purchase_recarga(this.servicioCompartidoExito);
-     }else {
+    } else {
       console.log('compras');
-      
-       this._dataLayer.gtm_purchase(this.servicioCompartidoExito);
-     }
-    
+
+      this._dataLayer.gtm_purchase(this.servicioCompartidoExito);
+    }
+
     //this._dataLayer.gtm_purchase(this.servicioCompartidoExito);
     this.isEventosFunc();
     this.isPrestamoFun();
@@ -295,8 +317,8 @@ export class CompraConfirmaComponent implements OnInit {
     this.tipoProducto = this.esEventos
       ? 'Opción'
       : this.servicioCompartidoExito.idCategoria == '4'
-      ? 'Operación'
-      : 'Producto';
+        ? 'Operación'
+        : 'Producto';
     this.tipoCosto =
       this.servicioCompartidoExito.codigo == '1' ? 'Costo' : 'Costo (inc.IGV)';
     this.paqueteSeleccionado = this.servicioCompartidoExito.nombreCat;
@@ -379,11 +401,11 @@ export class CompraConfirmaComponent implements OnInit {
           new ConfirmationItem(
             'Valor venta',
             this.servicioCompartidoExito.simboloMoneda +
-              ' ' +
-              this.decimalPipe.transform(
-                this.servicioCompartidoExito.valorVenta,
-                '0.2'
-              ),
+            ' ' +
+            this.decimalPipe.transform(
+              this.servicioCompartidoExito.valorVenta,
+              '0.2'
+            ),
             ''
           )
         );
@@ -394,11 +416,11 @@ export class CompraConfirmaComponent implements OnInit {
           new ConfirmationItem(
             'I.G.V.',
             this.servicioCompartidoExito.simboloMoneda +
-              ' ' +
-              this.decimalPipe.transform(
-                this.servicioCompartidoExito.igv,
-                '0.2'
-              ),
+            ' ' +
+            this.decimalPipe.transform(
+              this.servicioCompartidoExito.igv,
+              '0.2'
+            ),
             ''
           )
         );
@@ -411,12 +433,12 @@ export class CompraConfirmaComponent implements OnInit {
           new ConfirmationItem(
             'Total',
             this.servicioCompartidoExito.simboloMoneda +
-              ' ' +
-              this.decimalPipe.transform(
-                parseFloat(this.servicioCompartidoExito.igv) +
-                  parseFloat(this.servicioCompartidoExito.valorVenta),
-                '0.2'
-              ),
+            ' ' +
+            this.decimalPipe.transform(
+              parseFloat(this.servicioCompartidoExito.igv) +
+              parseFloat(this.servicioCompartidoExito.valorVenta),
+              '0.2'
+            ),
             ''
           )
         );
@@ -446,12 +468,12 @@ export class CompraConfirmaComponent implements OnInit {
   tipoFechaFunc() {
     try {
       if (this.servicioCompartidoExito.fechaCompra == null || this.servicioCompartidoExito.fechaCompra == ''
-          || this.servicioCompartidoExito.fechaCompra == undefined) {
+        || this.servicioCompartidoExito.fechaCompra == undefined) {
         this.showFecha = false;
       }
 
       if (this.servicioCompartidoExito.fecVigProd == null || this.servicioCompartidoExito.fecVigProd == ''
-          || this.servicioCompartidoExito.fecVigProd == undefined) {
+        || this.servicioCompartidoExito.fecVigProd == undefined) {
         this.showfechaVigencia = false;
       }
 
@@ -468,14 +490,14 @@ export class CompraConfirmaComponent implements OnInit {
         this.tipoFecha = 'Fecha de compra';
         this.paqueteFecha = this.servicioCompartidoExito.fechaCompra;
       } else if (this.showfechaVigencia && this.servicioCompartidoExito.idCategoria != Constantes.WPSCategoriasDeCompra.videos
-          && this.servicioCompartidoExito.idCategoria != '4') {
+        && this.servicioCompartidoExito.idCategoria != '4') {
         if (this.esGiftCard) {
           this.tipoFecha = 'Vigencia';
           this.paqueteFecha = this.servicioCompartidoExito.vigencia;
         } else {
           this.tipoFecha = this.servicioCompartidoExito.idCategoria == '24' ? 'Fecha de compra' : 'Fecha de vencimiento';
           this.paqueteFecha = this.servicioCompartidoExito.idCategoria == '24' ? this.servicioCompartidoExito.fechaCompra
-              : this.servicioCompartidoExito.fecVigProd;
+            : this.servicioCompartidoExito.fecVigProd;
         }
       } else if (this.servicioCompartidoExito.idCategoria == Constantes.WPSCategoriasDeCompra.videos) {
         this.tipoFecha = 'Vigencia';
@@ -490,7 +512,7 @@ export class CompraConfirmaComponent implements OnInit {
       }
 
       if (this.servicioCompartidoExito.idCategoria != Constantes.WPSCategoriasDeCompra.videos
-          && !this.esGiftCard && this.servicioCompartidoExito.idCategoria != Constantes.WPSCategoriasDeCompra.prestameMegas ) {
+        && !this.esGiftCard && this.servicioCompartidoExito.idCategoria != Constantes.WPSCategoriasDeCompra.prestameMegas) {
         this.paqueteFecha = this.datePipe.transform(this.paqueteFecha.substring(0, 10), 'dd \'de\' MMMM yyyy');
       }
     } catch (error) {
@@ -507,7 +529,7 @@ export class CompraConfirmaComponent implements OnInit {
         : 'La compra';
     const numOperacion =
       this.servicioCompartidoExito.numeroCompra &&
-      this.servicioCompartidoExito.numeroCompra != undefined
+        this.servicioCompartidoExito.numeroCompra != undefined
         ? this.servicioCompartidoExito.numeroCompra
         : this.servCompartido.msisdn;
     this.numeroLinea = numOperacion;
@@ -535,20 +557,20 @@ export class CompraConfirmaComponent implements OnInit {
   }
 
   abrirPopupConstancia() {
-console.log('servicioCompartidoExito');
+    console.log('servicioCompartidoExito');
 
-      console.log(this.servicioCompartidoExito);
-      console.log('this.servCompartido.isRecargas()');
-      
-      console.log(this.servCompartido.isRecargas());
-      
-      if(this.servicioCompartidoExito.idCategoria == 4){
-        this._dataLayer.gtm_Event_recargaEtiosa('recargas_pago_exitoso_click','cambiar');
-      }else{
-        this._dataLayer.gtm_Event_compra_exitosa_cambiar_volver('compras_pago_exitoso_click', "cambiar")
-      }
-      
-    
+    console.log(this.servicioCompartidoExito);
+    console.log('this.servCompartido.isRecargas()');
+
+    console.log(this.servCompartido.isRecargas());
+
+    if (this.servicioCompartidoExito.idCategoria == 4) {
+      this._dataLayer.gtm_Event_recargaEtiosa('recargas_pago_exitoso_click', 'cambiar');
+    } else {
+      this._dataLayer.gtm_Event_compra_exitosa_cambiar_volver('compras_pago_exitoso_click', "cambiar")
+    }
+
+
 
     this.infoPopUp = {
       idCategoria: this.servicioCompartidoExito.idCategoria,
@@ -595,14 +617,14 @@ console.log('servicioCompartidoExito');
   esFavorito() {
     if (this.puedeCategoriaFavorita()) {
       if (!isNaN(parseInt(window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label), 10))
-          && window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label) != null) {
+        && window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label) != null) {
         if (window.sessionStorage.getItem(Constantes.allowedFavorites) != '0' &&
-            window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label) == '0') {
+          window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label) == '0') {
           return true;
         } else {
           if (window.sessionStorage.getItem(Constantes.allowedFavorites) != '0'
-              && window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label)
-              <= window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)) {
+            && window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label)
+            <= window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)) {
             return true;
           }
         }
@@ -626,26 +648,38 @@ console.log('servicioCompartidoExito');
       this.esEventos || this.esGiftCard) { return false; } else { return true; }
   }
 
+
+
   consultarFavorito() {
+    console.log('this.servicioCompartido =>', this.servicioCompartido)
+    console.log('this.servCompartido=>', this.servCompartido)
     if (this.esFavorito()) {
       const request = {
         idProducto: this.servicioCompartidoExito.idProducto,
         accion: 'C',
-        idMetodoPago: this.servicioCompartidoExito.tipoMetodoPago
+        idMetodoPago: this.servicioCompartidoExito.tipoMetodoPago,
+        numeroLinea: this.servicioCompartido.idProductoServicio,
+        idSesion: this.servicioCompartido.idSesion
       };
 
+      console.log('request  mantenimientoFavorito=>', request)
+
       this.productosFav.mantenimientoFavorito(request).toPromise().then((response: any) => {
-        const readyFavorites = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
+        const readyFavorites = response.defaultServiceResponse.idRespuesta;
+
+        console.log('readyFavorites=>', readyFavorites)
         if (readyFavorites == '4') {
           this.esFav = true;
         }
         this.puedeFavorito = true;
 
         if (readyFavorites != '4'
-            && window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label) ==
-            window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)) {
+          && window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label) ==
+          window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)) {
           this.puedeFavorito = false;
         }
+
+        console.log('this.mostrarLoading =>', this.mostrarLoading)
 
         this.mostrarLoading = false;
       }, (error) => {
@@ -658,19 +692,21 @@ console.log('servicioCompartidoExito');
     console.log("Kkkkkkkkkkkkkkkkkkkkkkkk")
     console.log(this.productoSeleccionado)
     console.log(this.servicioCompartidoExito)
-    if(!this.esFav){
-      this._dataLayer.gtm_Event_compra_exitosa('compras_pago_exitoso_click','agregar este paquete a favoritos','on',this.productoSeleccionado,this.servicioCompartidoExito.nombreCat)
-    }else{
-      this._dataLayer.gtm_Event_compra_exitosa('compras_pago_exitoso_click','agregar este paquete a favoritos','off',this.productoSeleccionado,this.servicioCompartidoExito.nombreCat)
+    if (!this.esFav) {
+      this._dataLayer.gtm_Event_compra_exitosa('compras_pago_exitoso_click', 'agregar este paquete a favoritos', 'on', this.productoSeleccionado, this.servicioCompartidoExito.nombreCat)
+    } else {
+      this._dataLayer.gtm_Event_compra_exitosa('compras_pago_exitoso_click', 'agregar este paquete a favoritos', 'off', this.productoSeleccionado, this.servicioCompartidoExito.nombreCat)
     }
-     
-    
-   
+
+
+
     this.mostrarFavLoading = true;
     const request = {
       idProducto: this.servicioCompartidoExito.idProducto,
       accion: null,
-      idMetodoPago: this.servicioCompartidoExito.tipoMetodoPago
+      idMetodoPago: this.servicioCompartidoExito.tipoMetodoPago,
+      numeroLinea: this.servicioCompartido.idProductoServicio,
+      idSesion: this.servicioCompartido.idSesion
     };
 
     if (this.esFav) {
@@ -678,6 +714,9 @@ console.log('servicioCompartidoExito');
     } else {
       request.accion = 'A';
     }
+    console.log('request  mantenimientoFavorito 2=>', request)
+
+    console.log('this.esFavAct 2', this.esFav)
 
     this.productosFav.mantenimientoFavorito(request).toPromise().then((response: any) => {
       this.esFav = !this.esFav;
@@ -685,7 +724,7 @@ console.log('servicioCompartidoExito');
 
       const data = {
         mensaje: this.esFav ? 'Tu compra ha sido guardada como favorita <b>exitosamente.</b>'
-            : 'Tu compra no ha sido guardada como favorita <b>exitosamente.</b>',
+          : 'Tu compra no ha sido guardada como favorita <b>exitosamente.</b>',
         lineas: '2'
       };
 
@@ -704,9 +743,13 @@ console.log('servicioCompartidoExito');
     const request = {
       idProducto: this.servicioCompartidoExito.idProducto,
       accion: 'M',
-      idMetodoPago: null
+      idMetodoPago: null,
+      numeroLinea: this.servicioCompartido.idProductoServicio,
+      idSesion: this.servicioCompartido.idSesion
     };
 
+    console.log('request  mantenimientoFavorito 3=>', request)
+    console.log('this.esFavAct 3', this.esFavAct)
     if (this.esFavAct) {
       request.idMetodoPago = this.primerMedio;
     } else {
@@ -719,7 +762,7 @@ console.log('servicioCompartidoExito');
 
       const data = {
         mensaje: this.esFavAct ? 'El nuevo método de pago ha sido <b>actualizado exitosamente</b>'
-            : 'El nuevo método de pago no ha sido <b>actualizado exitosamente</b>',
+          : 'El nuevo método de pago no ha sido <b>actualizado exitosamente</b>',
         lineas: '2'
       };
 
@@ -767,7 +810,7 @@ console.log('servicioCompartidoExito');
           title = Constantes.WPSMensajeError.value.MOTOR_PAGOS_FALLA_TARJETA_VENCIDA_TITLE;
           break;
         default:
-          popupErrorContent =  Constantes.WPSMensajeError.value.MOTOR_PAGOS_GENERICO;
+          popupErrorContent = Constantes.WPSMensajeError.value.MOTOR_PAGOS_GENERICO;
           break;
       }
 
@@ -802,15 +845,15 @@ console.log('servicioCompartidoExito');
   isEventosFunc() {
     if (
       this.servicioCompartidoExito.idCategoria ==
-        Constantes.WPSCategoriasDeCompra.canjeEventosSub1 ||
+      Constantes.WPSCategoriasDeCompra.canjeEventosSub1 ||
       this.servicioCompartidoExito.idCategoria ==
-        Constantes.WPSCategoriasDeCompra.canjeEventosSub2 ||
+      Constantes.WPSCategoriasDeCompra.canjeEventosSub2 ||
       this.servicioCompartidoExito.idCategoria ==
-        Constantes.WPSCategoriasDeCompra.canjeEventosSub3 ||
+      Constantes.WPSCategoriasDeCompra.canjeEventosSub3 ||
       this.servicioCompartidoExito.idCategoria ==
-        Constantes.WPSCategoriasDeCompra.canjeEventosSub4 ||
+      Constantes.WPSCategoriasDeCompra.canjeEventosSub4 ||
       this.servicioCompartidoExito.idCategoria ==
-        Constantes.WPSCategoriasDeCompra.canjeEventosSub5
+      Constantes.WPSCategoriasDeCompra.canjeEventosSub5
     ) {
       this.eventoCompra = JSON.parse(
         window.sessionStorage.getItem('eventoEsc')
@@ -824,11 +867,11 @@ console.log('servicioCompartidoExito');
   isGiftCardFun() {
     if (
       this.servicioCompartidoExito.idCategoria ==
-        Constantes.WPSCategoriasDeCompra.gifCard1 ||
+      Constantes.WPSCategoriasDeCompra.gifCard1 ||
       this.servicioCompartidoExito.idCategoria ==
-        Constantes.WPSCategoriasDeCompra.gifCard2 ||
+      Constantes.WPSCategoriasDeCompra.gifCard2 ||
       this.servicioCompartidoExito.idCategoria ==
-        Constantes.WPSCategoriasDeCompra.gifCard
+      Constantes.WPSCategoriasDeCompra.gifCard
     ) {
       this.esGiftCard = true;
     }
@@ -899,7 +942,7 @@ console.log('servicioCompartidoExito');
 
       const byteArray = new Uint8Array(byteNumbers);
 
-      byteArrays.push(byteArray);   
+      byteArrays.push(byteArray);
     }
 
     const blob = new Blob(byteArrays, { type: contentType });
@@ -907,20 +950,20 @@ console.log('servicioCompartidoExito');
   }
 
   irDeVuelta(rec: boolean) {
-    if(!(this.servicioCompartidoExito.idCategoria == '4')){
+    if (!(this.servicioCompartidoExito.idCategoria == '4')) {
       this._dataLayer.gtm_Event_compra_exitosa_cambiar_volver('compras_pago_exitoso_click', "volver al inicio")
     }
 
-    if(this.servicioCompartidoExito.idCategoria == '4' && rec){
-      this._dataLayer.gtm_Event_recargaEtiosa('recargas_pago_exitoso_click','finalizar');
+    if (this.servicioCompartidoExito.idCategoria == '4' && rec) {
+      this._dataLayer.gtm_Event_recargaEtiosa('recargas_pago_exitoso_click', 'finalizar');
     }
-    if(this.servicioCompartidoExito.idCategoria == '4' && !rec){
-      this._dataLayer.gtm_Event_recargaEtiosa('recargas_pago_exitoso_click','comprar paquetes');
+    if (this.servicioCompartidoExito.idCategoria == '4' && !rec) {
+      this._dataLayer.gtm_Event_recargaEtiosa('recargas_pago_exitoso_click', 'comprar paquetes');
     }
 
 
     if (
-      (sessionStorage.getItem('canal') == '3' || sessionStorage.getItem('canal') == '23')  &&
+      (sessionStorage.getItem('canal') == '3' || sessionStorage.getItem('canal') == '23') &&
       sessionStorage.getItem('isEmbeddedChannel') == '1'
     ) {
       if (
@@ -931,7 +974,7 @@ console.log('servicioCompartidoExito');
       } else if (
         typeof window.webkit !== 'undefined' &&
         typeof window.webkit.messageHandlers.miclaroiOSListener.postMessage !==
-          'undefined'
+        'undefined'
       ) {
         window.webkit.messageHandlers.miclaroiOSListener.postMessage(
           'closeWebView'
@@ -939,10 +982,10 @@ console.log('servicioCompartidoExito');
       } else {
         window.location.replace(
           Constantes.urlPortal.portalInternetClaro +
-            '?cn=' +
-            Constantes.CANALES.MICLARO_APP +
-            '&listnum=' +
-            environment.urlComprasyPAgosMiClaroApp.token
+          '?cn=' +
+          Constantes.CANALES.MICLARO_APP +
+          '&listnum=' +
+          environment.urlComprasyPAgosMiClaroApp.token
         );
       }
     } else if (
@@ -956,17 +999,30 @@ console.log('servicioCompartidoExito');
       // canales integrados MCW masivo y corporativo y miclaroapp
       window.location.replace(
         Constantes.urlPortal.portalInternetClaro +
-          '?cn=' +
-          sessionStorage.getItem('canal') +
-          '&listnum=' +
-          environment.urlComprasyPAgosMiClaroApp.token
+        '?cn=' +
+        sessionStorage.getItem('canal') +
+        '&listnum=' +
+        environment.urlComprasyPAgosMiClaroApp.token
       );
     } else if (this.ms.isFlowPortalRecargas() && rec) {
-      const canal = sessionStorage.getItem('canal');
-      window.location.href = Constantes.urlPortal.portalInternetClaro + `?cn=${canal}&rec=1`;
+      this.go.reloadUrl(this.buildPortalReloadUrl(rec));
     } else {
-      window.location.replace(Constantes.urlPortal.portalInternetClaro);
+      this.go.reloadUrl(this.buildPortalReloadUrl(false));
     }
+  }
+
+  private buildPortalReloadUrl(rec: boolean): string {
+    const isEmbeddedChannel = sessionStorage.getItem('isEmbeddedChannel');
+    const canal = sessionStorage.getItem('canal');
+    let num = '';
+
+    if (isEmbeddedChannel === '1' || (isEmbeddedChannel === '0' && sessionStorage.getItem('flagNum') === '1')) {
+      num = this.servCompartido.msisdn;
+    }
+
+    const url = `${Constantes.urlPortal.portalInternetClaroBase}?root=1&num=${num}&canal=${canal}&rec=${rec ? '1' : '0'}&admin=0&idxp=0&mp=0`;
+    console.log(`Reload url: ${url}`);
+    return url;
   }
 
   getRequestAuto() {
@@ -981,10 +1037,14 @@ console.log('servicioCompartidoExito');
         contrasena: null,
         flagEstadoMail:
           Constantes.WPSMensajvalorNotificacioneseError.value.insertar,
-        idTransaccionCompra: this.servicioCompartidoExito.idTransaccionCompra
+        idTransaccionCompra: this.servicioCompartidoExito.idTransaccionCompra,
+        idSesion: this.servCompartido.idSesion,
+        idProductoServicio: this.servicioCompartido.idProductoServicio
       };
     } else {
       request = {
+        idProductoServicio: this.servicioCompartido.idProductoServicio,
+        idSesion: this.servCompartido.idSesion,
         mailCelEnvio: this.servicioCompartidoExito.emailNotificacion,
         codigoSecreto: null,
         mail: null,
@@ -1031,11 +1091,11 @@ console.log('servicioCompartidoExito');
         .toPromise()
         .then((res: any) => {
           const rtpaBody =
-            res.comunResponseType.MessageResponse.Body.defaultServiceResponse
+            res.defaultServiceResponse
               .idRespuesta;
           if (rtpaBody == '0') {
             this.correroUsuario =
-              res.comunResponseType.MessageResponse.Body.email;
+              res.email;
             this.correoNoConfirmado = false;
             this.servicioCorreoActualizado = true;
           }

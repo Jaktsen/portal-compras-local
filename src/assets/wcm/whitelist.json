@@ -1,0 +1,103 @@
+var whitelistConfig=
+[
+   {
+      "canjeEventos":{
+         "allowedNumbers":[
+            "999888777"
+         ],
+         "state":"1"
+      }
+   },
+   {
+      "prestame":{
+         "allowedNumbers":[
+            "999888777"
+         ],
+         "state":"0"
+      }
+   },
+   {
+		 "bannerDescarga":{
+         "allowedNumbers":[
+            "999888777"
+         ],
+         "state":"0"
+      }
+   },
+    {
+		 "motorPagos":{
+         "allowedNumbers":[
+            "999888777"
+         ],
+         "state":"1"
+      }
+   },
+   {
+      "favorites":{
+         "allowedNumbers":[
+            "999888777"
+         ],
+         "state":"0"
+      }
+   },
+{
+		 "pontis":{
+         "allowedNumbers":[
+            "999888777"
+         ],
+         "state":"0"
+      }
+   },
+   {
+      "modal":{
+         "allowedNumbers":[
+            "999888777"
+         ],
+         "state":"0"
+      }
+   },
+   {
+      "claroVideos":{
+         "allowedNumbers":[
+            "999888777"
+         ],
+         "state":"1"
+      }
+   },
+   {
+      "roaming":{
+         "allowedNumbers":[
+            "999888777" 
+         ],
+         "state":"0"
+      }
+   },
+   {
+      "bemobi":{
+         "allowedNumbers":[
+            "999888777"
+         ],
+         "state":"0"
+      }
+   },
+   {
+      "claromusica":{
+         "allowedNumbers":[
+            "999888777"  
+         ],
+         "state":"0"
+      }
+   }, {
+      "gamer": {
+         "allowedNumbers": ["999888777"],
+         "state": "0"
+      }
+   },
+   {
+      "carrousel": {
+         "allowedNumbers": ["999888777"],
+         "state": "0"
+      }
+   }
+   
+];

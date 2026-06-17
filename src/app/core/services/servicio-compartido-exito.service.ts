@@ -116,7 +116,8 @@ export class ServicioCompartidoExitoService {
       ? compraResponse.idTransaccionCompra
       : '';
     this.numeroOperacion = compraResponse ? compraResponse.numeroOperacion : '';
-    this.pinCode = compraResponse ? compraResponse.pincode : '';
+   // this.pinCode = compraResponse ? compraResponse.pincode : '';
+    this.pinCode = compraResponse ? compraResponse.pincodeEncriptado : '';
 
     this.pdfBite = compraResponse ? compraResponse.archivoPdfClaro : '';
     this.conCopia = compraResponse
@@ -155,7 +156,8 @@ export class ServicioCompartidoExitoService {
       this.emailNotificacion = compraResponse.emailNotificacion;
       this.idTransaccionCompra = compraResponse.idTransaccionCompra;
       this.numeroOperacion = compraResponse.numeroOperacion;
-      this.pinCode = compraResponse.pincode;
+     // this.pinCode = compraResponse.pincode;
+      this.pinCode = compraResponse.pincodeEncriptado;
       this.pdfBite = compraResponse.archivoPdfClaro;
       this.conCopia = (compraResponse.flagCopiaComprador == '1' ? true : false);
     }

@@ -64,13 +64,9 @@ export class ObtenerMetodosPagoService {
   obtenerMetodosDePago(productoSeleccionado,creditoSaldo,dataLineaTobe?) {
 
     this.sc.isIFILTE = productoSeleccionado.codTipoLinea == '6' || productoSeleccionado.codTipoLinea == '7';
-    //console.log("Entrada")
-    //console.log(productoSeleccionado)
-    //console.log(creditoSaldo)
-    //console.log(dataLineaTobe)
+    
     let request; 
     if(dataLineaTobe != null){
-      //console.log("con datos de liena TOBE")
       request = new ObtenerMetodosDePagoRequest(
         productoSeleccionado.idProductoDeCompra,
         productoSeleccionado.codTipoLinea,
@@ -78,10 +74,16 @@ export class ObtenerMetodosPagoService {
         dataLineaTobe.idContrato,
         dataLineaTobe.coIdPub,
         dataLineaTobe.csId,
-        dataLineaTobe.contractIdPub
+        dataLineaTobe.contractIdPub,
+        Constantes.PREFIJO_PERU  + this.sc.msisdn,
+        this.sc.tipoLinea,
+        this.sc.tipoDocumento,
+        this.sc.numeroDocumento,
+        this.sc.idSesion,
+        this.sc.canal,
+        this.sc.pivot
       );
     }else{
-      //console.log("sin datos de liena TOBE")
       request = new ObtenerMetodosDePagoRequest(
         productoSeleccionado.idProductoDeCompra,
         productoSeleccionado.codTipoLinea,
@@ -89,100 +91,99 @@ export class ObtenerMetodosPagoService {
         "",
         "",
         "",
-        ""
+        "",
+        this.sc.msisdn,
+        this.sc.tipoLinea,
+        this.sc.tipoDocumento,
+        this.sc.numeroDocumento,
+        this.sc.idSesion,
+        this.sc.canal,
+        this.sc.pivot
       );
     }
-    //console.log("req")
-    //console.log(request)
 
     return this.wefClientService
       .post(environment.urlComprasyPAgosWef.obtenerMetodosdePago, request)
       .pipe(
-        map((response) => {
-          //console.log(
-           // 'Servicio ObtenerMetodosPagoService -> obtenerMetodosDePago '
-          //);
-          let listMetodoPago = [];
-          let flagPaqueteIlimitado;
-          let tipoMetodoPagoStar = "";
-          const idRespuesta = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
-          const idRespuestaDP = response.comunResponseType.MessageResponse.Header.HeaderResponse.status.type;
+  map((response) => {
+    let listMetodoPago = [];
+    let flagPaqueteIlimitado;
+    let tipoMetodoPagoStar = "";
+    const idRespuesta = response.defaultServiceResponse.idRespuesta;
 
-          if (Number(idRespuestaDP) === 0 && Number(idRespuesta) === 0) {
-            listMetodoPago = response.comunResponseType.MessageResponse.Body.listaMetodoPago;
-            listMetodoPago = this.methodsService.converToArray(listMetodoPago);
+    if (Number(idRespuesta) === 0) {
+      listMetodoPago = response.listaMetodoPago;
+      listMetodoPago = this.methodsService.converToArray(listMetodoPago);
 
-            if(response.comunResponseType.MessageResponse.Body.flagPaqueteIlimitado){
-              flagPaqueteIlimitado =response.comunResponseType.MessageResponse.Body.flagPaqueteIlimitado
-            }
+      // Ajuste mínimo: tomar flagPaqueteIlimitado desde defaultServiceResponse
+      if (response.defaultServiceResponse.flagPaqueteIlimitado) {
+        flagPaqueteIlimitado = "true";
+      }else{
+        flagPaqueteIlimitado = "false";
+      }
 
-            // para pontis solo nos quedamos con el metodo de pago saldoRecarga
-            if (  productoSeleccionado.catvCodCategoria == Constantes.WPSCategoriasDeCompra.pontis) {
-              listMetodoPago = listMetodoPago.filter(
-                (metodoPago) => metodoPago.tipoMetodoPago ==  Constantes.WPSMediosDePago.saldoPrepago.codigo
-              );
-            }
+      if (productoSeleccionado.catvCodCategoria == Constantes.WPSCategoriasDeCompra.pontis) {
+        listMetodoPago = listMetodoPago.filter(
+          (metodoPago) => metodoPago.tipoMetodoPago == Constantes.WPSMediosDePago.saldoPrepago.codigo
+        );
+      }
 
-            this.configurarIndicadores(listMetodoPago, productoSeleccionado,creditoSaldo);
+      this.configurarIndicadores(listMetodoPago, productoSeleccionado, creditoSaldo);
 
-            // paquetes exclusivos online hay q eliminar para prepago cargo en recibo de la lista de metodos
-            if (this.productBelongsToCatPaqtExclusivoOnlineAndIsPrepago(productoSeleccionado)) {
-                listMetodoPago = listMetodoPago.filter(
-                  (metodoPago) => metodoPago.tipoMetodoPago !== Constantes.WPSMediosDePago.cargarEnRecibo.codigo
-                );
-            }
-            // si estamos en canje de eventos eliminar todos los metodos salvo claropuntos
-            if (this.methodsService.isProductCanjeEventos(productoSeleccionado)) {
-              listMetodoPago = listMetodoPago.filter(
-                (metodoPago) => metodoPago.tipoMetodoPago == Constantes.WPSMediosDePago.puntosClaro.codigo
-              );
-            }
-            //TODO: REVISAR EL ORDENAMIENTO CON WCM
-            // ordenar los metodos de pago leyenda tc 3 claro puntos 1 recibo 2 saldo recarga 4
-            //console.log("lista de metodo de pago wcm", this.listaOrdenadaMetodoPago[0]['listaMetodosDePago']);
-            //console.log("lista de metodo de pago wcm", this.go.getWindow());
+      if (this.productBelongsToCatPaqtExclusivoOnlineAndIsPrepago(productoSeleccionado)) {
+        listMetodoPago = listMetodoPago.filter(
+          (metodoPago) => metodoPago.tipoMetodoPago !== Constantes.WPSMediosDePago.cargarEnRecibo.codigo
+        );
+      }
 
-            if (productoSeleccionado.idTipoLinea === null || productoSeleccionado.idTipoLinea === "") {
-              listMetodoPago = this.ordenarMetodosPago(listMetodoPago, { 3: 1, 2: 2, 4: 3, 1: 4 });
-            } else {
-              for (let index = 0; index < this.listaOrdenadaMetodoPago.length; index++) {
-                if (productoSeleccionado.idTipoLinea === this.listaOrdenadaMetodoPago[index]['tipoCliente']) {
-                  console.warn("tipoCLiente ", this.listaOrdenadaMetodoPago[index]);
-                  tipoMetodoPagoStar = this.listaOrdenadaMetodoPago[index]['star'];
-                  listMetodoPago = this.ordenarMetodosPago(listMetodoPago, this.listaOrdenadaMetodoPago[index]['listaMetodosDePago']);
-                }
-              }
-            }
+      if (this.methodsService.isProductCanjeEventos(productoSeleccionado)) {
+        listMetodoPago = listMetodoPago.filter(
+          (metodoPago) => metodoPago.tipoMetodoPago == Constantes.WPSMediosDePago.puntosClaro.codigo
+        );
+      }
 
-            // Ordenar metodos de pago según disponibilidad de saldo
-            //console.log("Lista mp", listMetodoPago);
-
+      if (productoSeleccionado.idTipoLinea === null || productoSeleccionado.idTipoLinea === "") {
+        listMetodoPago = this.ordenarMetodosPago(listMetodoPago, { 3: 1, 2: 2, 4: 3, 1: 4 });
+      } else {
+        for (let index = 0; index < this.listaOrdenadaMetodoPago.length; index++) {
+          if (productoSeleccionado.idTipoLinea === this.listaOrdenadaMetodoPago[index]['tipoCliente']) {
+            console.warn("tipoCLiente ", this.listaOrdenadaMetodoPago[index]);
+            tipoMetodoPagoStar = this.listaOrdenadaMetodoPago[index]['star'];
+            listMetodoPago = this.ordenarMetodosPago(
+              listMetodoPago,
+              this.listaOrdenadaMetodoPago[index]['listaMetodosDePago']
+            );
           }
-          const result = {
-            idRespuesta,
-            listMetodoPago,
-            flagPaqueteIlimitado,
-            tipoMetodoPagoStar
-          };
-          //console.log('result %O', result);
-          console.groupEnd();
-          return result;
-        }),
-        catchError((error) => {
-          //console.log('Error ObtenerMetodosPagoService > obtenerMetodosDePago');
-          console.error(error);
-          const responseError = {
-            idRespuesta: Constantes.obtenerMegodosPago_GenericErrorCode,
-            listMetodoPago: [],
-            flagPaqueteIlimitado: false,
-            tipoMetodoPagoStar: ""
-          };
-          console.error(
-            'response error ObtenerMetodosPagoService > obtenerMetodosDePago:', responseError);
-          console.groupEnd();
-          return of(responseError);
-        })
-      );
+        }
+      }
+    }
+
+    const result = {
+      idRespuesta,
+      listMetodoPago,
+      flagPaqueteIlimitado,
+      tipoMetodoPagoStar
+    };
+    console.groupEnd();
+    return result;
+  }),
+  catchError((error) => {
+    console.error(error);
+    const responseError = {
+      idRespuesta: Constantes.obtenerMegodosPago_GenericErrorCode,
+      listMetodoPago: [],
+      flagPaqueteIlimitado: false,
+      tipoMetodoPagoStar: ""
+    };
+    console.error(
+      'response error ObtenerMetodosPagoService > obtenerMetodosDePago:',
+      responseError
+    );
+    console.groupEnd();
+    return of(responseError);
+  })
+);
+      
   }
 
   private productBelongsToCatPaqtExclusivoOnlineAndIsPrepago(productoSeleccionado) {

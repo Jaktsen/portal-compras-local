@@ -4,6 +4,7 @@ import { environment } from 'src/environments/environment';
 import { WefClientService } from '../core/http/wef-client.service';
 import { map } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { ServicioCompartidoService } from '../core/services/servicio-compartido.service';
 
 
 @Injectable({
@@ -11,7 +12,7 @@ import { of } from 'rxjs';
 })
 export class EnviarTokenService {
 
-  constructor(private wcs: WefClientService) { }
+  constructor(private readonly wcs: WefClientService, private readonly servicioCompartidoService: ServicioCompartidoService) { }
 
   enviarTokenxSMS(request: any) {
     return this.wcs.post(environment.urlComprasyPAgosWef.enviarTokenxSMS, request);
@@ -19,7 +20,9 @@ export class EnviarTokenService {
 
   validarTokenxSMS(token: string) {
     const request = {
-      codigoSecreto: token
+      codigoSecreto: token,
+      tipoDocumento: this.servicioCompartidoService.tipoDocumento,
+      numeroDocumento: this.servicioCompartidoService.numeroDocumento
     };
 
     return this.wcs
@@ -27,9 +30,8 @@ export class EnviarTokenService {
         .pipe(
           map((response) => {
             console.log('Servicio EnviarTokenService -> validarTokenxSMS ');
-            const idRespuesta = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
-            const idRespuestaDP = response.comunResponseType.MessageResponse.Header.HeaderResponse.status.type;
-            return Number(idRespuesta) === 0 && Number(idRespuestaDP) === 0;
+            const idRespuesta = response.defaultServiceResponse.idRespuesta;
+            return Number(idRespuesta) === 0 && idRespuesta != null;
           }),
           catchError((error) => {
             console.error('Error Servicio EnviarTokenService -> validarTokenxSMS ', error);

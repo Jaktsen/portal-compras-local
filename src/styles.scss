@@ -1,50 +1,76 @@
 /* You can add global styles to this file, and also import other style files */
-@import url("https://fonts.googleapis.com/css?family=Roboto:300,400,500&display=swap");
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url('/assets/fonts/roboto-v20-latin-300.woff2') format('woff2'),
+         url('/assets/fonts/roboto-v20-latin-300.woff') format('woff'),
+         url('/assets/fonts/roboto-v20-latin-300.ttf') format('truetype');
+}
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/assets/fonts/roboto-v20-latin-regular.woff2') format('woff2'),
+         url('/assets/fonts/roboto-v20-latin-regular.woff') format('woff'),
+         url('/assets/fonts/roboto-v20-latin-regular.ttf') format('truetype');
+}
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/assets/fonts/roboto-v20-latin-500.woff2') format('woff2'),
+         url('/assets/fonts/roboto-v20-latin-500.woff') format('woff'),
+         url('/assets/fonts/roboto-v20-latin-500.ttf') format('truetype');
+}
 @import 'base/variables';
 
 @font-face {
     font-family: 'AMX-Bold';
-    src: url("/WP85PortalRecargas8Static/assets/img/AMX-Bold.ttf") format('truetype');
+    src: url("/assets/fonts/AMX-Bold.ttf") format('truetype');
 }
 @font-face {
     font-family: 'AMX-Black';
-    src: url("/WP85PortalRecargas8Static/assets/img/AMX-Black.ttf") format('truetype');
+    src: url("/assets/fonts/AMX-Black.ttf") format('truetype');
 }
 @font-face {
     font-family: 'AMX-BlackItalic';
-    src: url("/WP85PortalRecargas8Static/assets/img/AMX-BlackItalic.ttf") format('truetype');
+    src: url("/assets/fonts/AMX-BlackItalic.ttf") format('truetype');
 }
 @font-face {
     font-family: 'AMX-BoldItalic';
-    src: url("/WP85PortalRecargas8Static/assets/img/AMX-BoldItalic.ttf") format('truetype');
+    src: url("/assets/fonts/AMX-BoldItalic.ttf") format('truetype');
 }
 @font-face {
     font-family: 'AMX-Italic';
-    src: url("/WP85PortalRecargas8Static/assets/img/AMX-Italic.ttf") format('truetype');
+    src: url("/assets/fonts/AMX-Italic.ttf") format('truetype');
 }
 @font-face {
     font-family: 'AMX-Light';
-    src: url("/WP85PortalRecargas8Static/assets/img/AMX-Light.ttf") format('truetype');
+    src: url("/assets/fonts/AMX-Light.ttf") format('truetype');
 }
 @font-face {
     font-family: 'AMX-LightItalic';
-    src: url("/WP85PortalRecargas8Static/assets/img/AMX-LightItalic.ttf") format('truetype');
+    src: url("/assets/fonts/AMX-LightItalic.ttf") format('truetype');
 }
 @font-face {
     font-family: 'AMX-Medium';
-    src: url("/WP85PortalRecargas8Static/assets/img/AMX-Medium.ttf") format('truetype');
+    src: url("/assets/fonts/AMX-Medium.ttf") format('truetype');
 }
 @font-face {
     font-family: 'AMX-MediumItalic';
-    src: url("/WP85PortalRecargas8Static/assets/img/AMX-MediumItalic.ttf") format('truetype');
+    src: url("/assets/fonts/AMX-MediumItalic.ttf") format('truetype');
 }
 @font-face {
     font-family: 'AMX-Regular';
-    src: url("/WP85PortalRecargas8Static/assets/img/AMX-Regular.ttf") format('truetype');
+    src: url("/assets/fonts/AMX-Regular.ttf") format('truetype');
 }
 @font-face {
     font-family: 'AMXClaro-Brands';
-    src: url("/WP85PortalRecargas8Static/assets/img/AMXClaro-Brands.ttf") format('truetype');
+    src: url("/assets/fonts/AMXClaro-Brands.ttf") format('truetype');
 }
 .tienda-claro-texto{
     font-family: AMX-Bold !important;

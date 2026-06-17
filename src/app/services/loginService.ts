@@ -5,6 +5,7 @@ import { WefClientService } from '../core/http/wef-client.service';
 import { Constantes } from './constants';
 import { IdentificarUsuarioRequest } from '../shared/components/identificarUsuarioRequest';
 import { DatosClienteNoAutenticadoRequest } from '../shared/components/datosClienteNoAutenticadoRequest';
+import { SessionService } from '../services/session';
 
 @Injectable({
   providedIn: 'root'
@@ -17,16 +18,16 @@ export class LoginService {
     errorService: false
   };
 
-  public obtenerClienteNoAutenticadoResponse: any = {
-    idRespuesta: null,
-    datosCliente: null,
+   public obtenerClienteNoAutenticadoResponse: any = {
+     idRespuesta: null,
+     datosCliente: null,
     errorService: false
   };
 
 
-  constructor(private wcs: WefClientService, public scs: ServicioCompartidoService) { }
+  constructor(private readonly wcs: WefClientService, public scs: ServicioCompartidoService, public sessionService: SessionService) { }
 
-  prepararObjetoCompartido(datoCliente, autenticado) {
+  prepararObjetoCompartido(datoCliente, autenticado,idSesion) {
     const objDatosCliente = {
         msisdn: datoCliente.msisdn,
         idProductoServicio: '51' + datoCliente.msisdn,
@@ -43,7 +44,20 @@ export class LoginService {
         codigoBloqueo: datoCliente.codigoBloqueo,
         pivot: datoCliente.pivot,
         codigoTipoLinea: datoCliente.codigoTipoLinea,
-        codigoTipoPlan: datoCliente.codigoTipoPlan
+        codigoTipoPlan: datoCliente.codigoTipoPlan,
+        // CAMPOS ADICICIONALES
+        contractNumber:datoCliente.contractNumber,
+        csIdPub: datoCliente.csIdPub,
+        numeroDocumento: datoCliente.numeroDocumento,
+        tipoDocumento: datoCliente.tipoDocumento,   
+        idCuenta:datoCliente.idCuenta,
+        idRecibo:datoCliente.idRecibo,
+        custCode:datoCliente.custCode,
+        codCliente:datoCliente.codCliente,
+        origen:datoCliente.origen,
+        emailNotificacion:datoCliente.emailNotificacion,
+        idSesion:idSesion
+
     };
     this.scs.actualizarDatos(objDatosCliente);
   }
@@ -54,12 +68,13 @@ export class LoginService {
     const urlObtenerTipoCliente = environment.urlComprasyPAgosWef.obtenerTipoCliente;
     this.wcs.post(urlObtenerTipoCliente, request).subscribe(
       response => {
-        const idRespuesta = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
+        const idRespuesta = response.responseAudit.codigoRespuesta;
         this.obtenerTipoUsuarioResponse.idRespuesta = idRespuesta;
         if (Number(idRespuesta) === 0) {
-          const datoCliente = response.comunResponseType.MessageResponse.Body.defaultServiceResponse;
+         // const datoCliente = response.comunResponseType.MessageResponse.Body.defaultServiceResponse;
+         const datoCliente = response.responseData;
           this.obtenerTipoUsuarioResponse.datosCliente = datoCliente;
-          this.prepararObjetoCompartido(datoCliente, request.autenticado);
+          this.prepararObjetoCompartido(datoCliente, request.autenticado,this.sessionService.getSessionId());
         } else {
           this.obtenerTipoUsuarioResponse.datosCliente = null;
         }
@@ -81,12 +96,19 @@ export class LoginService {
     const urlObtenerClienteNoAutenticado = environment.urlComprasyPAgosWef.obtenerTipoClienteNoAutenticado;
     this.wcs.post(urlObtenerClienteNoAutenticado, requestClienteNoAutenticado).subscribe(
       response => {
-        const idRespuesta = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
+
+        console.log('Respuesta completa:', response);
+
+       // const idRespuesta = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
+       const idRespuesta = response.responseAudit.codigoRespuesta;
+       //const contractNumber= response.responseData.contractNumber;
         this.obtenerClienteNoAutenticadoResponse.idRespuesta = idRespuesta;
         if (idRespuesta == 0) {
-              const datoCliente = response.comunResponseType.MessageResponse.Body.defaultServiceResponse;
+              const datoCliente = response.responseData;
               this.obtenerClienteNoAutenticadoResponse.datosCliente = datoCliente;
-              this.prepararObjetoCompartido(datoCliente, requestClienteNoAutenticado.autenticado);
+              this.prepararObjetoCompartido(datoCliente, requestClienteNoAutenticado.autenticado,this.sessionService.getSessionId());
+              
+ 
         } else {
           //console.log('obtenerTipoClienteNoAutenticado idRespuesta != 0 =>', idRespuesta);
           this.obtenerClienteNoAutenticadoResponse.idRespuesta = idRespuesta

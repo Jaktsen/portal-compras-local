@@ -6,6 +6,7 @@ import { WefClientService } from '../core/http/wef-client.service';
 import { ProductosOfertaRequest } from '../shared/components/productosOfertaRequest';
 import { Constantes } from './constants';
 import { MethodsService } from './methods.service';
+import { ServicioCompartidoService } from '../core/services/servicio-compartido.service';
 
 
 @Injectable({
@@ -13,28 +14,22 @@ import { MethodsService } from './methods.service';
 })
 export class ProductosOfertaService {
   flagAgregar: boolean = false;
-  constructor(private wefClientService: WefClientService, private methodsService: MethodsService, private wcmService: WcmService) { }
+  constructor(private readonly wefClientService: WefClientService, private readonly methodsService: MethodsService, private readonly wcmService: WcmService,private readonly servicioCompartido: ServicioCompartidoService) { }
 
   obtenerOfertas(categoriaSeleccionada: any, zona?: any) {
-    const productosOfertaRequest = new ProductosOfertaRequest(categoriaSeleccionada, zona);
+    const productosOfertaRequest = new ProductosOfertaRequest(categoriaSeleccionada, Constantes.PREFIJO_PERU + this.servicioCompartido.msisdn, this.servicioCompartido.codigoPlanTarifario, this.servicioCompartido.codigoPlanComercial,this.servicioCompartido.idSesion,this.servicioCompartido.contractNumber, zona);
     return this.wefClientService.post(environment.urlComprasyPAgosWef.obtenerOfertas, productosOfertaRequest).pipe(
       map((response) => {
-        console.log('Servicio ProductosOfertaService -> obtenerOfertas ');
         let listaProductosDeCompra = [];
-        const idRespuesta = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
-        const idRespuestaDP = response.comunResponseType.MessageResponse.Header.HeaderResponse.status.type;
-        if (Number(idRespuestaDP) === 0 && Number(idRespuesta) === 0) {
-          const listProducto = response.comunResponseType.MessageResponse.Body.listaProductosDeCompra;
-          console.log('responseList', response);
+        const idRespuesta = response.defaultServiceResponse.idRespuesta;
+        //const idRespuestaDP = response.comunResponseType.MessageResponse.Header.HeaderResponse.status.type;
+        if (Number(idRespuesta) === 0) {
+          const listProducto = response.listaProductosDeCompra;
             if (Number(categoriaSeleccionada.codCategoria) !== Number(Constantes.WPSCategoriasDeCompra.videos)) {
               //console.log('Videosss');
               
               if (!this.methodsService.isCurrentCategoryGiftCard(categoriaSeleccionada)) {
              
-                
-                // productos comunes
-                //console.log('obteniendo productos no especiales - flujo general');
-                //listaProductosDeCompra = this.methodsService.converToArray(listProducto);
                 console.log('obteniendo productos no especiales - flujo general');
                 if(categoriaSeleccionada.codCategoria != '17'){
                 const listaTemporal = this.methodsService.converToArray(listProducto);

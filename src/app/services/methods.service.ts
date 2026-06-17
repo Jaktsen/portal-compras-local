@@ -5,7 +5,7 @@ import { WcmService } from './wcm.service';
 import { Injectable } from '@angular/core';
 import { Constantes } from '../services/constants';
 import { environment } from 'src/environments/environment';
-
+import { QueryStringService } from './query-string.service';
 
 @Injectable({
     providedIn: 'root',
@@ -13,7 +13,7 @@ import { environment } from 'src/environments/environment';
 export class MethodsService {
 
     constructor(private wcm: WcmService, private sc: ServicioCompartidoService,
-                private enviarToken: EnviarTokenService, private go: GlobalObjectService) { }
+                private enviarToken: EnviarTokenService, private go: GlobalObjectService, private readonly queryString: QueryStringService) { }
 
     getPontisFlag = function(whitelistConfig, index, name, nroAutenticado, tipoLinea) {
         try {
@@ -347,7 +347,9 @@ export class MethodsService {
             mailCelEnvio: null,
             codigoSecreto: null,
             mail: null,
-            contrasena: null
+            contrasena: null,
+            tipoDocumento: null,
+            numeroDocumento: null
         };
 
         if (codigoNum === 1) {
@@ -359,6 +361,8 @@ export class MethodsService {
             request.mail = emailRecibo;
             request.contrasena = contrasenaRecibo;
         }
+        request.tipoDocumento = this.sc.tipoDocumento;
+        request.numeroDocumento = this.sc.numeroDocumento;
 
         return request;
     }
@@ -399,9 +403,8 @@ export class MethodsService {
     enviarSMSToken(callback) {
         const request = this.requestTokenSMS(1, this.sc.msisdn);
         this.enviarToken.enviarTokenxSMS(request).toPromise().then((res: any) => {
-          const rtpaBody = res.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
-          const idRespuestaDP = res.comunResponseType.MessageResponse.Header.HeaderResponse.status.type;
-          if (Number(idRespuestaDP) == 0 && rtpaBody == 0) {
+          const rtpaBody = res.defaultServiceResponse.idRespuesta;
+          if (rtpaBody == 0) {
               // do nothing
               console.log('SMS token enviado correctamente');
             }
@@ -421,16 +424,19 @@ export class MethodsService {
     }
 
     reloadPortal() {
-        let reloadUrl = Constantes.urlPortal.portalInternetClaro;
+        let reloadUrl = Constantes.urlPortal.portalInternetClaroBase;
         const canal = sessionStorage.getItem('canal');
-        const embeddedToken = sessionStorage.getItem('embeddedToken');
         const isEmbeddedChannel = sessionStorage.getItem('isEmbeddedChannel') == '1';
+        const num = this.queryString.getQueryString('num');
         if (this.isFlowPortalRecargas()) {
-            reloadUrl += `?cn=${canal}&rec=1`;
+            //reloadUrl += `?cn=${canal}&rec=1`;
+            reloadUrl += `?root=1&num=${num}&canal=${canal}&rec=1&admin=0&idxp=0&mp=0`;
         } else if ( isEmbeddedChannel && this.isPortalIntegrated(canal)) {
-            reloadUrl += `?cn=${canal}&listnum=${embeddedToken}`;
+            //reloadUrl += `?cn=${canal}&listnum=${embeddedToken}`;
+            reloadUrl += `?root=1&num=${num}&canal=${canal}&rec=1&admin=0&idxp=0&mp=0`;
         } else {
-            reloadUrl += `?cn=${canal}`;
+            //reloadUrl += `?cn=${canal}`;
+            reloadUrl += `?root=1&num=${num}&canal=${canal}&rec=0&admin=0&idxp=0&mp=0`;
         }
         console.log(`Reload url: ${reloadUrl}`);
         this.go.reloadUrl(reloadUrl);

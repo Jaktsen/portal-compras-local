@@ -1,21 +1,63 @@
-declare var urlComprasyPAgos: any;
-declare var urlComprasyPAgosMiClaroApp: any;
+// This file can be replaced during build by using the `fileReplacements` array.
+// `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
+// The list of file replacements can be found in `angular.json`.
 
 export const environment = {
   production: true,
   tipoLinea: '',
-  urlComprasyPAgosMiClaroApp,
+  urlComprasyPAgosMiClaroApp: {
+    token: '',
+    linea: ''
+  },
+  roamingConfig: 'assets/wcm/',
+  motorPagosUrl: '/MotorPagosWeb/recursos/public/js/jmpago.js',
+  urlComprasyPAgosWef: {
+    enviarTokenxSMS: '/api/postventa/v1.0.0/comprasypagos/enviarCodigoSecreto',
+    validarTokenIngresado: '/api/postventa/v1.0.0/comprasypagos/obtenerUsuCodSecreto',
+    obtenerCaptcha: '/api/postventa/v1.0.0/comprasypagos/obtenerCaptcha',
+    obtenerTipoCliente: '/api/postventa/v1.0.0/comprasypagos/obtenerTipoCliente',
+    obtenerTipoClienteNoAutenticado: '/api/postventa/v1.0.0/comprasypagos/obtenerTipoClienteNoAutenticado',
+    // Use relative paths in production - backend should proxy to actual API
+    obtenerOfertas: '/api/postventa/v1.0.0/comprasypagos/obtenerOfertasxCategoria',
+    obtenerCategoriasXproducto: '/api/postventa/v1.0.0/comprasypagos/obtenerCategoriasXproducto',
+    enviarNotificaciones: '/api/postventa/v1.0.0/comprasypagos/enviarNotificacion',
+    obtenerPaquetesSugeridos: '/api/postventa/v1.0.0/comprasypagos/obtenerPaquetesSugeridos',
+    obtenerMetodosdePago: '/api/postventa/v1.0.0/comprasypagos/obtenerMetodosdePago',
+    mantenimientoFavoritos: '/api/postventa/v1.0.0/comprasypagos/mantenimientoFavoritos',
+    obtenerCreditoSaldoProducto: '',
+    // Use relative path - requires backend/server-side proxy configuration
+    obtenerCategoria: '/api/postventa/v1.0.0/comprasypagos/obtenercategoria',
+    validarProductoCompra: '/api/postventa/v1.0.0/comprasypagos/validarProductoCompra',
+    validarRoaming: '/api/postventa/v1.0.0/comprasypagos/validarRoamingActivo',
+    confirmarAdelanto: '/api/postventa/v1.0.0/comprasypagos/confirmarAdelanto',
+    pagarProductoCompra: '/api/postventa/v1.0.0/comprasypagos/pagarProductoCompra',
+    regInicioTransaccionPagoTC: '/api/postventa/v1.0.0/comprasypagos/registrarPago',
+    regFinTransaccionPagoTC: '/api/postventa/v1.0.0/comprasypagos/pagarDocumento',
+    registrarLogSP: '',
+    registrarRecargaTC: '/api/postventa/v1.0.0/comprasypagos/registrarRecargas',
+    finalizarRecargaTC: '/api/postventa/v1.0.0/comprasypagos/finalizarRecargaTC',
+    validarDegradacion: '/api/postventa/v1.0.0/comprasypagos/validarDegradacion',
+    obtenerSaldo: '/api/postventa/v1.0.0/comprasypagos/obtenerSaldo',
+    desencriptarPC: '/api/postventa/v1.0.0/comprasypagos/desencriptarPC',
+    registrarTrazabilidadOferta: '/api/postventa/v1.0.0/comprasypagos/registrarTrazabilidadOferta',
+  },
 
-  // prod
-  roamingConfig:'/wps/wcm/connect/portal de compras/htmlresources/js/',
-  motorPagosUrl: 'https://motordepagos.claro.com.pe/MotorPagosWeb/recursos/public/js/jmpago.js',
-  // dev
-  // motorPagosUrl: '',
-  urlComprasyPAgosWef: urlComprasyPAgos,
-  wcmSessionTimeout: '[Element key="Tiempo" type="Content" context="selected" name="portal de compras/portal site/home/timeout sesion"]',
-  urlPortal: `[Plugin:Matches text="[PathCmpnt type="Noprefixbase"]" pattern=".*192.168.5.169.*|.*192.168.5.170.*|.*limwcmmiclarov01.*|.*limwcmmiclarov02.*|.*internetclaro.com.pe.*|.*compras.miclaro.com.pe.*"]http://compras.miclaro.com.pe[/Plugin:Matches][Plugin:Matches text="[PathCmpnt type="Noprefixbase"]" pattern=".*192.168.5.165.*"]http://192.168.5.165:10039/wps/portal/rootcompras[/Plugin:Matches][Plugin:Matches text="[PathCmpnt type="Noprefixbase"]" pattern=".*200.108.110.169.*"]http://200.108.110.169/wps/portal/rootcompras[/Plugin:Matches][Plugin:Matches text="[PathCmpnt type="Noprefixbase"]" pattern=".*200.108.99.46.*"]http://200.108.99.46/wps/portal/rootcompras[/Plugin:Matches][Plugin:Matches text="[PathCmpnt type="Noprefixbase"]" pattern=".*limnewporcov01.*|.*172.19.155.89.*"]http://172.19.155.89:10039/wps/portal/rootcompras[/Plugin:Matches][Plugin:Matches text="[PathCmpnt type="Noprefixbase"]" pattern=".*LIMWCMMICLAROV03.*|.*192.168.5.171.*"]http://192.168.5.171:10039/wps/portal/rootcompras[/Plugin:Matches][Plugin:Matches text="[PathCmpnt type="Noprefixbase"]" pattern=".*localhost.*|.*127.0.0.1.*"]http://127.0.0.1:10039/wps/portal/rootcompras[/Plugin:Matches]`,
+  wcmSessionTimeout: '30',
+  urlPortal: '/comprasclaro/?root=1&num=&canal=1&rec=0&admin=0&idxp=0&mp=0',
+  urlPortalBase: '/comprasclaro',
+
+
   wcmResources: {
-    mensajeDegradacionesURL: '/wps/wcm/connect/portal de compras/htmlresources/js/MensajeDeErrorDegradaciones.json?subtype=js'
+    mensajeDegradacionesURL: 'assets/wcm/MensajeDeErrorDegradaciones.json?subtype=js'
   }
 
 };
+
+/*
+ * For easier debugging in development mode, you can import the following file
+ * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
+ *
+ * This import should be commented out in production mode because it will have a negative impact
+ * on performance if an error is thrown.
+ */
+// import 'zone.js/dist/zone-error';  // Included with Angular CLI.

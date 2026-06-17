@@ -28,17 +28,19 @@ export class ProductosRecomendadosService {
               private wcmService: WcmService) { }
 
   getProductosRecomendados(requestRecomendado: RecomendadoRequest, callback) {
+
+    // requestRecomendado.contractNumber = sessionStorage.getItem('contractNumber') || '';
+    
     let listaProductosRecomendado = [];
     this.obtenerRecomendadosResponse.listaProductosCompra = [];
     const urlObtenerPaquetesSugeridos = environment.urlComprasyPAgosWef.obtenerPaquetesSugeridos;
     this.wcs.post(urlObtenerPaquetesSugeridos, requestRecomendado).subscribe(
       response => {
         try {
-          const idRespuesta = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
-          const idRespuestaDP = response.comunResponseType.MessageResponse.Header.HeaderResponse.status.type;
+          const idRespuesta = response.defaultServiceResponse.idRespuesta;
           this.obtenerRecomendadosResponse.idRespuesta = idRespuesta;
-          if (Number(idRespuestaDP) === 0 && Number(idRespuesta) === 0) {
-              const listProductoRecom = response.comunResponseType.MessageResponse.Body.listaProductosDeCompra;
+          if (Number(idRespuesta) === 0) {
+              const listProductoRecom = response.listaProductosDeCompra;
               if (listProductoRecom != undefined) {
                 listaProductosRecomendado = this.methodsService.converToArray(listProductoRecom);
                 this.applyWhitelist(listaProductosRecomendado, 1, 'prestame',
@@ -49,7 +51,7 @@ export class ProductosRecomendadosService {
             console.log('obtenerRecomendadosResponse idRespuestaDP diferente de 0');
             console.log('ERROR en Servicio obtenerRecomendadosResponse');
           }
-
+ 
           callback();
         } catch (error) {
           console.groupCollapsed('Error procesando respuesta obtenerRecomendadosResponse');

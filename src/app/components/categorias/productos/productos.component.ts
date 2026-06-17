@@ -42,7 +42,9 @@ export class ProductosComponent implements OnInit, OnChanges, AfterViewChecked {
   pelicularPop: any;
   idPeliculaPop: any;
   gamerPop: any;
+  cobIntPop: any;
   idGamerPop:any;
+  idCobIntPop:any;
   infoEscogida: any;
   musicaPop: any;
   idMusicaPop: any;
@@ -54,10 +56,12 @@ export class ProductosComponent implements OnInit, OnChanges, AfterViewChecked {
   mostrarVerMasPeliculas = false;
   mostrarVerMasMusica = false;
   mostrarVerMasGamer = false;
+  mostrarVerMasCobInt = false;
   todasProd = true;
   todasPelis = true;
   todasMusica = true;
   todasGamer = true;
+  todasCobInt = true;
   verMasMobile = false;
   precioPelicula = '';
   subTitulo = 'Selecciona el mejor paquete para ti';
@@ -69,7 +73,7 @@ export class ProductosComponent implements OnInit, OnChanges, AfterViewChecked {
   etiquetado
   info
   info2
-
+  showCoberturaPaquetesWCM : boolean = false;
   constructor(private wcmService: WcmService, private popupService: PopupService,private _dataLayer: DataLayerService) {}
 
  
@@ -113,6 +117,7 @@ export class ProductosComponent implements OnInit, OnChanges, AfterViewChecked {
 
 
     //console.log('listaProductos', tempLista);
+	//this.showCoberturaPaquetesWCM = this.wcmService.configCoberturaWCM.length > 0 ? true : false;
 
     if (this.colorCat === '80') {
     } else if (this.colorCat === '13') {
@@ -175,6 +180,17 @@ export class ProductosComponent implements OnInit, OnChanges, AfterViewChecked {
         }
       }
       //console.log('listaProductosGamer: ', this.listaProductos);
+	  
+	//}else if (this.showCoberturaPaquetesWCM) {   
+    } else if (this.colorCat === '51') {   
+      this.showCoberturaPaquetesWCM = true;
+      for (const prod of this.listaProductos) {
+        for (const item of this.wcmService.configCoberturaWCM) {
+          if (item.idProductoDeCompra === prod.idProductoDeCompra) {
+            prod.wcmItem = item;
+          }
+        }
+      }
       
     }
     else {
@@ -303,6 +319,7 @@ export class ProductosComponent implements OnInit, OnChanges, AfterViewChecked {
     this.todasPelis = false;
     this.todasMusica = false;
     this.todasGamer = false;
+	this.todasCobInt = false;
 
     if (this.colorCat === '80') {
       this.mostrarInfoGift = true;
@@ -335,6 +352,7 @@ export class ProductosComponent implements OnInit, OnChanges, AfterViewChecked {
     this.todasPelis = true;
     this.todasMusica = true;
     this.todasGamer = true;
+	this.todasCobInt = true;
     this.compartirProductoElegidoChange.emit(null);
     this.productoElegidoChange.emit(false);
     this.mostrarInfoGift = false;
@@ -398,12 +416,18 @@ export class ProductosComponent implements OnInit, OnChanges, AfterViewChecked {
     this.idGamerPop = gamerEscogida.idProductoDeCompra;
     this.mostrarVerMasGamer = true;
   }
+  mostrarCoberturaInt(cobIntEscogida: any) {
+    this.cobIntPop = cobIntEscogida;
+    this.idCobIntPop = cobIntEscogida.idProductoDeCompra;
+    this.mostrarVerMasCobInt = true;
+  }
 
   cerrarPopUp() {
     this.mostrarConsideracionesGift = false;
     this.mostrarVerMasPeliculas = false;
     this.mostrarVerMasMusica = false;
     this.mostrarVerMasGamer = false;
+	this.mostrarVerMasCobInt = false;
     this.verMasMobile = false;
   }
 
@@ -428,6 +452,13 @@ export class ProductosComponent implements OnInit, OnChanges, AfterViewChecked {
     }
 
     this.mostrarVerMasGamer = false;
+  }
+  escogerCobInt() {
+    if (this.todasCobInt) {
+      this.escogerProd(this.cobIntPop);
+    }
+
+    this.mostrarVerMasCobInt = false;
   }
 
   verMasMo() {

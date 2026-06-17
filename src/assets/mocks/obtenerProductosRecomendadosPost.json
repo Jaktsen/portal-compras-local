@@ -1,0 +1,246 @@
+{
+  "comunResponseType": {
+    "MessageResponse": {
+      "Body": {
+        "listaProductosDeCompra": [
+          {
+            "idTipoLinea": "2",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Claro Puntos",
+            "iniVigencia": "2017-09-01 00:00:00",
+            "codTipoLinea": "2",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "1",
+            "subtituloConfirma": "",
+            "moneda2": "Claro Puntos",
+            "precio": "211",
+            "moneda1": "",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes Alta Velocidad",
+            "codigoPaquete": "D_PQT500MB",
+            "idProductoDeCompraAsociado": "881",
+            "vigencia": "10",
+            "finVigencia": "2099-12-08 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "INTERNET-1",
+            "recomendadoCategoriaOrden": "9999",
+            "idProductoDeCompra": "881",
+            "ordenMetodoPago": "1",
+            "catnId": "9",
+            "catvCodCategoria": "11",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4393",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "881",
+                "nombre": "3GB"
+              },
+              {
+                "idCaracteristica": "4394",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "881",
+                "nombre": "x 10 días"
+              },
+              {
+                "idCaracteristica": "4395",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "881",
+                "nombre": "a S/ 10"
+              }
+            ],
+            "nombreProducto": "3 GB x10 días a S/10"
+          },
+          {
+            "idTipoLinea": "2",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Claro Puntos",
+            "iniVigencia": "2017-09-01 00:00:00",
+            "codTipoLinea": "2",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "1",
+            "subtituloConfirma": "",
+            "moneda2": "Claro Puntos",
+            "precio": "422",
+            "moneda1": "",
+            "subtitulo": "",
+            "estadoMetodoPago": "1",
+            "catvTitulo": "Paquetes Alta Velocidad",
+            "codigoPaquete": "D_PQT1024MB",
+            "idProductoDeCompraAsociado": "882",
+            "vigencia": "20",
+            "finVigencia": "2099-08-12 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "0",
+            "codigoProducto": "INTERNET-2",
+            "recomendadoCategoriaOrden": "9999",
+            "idProductoDeCompra": "882",
+            "ordenMetodoPago": "1",
+            "catnId": "9",
+            "catvCodCategoria": "11",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "3692",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "882",
+                "nombre": "9GB"
+              },
+              {
+                "idCaracteristica": "4396",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "882",
+                "nombre": "x 20 días"
+              },
+              {
+                "idCaracteristica": "4397",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "882",
+                "nombre": "a S/ 20"
+              }
+            ],
+            "nombreProducto": "9 GB x20 días a S/20"
+          },
+          {
+            "idTipoLinea": "2",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Claro Puntos",
+            "iniVigencia": "2025-09-16 00:00:00",
+            "codTipoLinea": "2",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "1",
+            "subtituloConfirma": "",
+            "moneda2": "Claro Puntos",
+            "precio": "50",
+            "moneda1": "",
+            "subtitulo": "",
+            "estadoMetodoPago": "0",
+            "catvTitulo": "Cobertura Internacional",
+            "codigoPaquete": "SIN_CODIGO",
+            "idProductoDeCompraAsociado": "1761",
+            "vigencia": "15",
+            "finVigencia": "2099-09-16 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "1",
+            "codigoProducto": "Pas10GBCIAddOn",
+            "recomendadoCategoriaOrden": "9999",
+            "idProductoDeCompra": "1761",
+            "ordenMetodoPago": "1",
+            "catnId": "441",
+            "catvCodCategoria": "51",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4561",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "1761",
+                "nombre": "10GB"
+              },
+              {
+                "idCaracteristica": "4562",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "1761",
+                "nombre": "x 15 días"
+              },
+              {
+                "idCaracteristica": "4563",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "1761",
+                "nombre": "a S/ 50"
+              }
+            ],
+            "nombreProducto": "Pasaporte Claro 10GB"
+          },
+          {
+            "idTipoLinea": "2",
+            "flagValidarSaldoPontis": "1",
+            "nombreMetodoPago": "Claro Puntos",
+            "iniVigencia": "2025-09-16 00:00:00",
+            "codTipoLinea": "2",
+            "tituloConfirma": "",
+            "tipoVigencia": "DIAS",
+            "idMetodoPago": "1",
+            "subtituloConfirma": "",
+            "moneda2": "Claro Puntos",
+            "precio": "100",
+            "moneda1": "",
+            "subtitulo": "",
+            "estadoMetodoPago": "0",
+            "catvTitulo": "Cobertura Internacional",
+            "codigoPaquete": "SIN_CODIGO",
+            "idProductoDeCompraAsociado": "1762",
+            "vigencia": "15",
+            "finVigencia": "2099-09-16 00:00:00",
+            "tituloProducto": "",
+            "flagPontis": "1",
+            "codigoProducto": "Pas30GBCIAddOn",
+            "recomendadoCategoriaOrden": "9999",
+            "idProductoDeCompra": "1762",
+            "ordenMetodoPago": "1",
+            "catnId": "441",
+            "catvCodCategoria": "51",
+            "cantidadFavoritos": "3",
+            "listaCaracteristicasProducto": [
+              {
+                "idCaracteristica": "4564",
+                "estilo": "titulo_rojo",
+                "orden": "2",
+                "idProducto": "1762",
+                "nombre": "30GB"
+              },
+              {
+                "idCaracteristica": "4565",
+                "estilo": "titulo_gris",
+                "orden": "3",
+                "idProducto": "1762",
+                "nombre": "x 15 días"
+              },
+              {
+                "idCaracteristica": "4566",
+                "estilo": "titulo_gris",
+                "orden": "4",
+                "idProducto": "1762",
+                "nombre": "a S/ 100"
+              }
+            ],
+            "nombreProducto": "Pasaporte Claro 30GB"
+          }
+        ],
+        "defaultServiceResponse": {
+          "idSesion": "48605a52-6f3c-4a73-8683-418d0ad10290",
+          "mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
+          "idTransaccional": "02a5e516-aed7-4e11-ae8e-d1c30cf67003",
+          "idRespuesta": "0"
+        }
+      },
+      "Header": {
+        "HeaderResponse": {
+          "status": {
+            "type": "0",
+            "code": "0",
+            "msgid": "DPS01-8bfe68a9-b034-43ec-bfd3-625101c80367",
+            "message": "EJECUCIÓN CON ÉXITO"
+          },
+          "pid": "7db4c573-41d9-440d-a62c-63eea39c246b",
+          "consumer": "",
+          "timestamp": "2026-02-16T21:31:02-05:00",
+          "VarArg": ""
+        }
+      }
+    }
+  }
+}
