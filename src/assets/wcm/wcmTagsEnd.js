@@ -408,7 +408,7 @@ wcm.listas.listaWCMRecomendaciones = [
     FechaHoraFin: "01/12/2026 00:00",
     codigoPlanTarifario: "Claro60_9",
     TipoLinea: "1",
-    TipoPlan: "0",
+    TipoPlan: "2",
     codigoPlanComercial: "",
     Encendido: "1",
     VecesDia: "20",
