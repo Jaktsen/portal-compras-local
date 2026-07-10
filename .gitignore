@@ -1,28 +1,12 @@
-#gulp files
-gulp-config/data.js
-logs/commands.log
-
-# compiled output
-/dist
-/tmp
-/out-tsc
-
-# dependencies
-/node_modules
+node_modules/
+dist/
+temp/
 coverage/
 /.idea
-.vscode/
 pnpm-lock.yaml
 
-# Stack dumps
-*.stackdump
 
-# Logs
-npm-debug.log
-yarn-error.log
-debug.log
-
-
-# Compressed or backup files
-*.rar
-*.zip
+#Personalizado
+src/environments/environment.prod_backup.ts
+src/assets/img/mocks_delete
+package-lock.json

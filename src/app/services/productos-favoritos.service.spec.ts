@@ -11,12 +11,56 @@ import { default as obtenerFavoritosOneProductAsObject } from '../../assets/mock
 import { ProductosFavoritosService } from './productos-favoritos.service';
 import { ProductosRecomendadosService } from './productos-recomendados.service';
 
+function createServicioCompartidoMock() {
+  return {
+    msisdn: '942680930',
+    codigoPlanTarifario: '',
+    codigoPlanComercial: '',
+    idSesion: '',
+    contractNumber: ''
+  };
+}
+
+function buildFavoritosFlatResponse(idRespuesta: string, listaProductosDeCompra?: any) {
+  const response: any = {
+    defaultServiceResponse: {
+      idSesion: '62be964d-d4f9-463e-920b-0b638e9e5406',
+      mensaje: 'Consulta con éxito, se procesó correctamente la solicitud.',
+      idTransaccional: 'b48774ef-3359-46cb-a455-80ad43da2420',
+      idRespuesta: idRespuesta
+    }
+  };
+
+  if (typeof listaProductosDeCompra !== 'undefined') {
+    response.listaProductosDeCompra = listaProductosDeCompra;
+  }
+
+  return response;
+}
+
+function normalizeFavoritosMockResponse(raw: any) {
+  if (
+    raw &&
+    raw.comunResponseType &&
+    raw.comunResponseType.MessageResponse &&
+    raw.comunResponseType.MessageResponse.Body
+  ) {
+    return raw.comunResponseType.MessageResponse.Body;
+  }
+
+  return raw;
+}
+
 describe('ProductosFavoritosService', () => {
   const spy = jasmine.createSpyObj('WefClientService', ['post']);
   let wefClientSpy: jasmine.SpyObj<WefClientService>;
 
   beforeEach(() => TestBed.configureTestingModule({
-    providers: [ProductosFavoritosService, { provide: WefClientService, useValue: spy }, MethodsService, GlobalObjectService,
+    providers: [
+      ProductosFavoritosService,
+      { provide: WefClientService, useValue: spy },
+      MethodsService,
+      GlobalObjectService,
       {
         provide: ProductosRecomendadosService, useValue: {
           obtenerRecomendadosResponse: {
@@ -43,7 +87,7 @@ describe('ProductosFavoritosService', () => {
                     estilo: 'titulo_gris',
                     orden: '3',
                     idProducto: '137',
-                    nombre: 'x 1 d\u00eda'
+                    nombre: 'x 1 día'
                   },
                   {
                     idCaracteristica: '200',
@@ -53,13 +97,13 @@ describe('ProductosFavoritosService', () => {
                     nombre: 'a S/ 1'
                   }
                 ],
-                nombreProducto: 'Facebook, Twitter y Whatsapp x1 d\u00eda a S/1'
+                nombreProducto: 'Facebook, Twitter y Whatsapp x1 día a S/1'
               },
               {
                 idProductoDeCompraAsociado: '222222',
                 listaCaracteristicasProducto: [
-                  {nombre: 'xxx'},
-                  {nombre: 'yyy'},
+                  { nombre: 'xxx' },
+                  { nombre: 'yyy' }
                 ]
               }
             ]
@@ -67,14 +111,16 @@ describe('ProductosFavoritosService', () => {
         }
       },
       {
-        provide: ServicioCompartidoService, useValue: {
-          msisdn:  '942680930'
-      } }],
+        provide: ServicioCompartidoService,
+        useValue: createServicioCompartidoMock()
+      }
+    ],
     imports: [HttpClientModule],
   }));
 
   beforeEach(() => {
     sessionStorage.clear();
+    spy.post.calls.reset();
   });
 
   const defaultListaProductos = [
@@ -115,7 +161,7 @@ describe('ProductosFavoritosService', () => {
           estilo: 'titulo_gris',
           orden: '2',
           idProducto: '128',
-          nombre: 'x 2 d\u00edas'
+          nombre: 'x 2 días'
         },
         {
           idCaracteristica: '161',
@@ -125,7 +171,7 @@ describe('ProductosFavoritosService', () => {
           nombre: 'a S/ 3'
         }
       ],
-      nombreProducto: '200MB x 2 d\u00edas a S/3'
+      nombreProducto: '200MB x 2 días a S/3'
     },
     {
       idTipoLinea: '2',
@@ -172,7 +218,7 @@ describe('ProductosFavoritosService', () => {
           estilo: 'titulo_gris',
           orden: '3',
           idProducto: '137',
-          nombre: 'x 1 d\u00eda'
+          nombre: 'x 1 día'
         },
         {
           idCaracteristica: '200',
@@ -182,7 +228,7 @@ describe('ProductosFavoritosService', () => {
           nombre: 'a S/ 1'
         }
       ],
-      nombreProducto: 'Facebook, Twitter y Whatsapp x1 d\u00eda a S/1'
+      nombreProducto: 'Facebook, Twitter y Whatsapp x1 día a S/1'
     }
   ];
 
@@ -191,80 +237,35 @@ describe('ProductosFavoritosService', () => {
     idRespuesta: '0',
     listaProductos: '[]'
   };
-  function getMockData() {
-    return  `{
-      "comunResponseType": {
-        "MessageResponse": {
-          "Body": {
-            "listaProductosDeCompra": ${testData.listaProductos},
-            "defaultServiceResponse": {
-              "idSesion": "62be964d-d4f9-463e-920b-0b638e9e5406",
-              "mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
-              "idTransaccional": "b48774ef-3359-46cb-a455-80ad43da2420",
-              "idRespuesta": "${testData.idRespuesta}"
-            }
-          },
-          "Header": {
-            "HeaderResponse": {
-              "status": {
-                "type": "${testData.dpIdRespuesta}",
-                "code": "0",
-                "msgid": "DPS01-7ada25ff-ae13-4d1b-aff2-efc974d82d8c",
-                "message": "EJECUCI\u00d3N CON \u00c9XITO"
-              },
-              "pid": "58656374-124c-45b5-a5f4-dde2b8dabaa3",
-              "consumer": "",
-              "timestamp": "2020-11-30T15:13:14-06:00",
-              "VarArg": ""
-            }
-          }
-        }
-      }
-    }
-    `; }
-  function getNullProductsMockData() {
-    return  `{
-      "comunResponseType": {
-        "MessageResponse": {
-          "Body": {
-            "listaProductosDeCompra": null,
-            "defaultServiceResponse": {
-              "idSesion": "62be964d-d4f9-463e-920b-0b638e9e5406",
-              "mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
-              "idTransaccional": "b48774ef-3359-46cb-a455-80ad43da2420",
-              "idRespuesta": "${testData.idRespuesta}"
-            }
-          },
-          "Header": {
-            "HeaderResponse": {
-              "status": {
-                "type": "${testData.dpIdRespuesta}",
-                "code": "0",
-                "msgid": "DPS01-7ada25ff-ae13-4d1b-aff2-efc974d82d8c",
-                "message": "EJECUCI\u00d3N CON \u00c9XITO"
-              },
-              "pid": "58656374-124c-45b5-a5f4-dde2b8dabaa3",
-              "consumer": "",
-              "timestamp": "2020-11-30T15:13:14-06:00",
-              "VarArg": ""
-            }
-          }
-        }
-      }
-    }
-    `; }
 
+  function getMockData() {
+    return JSON.stringify(
+      buildFavoritosFlatResponse(
+        testData.idRespuesta,
+        JSON.parse(testData.listaProductos)
+      )
+    );
+  }
+
+  function getNullProductsMockData() {
+    return JSON.stringify(
+      buildFavoritosFlatResponse(testData.idRespuesta, null)
+    );
+  }
 
   it('should process 2 favorite products but 1 is repeated with recomendados resultando en 1 favorito', () => {
     const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
     wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
+
     testData = {
       dpIdRespuesta: '0',
       idRespuesta: '0',
       listaProductos: JSON.stringify(defaultListaProductos)
     };
+
     wefClientSpy.post.and.returnValue(of(JSON.parse(getMockData())));
     expect(service).toBeTruthy();
+
     service.obtenerFavoritos(() => {
       expect(service.obtenerFavoritosResponse.idRespuesta).toEqual(testData.idRespuesta);
       expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
@@ -273,93 +274,104 @@ describe('ProductosFavoritosService', () => {
       expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toEqual(defaultListaProductos[0].cantidadFavoritos);
     });
   });
+
   it('should process 2 favorite products but 1 product is repeated with recomendados, al final favoritos solo tendra 1', () => {
     const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
     wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
+
     testData = {
       dpIdRespuesta: '0',
       idRespuesta: '0',
       listaProductos: JSON.stringify(defaultListaProductos)
     };
+
     wefClientSpy.post.and.returnValue(of(JSON.parse(getMockData())));
     expect(service).toBeTruthy();
-    service.obtenerFavoritos(() => {
-      expect(service.obtenerFavoritosResponse.idRespuesta).toEqual(testData.idRespuesta);
-      expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
-      expect(service.obtenerFavoritosResponse.listaProductosFavoritos.length).toEqual(2);
-      expect(Number(window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label))).toEqual(2);
-      expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toEqual(defaultListaProductos[0].cantidadFavoritos);
-    });
-  });
-  it('should process 3 fav px but 1 belongs to non allowed fav category and 1 repeated with recomendados resulting in only 1 favorites',
-      () => {
-    const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const defaultListaProductosClone = [];
-    defaultListaProductos.forEach(val => defaultListaProductosClone.push(Object.assign({}, val)));
-    defaultListaProductosClone.unshift({
-      catvCodCategoria: Constantes.WPSCategoriasDeCompra.prestameMegas
-    });
-    console.log('defaultListaProductosClone', defaultListaProductosClone);
-    console.log('defaultListaProductosClone size', defaultListaProductosClone.length);
-    testData = {
-      dpIdRespuesta: '0',
-      idRespuesta: '0',
-      listaProductos: JSON.stringify(defaultListaProductosClone)
-    };
-    const mockData = JSON.parse(getMockData());
-    console.log('mockData', JSON.stringify(mockData));
-    wefClientSpy.post.and.returnValue(of(mockData));
-    // expect(service).toBeTruthy();
-    service.obtenerFavoritos(() => {
-      expect(service.obtenerFavoritosResponse.idRespuesta).toEqual(testData.idRespuesta);
-      expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
-      console.log('service', service.obtenerFavoritosResponse);
-      expect(service.obtenerFavoritosResponse.listaProductosFavoritos.length).toEqual(2);
-      expect(Number(window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label))).toEqual(2);
-      expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toEqual(defaultListaProductos[0].cantidadFavoritos);
-    });
-  });
-  it('should process 5 fav px but 2 belong to non allowed fav cat and 1 repeated con recomendados resulting in only 2 favorites',
-      () => {
-    const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
-    wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    const defaultListaProductosClone = [];
-    defaultListaProductos.forEach(val => defaultListaProductosClone.push(Object.assign({}, val)));
 
-    defaultListaProductosClone.unshift({
-      catvCodCategoria: 888888888888888888888888,
-      cantidadFavoritos: 3
-    });
-    defaultListaProductosClone.unshift({
-      catvCodCategoria: Constantes.WPSCategoriasDeCompra.prestameMegas
-      , cantidadFavoritos: 3
-    });
-    defaultListaProductosClone.unshift({
-            catvCodCategoria: Constantes.WPSCategoriasDeCompra.prestameMegas,
-            cantidadFavoritos: 3
-          });
-    console.log('defaultListaProductosClone', defaultListaProductosClone);
-    console.log('defaultListaProductosClone size', defaultListaProductosClone.length);
-    testData = {
-      dpIdRespuesta: '0',
-      idRespuesta: '0',
-      listaProductos: JSON.stringify(defaultListaProductosClone)
-    };
-    const mockData = JSON.parse(getMockData());
-    console.log('mockData', JSON.stringify(mockData));
-    wefClientSpy.post.and.returnValue(of(mockData));
-    // expect(service).toBeTruthy();
     service.obtenerFavoritos(() => {
       expect(service.obtenerFavoritosResponse.idRespuesta).toEqual(testData.idRespuesta);
       expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
-      console.log('service', service.obtenerFavoritosResponse);
-      service.obtenerFavoritosResponse.listaProductosFavoritos.forEach((el) => { console.log(el.catvCodCategoria ); });
-      expect(service.obtenerFavoritosResponse.listaProductosFavoritos.length).toEqual(3);
-      expect(Number(window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label))).toEqual(3);
+      expect(service.obtenerFavoritosResponse.listaProductosFavoritos.length).toEqual(2);
+      expect(Number(window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label))).toEqual(2);
       expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toEqual(defaultListaProductos[0].cantidadFavoritos);
     });
   });
+
+  it('should process 3 fav px but 1 belongs to non allowed fav category and 1 repeated with recomendados resulting in only 1 favorites',
+    () => {
+      const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
+      wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
+      const defaultListaProductosClone = [];
+      defaultListaProductos.forEach(val => defaultListaProductosClone.push(Object.assign({}, val)));
+      defaultListaProductosClone.unshift({
+        catvCodCategoria: Constantes.WPSCategoriasDeCompra.prestameMegas
+      });
+      console.log('defaultListaProductosClone', defaultListaProductosClone);
+      console.log('defaultListaProductosClone size', defaultListaProductosClone.length);
+
+      testData = {
+        dpIdRespuesta: '0',
+        idRespuesta: '0',
+        listaProductos: JSON.stringify(defaultListaProductosClone)
+      };
+
+      const mockData = JSON.parse(getMockData());
+      console.log('mockData', JSON.stringify(mockData));
+      wefClientSpy.post.and.returnValue(of(mockData));
+
+      service.obtenerFavoritos(() => {
+        expect(service.obtenerFavoritosResponse.idRespuesta).toEqual(testData.idRespuesta);
+        expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
+        console.log('service', service.obtenerFavoritosResponse);
+        expect(service.obtenerFavoritosResponse.listaProductosFavoritos.length).toEqual(2);
+        expect(Number(window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label))).toEqual(2);
+        expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toEqual(defaultListaProductos[0].cantidadFavoritos);
+      });
+    });
+
+  it('should process 5 fav px but 2 belong to non allowed fav cat and 1 repeated con recomendados resulting in only 2 favorites',
+    () => {
+      const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
+      wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
+      const defaultListaProductosClone = [];
+      defaultListaProductos.forEach(val => defaultListaProductosClone.push(Object.assign({}, val)));
+
+      defaultListaProductosClone.unshift({
+        catvCodCategoria: 888888888888888888888888,
+        cantidadFavoritos: 3
+      });
+      defaultListaProductosClone.unshift({
+        catvCodCategoria: Constantes.WPSCategoriasDeCompra.prestameMegas,
+        cantidadFavoritos: 3
+      });
+      defaultListaProductosClone.unshift({
+        catvCodCategoria: Constantes.WPSCategoriasDeCompra.prestameMegas,
+        cantidadFavoritos: 3
+      });
+
+      console.log('defaultListaProductosClone', defaultListaProductosClone);
+      console.log('defaultListaProductosClone size', defaultListaProductosClone.length);
+
+      testData = {
+        dpIdRespuesta: '0',
+        idRespuesta: '0',
+        listaProductos: JSON.stringify(defaultListaProductosClone)
+      };
+
+      const mockData = JSON.parse(getMockData());
+      console.log('mockData', JSON.stringify(mockData));
+      wefClientSpy.post.and.returnValue(of(mockData));
+
+      service.obtenerFavoritos(() => {
+        expect(service.obtenerFavoritosResponse.idRespuesta).toEqual(testData.idRespuesta);
+        expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
+        console.log('service', service.obtenerFavoritosResponse);
+        service.obtenerFavoritosResponse.listaProductosFavoritos.forEach((el) => { console.log(el.catvCodCategoria); });
+        expect(service.obtenerFavoritosResponse.listaProductosFavoritos.length).toEqual(3);
+        expect(Number(window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label))).toEqual(3);
+        expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toEqual(defaultListaProductos[0].cantidadFavoritos);
+      });
+    });
 
   it('should process 1 favorite product', () => {
     const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
@@ -371,20 +383,23 @@ describe('ProductosFavoritosService', () => {
       idRespuesta: '0',
       listaProductos: JSON.stringify(defaultListaProductosClone)
     };
+
     const mockResponse = JSON.parse(getMockData());
     console.log('mockResponse', JSON.stringify(mockResponse));
     wefClientSpy.post.and.returnValue(of(mockResponse));
     expect(service).toBeTruthy();
+
     service.obtenerFavoritos(() => {
       console.log('service.obtenerFavoritosResponse', service.obtenerFavoritosResponse);
       expect(service.obtenerFavoritosResponse.idRespuesta).toEqual(testData.idRespuesta);
       expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
       expect(service.obtenerFavoritosResponse.listaProductosFavoritos.length).toEqual(1);
       expect(Number(window.sessionStorage.getItem(Constantes.CANT_ACTUAL_label)))
-          .toEqual(service.obtenerFavoritosResponse.listaProductosFavoritos.length);
+        .toEqual(service.obtenerFavoritosResponse.listaProductosFavoritos.length);
       expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toEqual(defaultListaProductosClone.cantidadFavoritos);
     });
   });
+
   it('should process null favorite product', () => {
     const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
     wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
@@ -394,10 +409,12 @@ describe('ProductosFavoritosService', () => {
       idRespuesta: '0',
       listaProductos: null
     };
+
     const mockResponse = JSON.parse(getNullProductsMockData());
     console.log('mockResponse', JSON.stringify(mockResponse));
     wefClientSpy.post.and.returnValue(of(mockResponse));
     expect(service).toBeTruthy();
+
     service.obtenerFavoritos(() => {
       expect(service.obtenerFavoritosResponse.idRespuesta).toEqual(testData.idRespuesta);
       expect(service.obtenerFavoritosResponse.listaProductosFavoritos.length).toEqual(0);
@@ -406,23 +423,32 @@ describe('ProductosFavoritosService', () => {
     });
   });
 });
+
 describe('ProductosFavoritosService', () => {
   const spy = jasmine.createSpyObj('WefClientService', ['post']);
+
   beforeEach(() => TestBed.configureTestingModule({
-    providers: [ProductosFavoritosService, { provide: WefClientService, useValue: spy }, MethodsService, GlobalObjectService,
+    providers: [
+      ProductosFavoritosService,
+      { provide: WefClientService, useValue: spy },
+      MethodsService,
+      GlobalObjectService,
       {
         provide: ProductosRecomendadosService, useValue: {}
       },
       {
-        provide: ServicioCompartidoService, useValue: {
-          msisdn:  '942680930'
-      } }],
+        provide: ServicioCompartidoService,
+        useValue: createServicioCompartidoMock()
+      }
+    ],
     imports: [HttpClientModule],
   }));
 
   beforeEach(() => {
     sessionStorage.clear();
+    spy.post.calls.reset();
   });
+
   it('should mark flujo favorito in sessionStorage', () => {
     const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
     expect(service).toBeTruthy();
@@ -434,12 +460,17 @@ describe('ProductosFavoritosService', () => {
     expect(sessionStorage.getItem(Constantes.flagFav)).toEqual('null');
   });
 });
+
 describe('ProductosFavoritosService sin recomendados', () => {
   const spy = jasmine.createSpyObj('WefClientService', ['post']);
   let wefClientSpy: jasmine.SpyObj<WefClientService>;
 
   beforeEach(() => TestBed.configureTestingModule({
-    providers: [ProductosFavoritosService, { provide: WefClientService, useValue: spy }, MethodsService, GlobalObjectService,
+    providers: [
+      ProductosFavoritosService,
+      { provide: WefClientService, useValue: spy },
+      MethodsService,
+      GlobalObjectService,
       {
         provide: ProductosRecomendadosService, useValue: {
           obtenerRecomendadosResponse: {
@@ -466,7 +497,7 @@ describe('ProductosFavoritosService sin recomendados', () => {
                     estilo: 'titulo_gris',
                     orden: '3',
                     idProducto: '137',
-                    nombre: 'x 1 d\u00eda'
+                    nombre: 'x 1 día'
                   },
                   {
                     idCaracteristica: '200',
@@ -476,13 +507,13 @@ describe('ProductosFavoritosService sin recomendados', () => {
                     nombre: 'a S/ 1'
                   }
                 ],
-                nombreProducto: 'Facebook, Twitter y Whatsapp x1 d\u00eda a S/1'
+                nombreProducto: 'Facebook, Twitter y Whatsapp x1 día a S/1'
               },
               {
                 idProductoDeCompraAsociado: '222222',
                 listaCaracteristicasProducto: [
-                  {nombre: 'xxx'},
-                  {nombre: 'yyy'},
+                  { nombre: 'xxx' },
+                  { nombre: 'yyy' }
                 ]
               }
             ]
@@ -490,14 +521,16 @@ describe('ProductosFavoritosService sin recomendados', () => {
         }
       },
       {
-        provide: ServicioCompartidoService, useValue: {
-          msisdn:  '942680930'
-      } }],
+        provide: ServicioCompartidoService,
+        useValue: createServicioCompartidoMock()
+      }
+    ],
     imports: [HttpClientModule],
   }));
 
   beforeEach(() => {
     sessionStorage.clear();
+    spy.post.calls.reset();
   });
 
   const defaultListaProductos = [
@@ -538,7 +571,7 @@ describe('ProductosFavoritosService sin recomendados', () => {
           estilo: 'titulo_gris',
           orden: '2',
           idProducto: '128',
-          nombre: 'x 2 d\u00edas'
+          nombre: 'x 2 días'
         },
         {
           idCaracteristica: '161',
@@ -548,7 +581,7 @@ describe('ProductosFavoritosService sin recomendados', () => {
           nombre: 'a S/ 3'
         }
       ],
-      nombreProducto: '200MB x 2 d\u00edas a S/3'
+      nombreProducto: '200MB x 2 días a S/3'
     },
     {
       idTipoLinea: '2',
@@ -595,7 +628,7 @@ describe('ProductosFavoritosService sin recomendados', () => {
           estilo: 'titulo_gris',
           orden: '3',
           idProducto: '137',
-          nombre: 'x 1 d\u00eda'
+          nombre: 'x 1 día'
         },
         {
           idCaracteristica: '200',
@@ -605,7 +638,7 @@ describe('ProductosFavoritosService sin recomendados', () => {
           nombre: 'a S/ 1'
         }
       ],
-      nombreProducto: 'Facebook, Twitter y Whatsapp x1 d\u00eda a S/1'
+      nombreProducto: 'Facebook, Twitter y Whatsapp x1 día a S/1'
     }
   ];
 
@@ -614,47 +647,29 @@ describe('ProductosFavoritosService sin recomendados', () => {
     idRespuesta: '0',
     listaProductos: '[]'
   };
+
   function getMockData() {
-    return  `{
-      "comunResponseType": {
-        "MessageResponse": {
-          "Body": {
-            "listaProductosDeCompra": ${testData.listaProductos},
-            "defaultServiceResponse": {
-              "idSesion": "62be964d-d4f9-463e-920b-0b638e9e5406",
-              "mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
-              "idTransaccional": "b48774ef-3359-46cb-a455-80ad43da2420",
-              "idRespuesta": "${testData.idRespuesta}"
-            }
-          },
-          "Header": {
-            "HeaderResponse": {
-              "status": {
-                "type": "${testData.dpIdRespuesta}",
-                "code": "0",
-                "msgid": "DPS01-7ada25ff-ae13-4d1b-aff2-efc974d82d8c",
-                "message": "EJECUCI\u00d3N CON \u00c9XITO"
-              },
-              "pid": "58656374-124c-45b5-a5f4-dde2b8dabaa3",
-              "consumer": "",
-              "timestamp": "2020-11-30T15:13:14-06:00",
-              "VarArg": ""
-            }
-          }
-        }
-      }
-    }
-    `; }
+    return JSON.stringify(
+      buildFavoritosFlatResponse(
+        testData.idRespuesta,
+        JSON.parse(testData.listaProductos)
+      )
+    );
+  }
+
   it('should process 2 favorite products but no product is repeated with recomendados, al final favoritos solo tendra 2', () => {
     const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
     wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
+
     testData = {
       dpIdRespuesta: '0',
       idRespuesta: '0',
       listaProductos: JSON.stringify(defaultListaProductos)
     };
+
     wefClientSpy.post.and.returnValue(of(JSON.parse(getMockData())));
     expect(service).toBeTruthy();
+
     service.obtenerFavoritos(() => {
       expect(service.obtenerFavoritosResponse.idRespuesta).toEqual(testData.idRespuesta);
       expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
@@ -663,11 +678,13 @@ describe('ProductosFavoritosService sin recomendados', () => {
       expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toEqual(defaultListaProductos[0].cantidadFavoritos);
     });
   });
+
   it('should handle obtenerFavoritos error from server communication', () => {
     const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
     wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
     wefClientSpy.post.and.returnValue(throwError({ status: 500 }));
     expect(service).toBeTruthy();
+
     service.obtenerFavoritos(() => {
       expect(service.obtenerFavoritosResponse.idRespuesta).toBeNull();
       expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
@@ -676,6 +693,7 @@ describe('ProductosFavoritosService sin recomendados', () => {
       expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toBeNull();
     });
   });
+
   it('should handle ejecutarMantenimientoFavorito error from server communication', () => {
     const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
     wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
@@ -684,14 +702,18 @@ describe('ProductosFavoritosService sin recomendados', () => {
     service.ejecutarMantenimientoFavorito(request);
     expect(service).toBeTruthy();
   });
-
 });
+
 describe('ProductosFavoritosService con recomendados null', () => {
   const spy = jasmine.createSpyObj('WefClientService', ['post']);
   let wefClientSpy: jasmine.SpyObj<WefClientService>;
 
   beforeEach(() => TestBed.configureTestingModule({
-    providers: [ProductosFavoritosService, { provide: WefClientService, useValue: spy }, MethodsService, GlobalObjectService,
+    providers: [
+      ProductosFavoritosService,
+      { provide: WefClientService, useValue: spy },
+      MethodsService,
+      GlobalObjectService,
       {
         provide: ProductosRecomendadosService, useValue: {
           obtenerRecomendadosResponse: {
@@ -700,14 +722,16 @@ describe('ProductosFavoritosService con recomendados null', () => {
         }
       },
       {
-        provide: ServicioCompartidoService, useValue: {
-          msisdn:  '942680930'
-      } }],
+        provide: ServicioCompartidoService,
+        useValue: createServicioCompartidoMock()
+      }
+    ],
     imports: [HttpClientModule],
   }));
 
   beforeEach(() => {
     sessionStorage.clear();
+    spy.post.calls.reset();
   });
 
   const defaultListaProductos = [
@@ -748,7 +772,7 @@ describe('ProductosFavoritosService con recomendados null', () => {
           estilo: 'titulo_gris',
           orden: '2',
           idProducto: '128',
-          nombre: 'x 2 d\u00edas'
+          nombre: 'x 2 días'
         },
         {
           idCaracteristica: '161',
@@ -758,7 +782,7 @@ describe('ProductosFavoritosService con recomendados null', () => {
           nombre: 'a S/ 3'
         }
       ],
-      nombreProducto: '200MB x 2 d\u00edas a S/3'
+      nombreProducto: '200MB x 2 días a S/3'
     },
     {
       idTipoLinea: '2',
@@ -805,7 +829,7 @@ describe('ProductosFavoritosService con recomendados null', () => {
           estilo: 'titulo_gris',
           orden: '3',
           idProducto: '137',
-          nombre: 'x 1 d\u00eda'
+          nombre: 'x 1 día'
         },
         {
           idCaracteristica: '200',
@@ -815,7 +839,7 @@ describe('ProductosFavoritosService con recomendados null', () => {
           nombre: 'a S/ 1'
         }
       ],
-      nombreProducto: 'Facebook, Twitter y Whatsapp x1 d\u00eda a S/1'
+      nombreProducto: 'Facebook, Twitter y Whatsapp x1 día a S/1'
     }
   ];
 
@@ -824,47 +848,29 @@ describe('ProductosFavoritosService con recomendados null', () => {
     idRespuesta: '0',
     listaProductos: '[]'
   };
+
   function getMockData() {
-    return  `{
-      "comunResponseType": {
-        "MessageResponse": {
-          "Body": {
-            "listaProductosDeCompra": ${testData.listaProductos},
-            "defaultServiceResponse": {
-              "idSesion": "62be964d-d4f9-463e-920b-0b638e9e5406",
-              "mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
-              "idTransaccional": "b48774ef-3359-46cb-a455-80ad43da2420",
-              "idRespuesta": "${testData.idRespuesta}"
-            }
-          },
-          "Header": {
-            "HeaderResponse": {
-              "status": {
-                "type": "${testData.dpIdRespuesta}",
-                "code": "0",
-                "msgid": "DPS01-7ada25ff-ae13-4d1b-aff2-efc974d82d8c",
-                "message": "EJECUCI\u00d3N CON \u00c9XITO"
-              },
-              "pid": "58656374-124c-45b5-a5f4-dde2b8dabaa3",
-              "consumer": "",
-              "timestamp": "2020-11-30T15:13:14-06:00",
-              "VarArg": ""
-            }
-          }
-        }
-      }
-    }
-    `; }
+    return JSON.stringify(
+      buildFavoritosFlatResponse(
+        testData.idRespuesta,
+        JSON.parse(testData.listaProductos)
+      )
+    );
+  }
+
   it('should process 2 favorite products but no product is repeated with recomendados, al final favoritos solo tendra 2', () => {
     const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
     wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
+
     testData = {
       dpIdRespuesta: '0',
       idRespuesta: '0',
       listaProductos: JSON.stringify(defaultListaProductos)
     };
+
     wefClientSpy.post.and.returnValue(of(JSON.parse(getMockData())));
     expect(service).toBeTruthy();
+
     service.obtenerFavoritos(() => {
       expect(service.obtenerFavoritosResponse.idRespuesta).toEqual(testData.idRespuesta);
       expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
@@ -873,14 +879,18 @@ describe('ProductosFavoritosService con recomendados null', () => {
       expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toEqual(defaultListaProductos[0].cantidadFavoritos);
     });
   });
-
 });
+
 describe('ProductosFavoritosService linea sin favoritos', () => {
   const spy = jasmine.createSpyObj('WefClientService', ['post']);
   let wefClientSpy: jasmine.SpyObj<WefClientService>;
 
   beforeEach(() => TestBed.configureTestingModule({
-    providers: [ProductosFavoritosService, { provide: WefClientService, useValue: spy }, MethodsService, GlobalObjectService,
+    providers: [
+      ProductosFavoritosService,
+      { provide: WefClientService, useValue: spy },
+      MethodsService,
+      GlobalObjectService,
       {
         provide: ProductosRecomendadosService, useValue: {
           obtenerRecomendadosResponse: {
@@ -889,62 +899,41 @@ describe('ProductosFavoritosService linea sin favoritos', () => {
         }
       },
       {
-        provide: ServicioCompartidoService, useValue: {
-          msisdn:  '942680930'
-      } }],
+        provide: ServicioCompartidoService,
+        useValue: createServicioCompartidoMock()
+      }
+    ],
     imports: [HttpClientModule],
   }));
 
   beforeEach(() => {
     sessionStorage.clear();
+    spy.post.calls.reset();
   });
-
 
   let testData = {
     dpIdRespuesta: '0',
     idRespuesta: '0'
-
   };
+
   function getMockData() {
-    return  `{
-      "comunResponseType": {
-        "MessageResponse": {
-          "Body": {
-            "defaultServiceResponse": {
-              "idSesion": "62be964d-d4f9-463e-920b-0b638e9e5406",
-              "mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
-              "idTransaccional": "b48774ef-3359-46cb-a455-80ad43da2420",
-              "idRespuesta": "${testData.idRespuesta}"
-            }
-          },
-          "Header": {
-            "HeaderResponse": {
-              "status": {
-                "type": "${testData.dpIdRespuesta}",
-                "code": "0",
-                "msgid": "DPS01-7ada25ff-ae13-4d1b-aff2-efc974d82d8c",
-                "message": "EJECUCI\u00d3N CON \u00c9XITO"
-              },
-              "pid": "58656374-124c-45b5-a5f4-dde2b8dabaa3",
-              "consumer": "",
-              "timestamp": "2020-11-30T15:13:14-06:00",
-              "VarArg": ""
-            }
-          }
-        }
-      }
-    }
-    `; }
+    return JSON.stringify(
+      buildFavoritosFlatResponse(testData.idRespuesta)
+    );
+  }
 
   it('should process 0 favorite products but no product is repeated with recomendados, al final favoritos solo tendra 0', () => {
     const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
     wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
+
     testData = {
       dpIdRespuesta: '0',
       idRespuesta: '0',
     };
+
     wefClientSpy.post.and.returnValue(of(JSON.parse(getMockData())));
     expect(service).toBeTruthy();
+
     service.obtenerFavoritos(() => {
       expect(service.obtenerFavoritosResponse.idRespuesta).toEqual(testData.idRespuesta);
       expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
@@ -953,13 +942,18 @@ describe('ProductosFavoritosService linea sin favoritos', () => {
       expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toBeNull();
     });
   });
-
 });
+
 describe('ProductosFavoritosService linea 1 solo favorito llega como objeto', () => {
   const spy = jasmine.createSpyObj('WefClientService', ['post']);
   let wefClientSpy: jasmine.SpyObj<WefClientService>;
+
   beforeEach(() => TestBed.configureTestingModule({
-    providers: [ProductosFavoritosService, { provide: WefClientService, useValue: spy }, MethodsService, GlobalObjectService,
+    providers: [
+      ProductosFavoritosService,
+      { provide: WefClientService, useValue: spy },
+      MethodsService,
+      GlobalObjectService,
       {
         provide: ProductosRecomendadosService, useValue: {
           obtenerRecomendadosResponse: {
@@ -968,20 +962,26 @@ describe('ProductosFavoritosService linea 1 solo favorito llega como objeto', ()
         }
       },
       {
-        provide: ServicioCompartidoService, useValue: {
-          msisdn:  '942680930'
-      } }],
+        provide: ServicioCompartidoService,
+        useValue: createServicioCompartidoMock()
+      }
+    ],
     imports: [HttpClientModule],
   }));
 
   beforeEach(() => {
     sessionStorage.clear();
+    spy.post.calls.reset();
   });
+
   it('should process 1 favorite products but no product is repeated with recomendados, al final favoritos solo tendra 1', () => {
     const service: ProductosFavoritosService = TestBed.get(ProductosFavoritosService);
     wefClientSpy = TestBed.get(WefClientService) as jasmine.SpyObj<WefClientService>;
-    wefClientSpy.post.and.returnValue(of( obtenerFavoritosOneProductAsObject));
+
+    const mockOneProduct = normalizeFavoritosMockResponse(obtenerFavoritosOneProductAsObject);
+    wefClientSpy.post.and.returnValue(of(mockOneProduct));
     expect(service).toBeTruthy();
+
     service.obtenerFavoritos(() => {
       expect(service.obtenerFavoritosResponse.idRespuesta).toEqual('0');
       expect(service.obtenerFavoritosResponse.listaProductosFavoritos).not.toBeNull();
@@ -990,5 +990,4 @@ describe('ProductosFavoritosService linea 1 solo favorito llega como objeto', ()
       expect(window.sessionStorage.getItem(Constantes.CANT_FAVORITOS_label)).toEqual('3');
     });
   });
-
 });

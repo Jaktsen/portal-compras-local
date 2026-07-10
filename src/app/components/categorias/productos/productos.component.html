@@ -1,4 +1,4 @@
-<div class="productos-caja" *ngIf="colorCat !== '80' && colorCat !== '13' && colorCat !== '25' && colorCat !== '95'">
+<div class="productos-caja" *ngIf="colorCat !== '80' && colorCat !== '13' && colorCat !== '25' && colorCat !== '95' && !showCoberturaPaquetesWCM">
     <p class="paso">Paso {{pasoNumero}}</p>
     <p class="titulo">{{subTitulo}}</p>
 
@@ -104,7 +104,7 @@
     <div *ngIf="todasProd">
         <div class="prod-card-gift" id="prod_{{product.idProductoDeCompra}}" *ngFor="let product of listaProductos">
             <div class="imagen-gift" (click)="escogerProd(product)">
-                <img src="{{product.wcm.urlCarrusel}}">
+                <img alt="urlCarrusel" src="{{product.wcm.urlCarrusel}}">
             </div>
             <div class="precio-consideracion-box">
                 <div class="precio">{{product.wcm.tipoMoneda}} {{product.wcm.costo}}</div>
@@ -117,7 +117,7 @@
     <div class="una-prod-box" *ngIf="!todasProd">
         <div class="prod-card-gift color_{{colorCat}}">
             <div class="imagen-gift">
-                <img src="{{productoEscogido.wcm.urlCarrusel}}">
+                <img alt="urlCarrusel" src="{{productoEscogido.wcm.urlCarrusel}}">
             </div>
             <div class="precio-consideracion-box">
                 <div class="precio">{{productoEscogido.wcm.tipoMoneda}} {{productoEscogido.wcm.costo}}</div>
@@ -189,7 +189,7 @@
     <div *ngIf="todasPelis">
         <div class="prod-card-pelicula" id="prod_{{pelicula.idProductoDeCompra}}" *ngFor="let pelicula of listaPeliculasWCM">
             <div class="imagen-pelicula" (click)="escogerProd(pelicula)">
-                <img src="{{pelicula.wcm.urlImagenCarrusel}}">
+                <img [attr.alt]="pelicula?.wcm?.detalleVideo?.tiutlo || pelicula?.nombreProducto || 'Película'" src="{{pelicula.wcm.urlImagenCarrusel}}">
             </div>
             <div class="precio-consideracion-box">
                 <div class="precio">{{pelicula.wcm.costo}}</div>
@@ -202,7 +202,7 @@
     <div class="una-prod-box" *ngIf="!todasPelis">
         <div class="prod-card-pelicula color_{{colorCat}}">
             <div class="imagen-pelicula">
-                <img src="{{productoEscogido.wcm.urlImagenCarrusel}}">
+                <img [attr.alt]="productoEscogido?.wcm?.detalleVideo?.tiutlo || productoEscogido?.nombreProducto || 'Película'" src="{{productoEscogido.wcm.urlImagenCarrusel}}">
             </div>
             <div class="precio-consideracion-box">
                 <div class="precio">{{productoEscogido.costo}}</div>
@@ -218,7 +218,7 @@
     <div class="modal-white" id="modalPeliculasDesk">
         <div class="cerrar" (click)="cerrarPopUp()"></div>
         <div class="imagen-pop">
-            <img src="{{pelicularPop.wcm.detalleVideo.urlBanner}}">
+            <img alt="urlBanner" src="{{pelicularPop.wcm.detalleVideo.urlBanner}}">
         </div>
         <div class="info-pop">
             <p class="titulo-1">{{pelicularPop.wcm.detalleVideo.tiutlo}}</p>
@@ -337,10 +337,10 @@
                     <span class="check"></span>
                     <p class="linea" [innerHTML]="item | safeHTML"></p>
                 </div>
-                <!-- <p class="ultimo" [innerHTML]="gamerPop.wcmItem.detailLastParagraph | safeHTML"></p> -->
+                
             </div>
             <button class="botonAdquirir" (click)="escogerGamer()">Adquirir por S/ {{gamerPop.wcmItem.precio}}</button>
-            <!-- <p class="foot">Más información en <a class="verde" target="_blank" href="{{gamerPop.wcmItem.linkClaroMusica}}">{{gamerPop.wcmItem.linkClaroMusicaLabel}}</a></p> -->
+            
         </div>
     </div>
 
@@ -441,6 +441,63 @@
             </div>
             <button class="botonAdquirir" (click)="escogerMusica()">Adquirir por {{musicaPop.moneda1}} {{musicaPop.precio | precioDecimal}}</button>
             <p class="foot">Más información en <a class="verde" target="_blank" href="{{musicaPop.wcmItem.linkClaroMusica}}">{{musicaPop.wcmItem.linkClaroMusicaLabel}}</a></p>
+        </div>
+    </div>
+</div>
+
+<div id="claro-musica-prod" class="productos-caja" *ngIf="showCoberturaPaquetesWCM ">
+    <p class="paso">Paso 2</p>
+    <p class="titulo">Selecciona el mejor paquete para ti</p>
+
+    <div class="container-prod-card-cob-int" *ngIf="todasCobInt"> 
+       
+        <div class="prod-card-cob-int" id="prod_{{CobInt.idProductoDeCompra}}" *ngFor="let CobInt of listaProductos">
+            <div class="imagen-cob-int" role="button" tabindex="0" (click)="escogerProd(CobInt)" (keydown.enter)="escogerProd(CobInt)" (keydown.space)="$event.preventDefault(); escogerProd(CobInt)">
+                <img *ngIf="isDesktop()" class="desktop" src="{{CobInt.wcmItem.ImagenDesktop}}" alt="">
+                <img *ngIf="!(isDesktop())" class="mobile" src="{{CobInt.wcmItem.ImagenMobile}}" alt="">
+            </div>
+            <div class="precio-consideracion-box">
+                
+                <div class="conside" role="button" tabindex="0" (click)="mostrarCoberturaInt(CobInt)" (keydown.enter)="mostrarCoberturaInt(CobInt)" (keydown.space)="$event.preventDefault(); mostrarCoberturaInt(CobInt)">Ver más <div class="ConInArrow"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="una-prod-box" *ngIf="!todasCobInt">
+        <div class="prod-card-cob-int color_{{colorCat}}">
+            <div class="imagen-cob-int">
+                <img *ngIf="isDesktop()" class="desktop" src="{{productoEscogido.wcmItem.ImagenDesktop}}" alt="">
+                <img *ngIf="!(isDesktop())" class="mobile" src="{{productoEscogido.wcmItem.ImagenMobile}}" alt="">
+            </div>
+            <div class="precio-consideracion-box">
+                
+                <div class="conside" role="button" tabindex="0" (click)="mostrarCoberturaInt(productoEscogido)" (keydown.enter)="mostrarCoberturaInt(productoEscogido)" (keydown.space)="$event.preventDefault(); mostrarCoberturaInt(productoEscogido)">Ver más</div>
+            </div>
+        </div>
+
+        <div class="cambio" role="button" tabindex="0" (click)="regresarProductos()" (keydown.enter)="regresarProductos()" (keydown.space)="$event.preventDefault(); regresarProductos()">CAMBIAR</div>
+    </div>
+</div>
+
+
+<div class="modal-generico" *ngIf="mostrarVerMasCobInt">
+    <div *ngIf="isDesktop()" class="modal-white" id="modalCobIntDesk">
+        <div class="imagenMobile">
+            <img alt="imgDestkop" src="{{cobIntPop.wcmItem.imgDesktop}}"> 
+            <div class="cerrar" role="button" tabindex="0" (click)="cerrarPopUp()" (keydown.enter)="cerrarPopUp()" (keydown.space)="$event.preventDefault(); cerrarPopUp()"></div>
+            <div class="info">
+               <button class="botonAdquirir" (click)="escogerCobInt()">Adquirir por S/ {{cobIntPop.wcmItem.precio}}</button>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="!(isDesktop())" class="modal-white" id="modalCobIntMobile">
+        <div class="imagenMobile">
+            <img alt="imgMobile" style="height: 100%;" src="{{cobIntPop.wcmItem.imgMobile}}">
+            <div class="cerrar" role="button" tabindex="0" (click)="cerrarPopUp()" (keydown.enter)="cerrarPopUp()" (keydown.space)="$event.preventDefault(); cerrarPopUp()"></div>
+            <div class="info" style="position: absolute;top: 91%;right: 3%; height: 57px;">
+                <button class="botonAdquirir" (click)="escogerCobInt()">Adquirir por S/ {{cobIntPop.wcmItem.precio}}</button>
+            </div>
         </div>
     </div>
 </div>

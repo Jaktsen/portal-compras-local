@@ -5,6 +5,7 @@ import { FormGroup, Validators, FormBuilder } from '@angular/forms';
 import { Constantes } from 'src/app/services/constants';
 import { CorreoEnviarService } from 'src/app/services/correo-enviar.service';
 import { environment } from 'src/environments/environment';
+import { ServicioCompartidoService } from 'src/app/core/services/servicio-compartido.service';
 
 @Component({
   selector: 'app-popup-general',
@@ -22,7 +23,8 @@ export class PopupGeneralComponent implements OnInit {
   esEventos = false;
 
   constructor(private formBuilder: FormBuilder, private enviarCorreo: CorreoEnviarService, private popupService: PopupService,
-              private ms: MethodsService) {
+              private readonly ms: MethodsService,
+              private readonly servicioCompartido: ServicioCompartidoService) {
     this.correoForm = this.formBuilder.group({
       correo: ['', [Validators.required, Validators.minLength(5), Validators.email]]
     });
@@ -76,6 +78,7 @@ export class PopupGeneralComponent implements OnInit {
 
     if (!this.esEventos) {
       request = {
+        idProductoServicio: this.servicioCompartido.idProductoServicio,
         mailCelEnvio: null,
         codigoSecreto: null,
         mail: null,
@@ -87,6 +90,7 @@ export class PopupGeneralComponent implements OnInit {
       };
     } else {
       request = {
+        idProductoServicio: this.servicioCompartido.idProductoServicio,
         mailCelEnvio: null,
         codigoSecreto: null,
         mail: null,
@@ -138,7 +142,6 @@ export class PopupGeneralComponent implements OnInit {
   }
 
   callToActionRecomendacion(promocion: any) {
-    //console.log('Call to action %O', promocion);
     if (promocion.CallToAction !== '1') {
       return;
     }

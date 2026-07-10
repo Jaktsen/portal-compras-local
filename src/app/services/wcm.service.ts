@@ -24,6 +24,7 @@ export class WcmService {
   public mensajeDegradaciones: any = null;
   public configBloqueos: any;
   public configMusicaWCM: any;
+  public configCoberturaWCM: any;
   public listaRecomendado: any;
   public ordenarRecomendados: any;
   public listaPopupRecargas: any;
@@ -73,6 +74,9 @@ export class WcmService {
     this.configMusicaWCM = this.globalObjectService.getObject(
       'wcm'
     ).listas.configWCMMusica;
+	this.configCoberturaWCM = this.globalObjectService.getObject(
+      'wcm'
+    ).listas.configWCMCobertura;
     this.listaRecomendado = this.globalObjectService.getObject(
       'wcm'
     ).listas.listaFondoRecomendados;
@@ -92,6 +96,8 @@ export class WcmService {
     this.listaCarrousel = this.globalObjectService.getObject(
         'wcm'
     ).listas.listaCarrousel;
+
+    this.mensajeDegradaciones=this.globalObjectService.getObject('mensajeDegradaciones');
 
     console.groupCollapsed('WCM cargado');
     console.log('WCM contenido');
@@ -113,6 +119,7 @@ export class WcmService {
     console.log('listaPaquetesEtiquetados', this.listaPaquetesEtiquetados);
     console.log('listaPaquetesGamer', this.listaPaquetesGamer);
     console.log('listaCarrousel', this.listaCarrousel);
+	console.log('configCoberturaWCM', this.configCoberturaWCM);
     console.groupEnd();
   }
   async getDataSynchronous(url) {

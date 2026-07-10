@@ -1,0 +1,25 @@
+{
+    "comunResponseType": {
+        "MessageResponse": {
+            "Body": {
+                "defaultServiceResponse": {
+                    "planRoaming": "Beneficio_BSF",
+                    "codigoBloqueo": "",
+                    "codigoPlanTarifario": "MaxIlim114_90SY_VMOne",
+                    "mensaje": "Transacci\u00ef\u00bf\u00bdn Extosa",
+                    "codigoTipoPlan": "0",
+                    "msisdn": "962763177",
+                    "tipoCliente": "1",
+                    "idRespuesta": "0",
+                    "tipoLinea": "2",
+                    "codigoPlanComercial": "",
+                    "pivot": "1",
+                    "emailClaro": "true",
+                    "csIdPub": "",
+                    "codigoTipoLinea": "2"
+                }
+            },
+            "Header": ""
+        }
+    }
+}

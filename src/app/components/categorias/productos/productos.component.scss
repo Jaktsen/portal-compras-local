@@ -469,7 +469,7 @@
             }
         }
 
-        @media screen and (max-width: 600px) {
+        @media screen and (max-width: 765px) {
             width: 136px;
             height: 114px;
             padding: 0px;
@@ -576,7 +576,7 @@
             }
         }
 
-        @media screen and (max-width: 600px) {
+        @media screen and (max-width: 765px) {
             width: 136px;
             height: 114px;
             padding: 0px;
@@ -610,6 +610,121 @@
 
                 .conside {
                     padding-top: 4px !important;
+                }
+            }
+        }
+    }
+
+    .container-prod-card-cob-int{
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+    }
+    @media screen and (min-width:765px){
+      .container-prod-card-cob-int{
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: left;
+        gap: 20px;
+    }  
+    }
+    .prod-card-cob-int {
+        width: 278px;
+        height: 158px;
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 0 4px 0 #d2d9e1;
+        background-color: #ffffff;
+        float: left;
+        position: relative;
+
+        .imagen-cob-int {
+            cursor: pointer;
+            height: 100%;
+            border-radius: 8px;
+            width: 100%;
+
+            .desktop { display: block; }
+            .mobile { display: none; }
+
+            img { 
+                height: 100%;
+                border-radius: 8px;
+                width: 100%;
+                object-fit: cover;
+            }
+        }
+
+        .precio-consideracion-box {
+            position: relative;
+            bottom: 0;
+            width: 100%;
+            font-weight: 500;
+            font-size: 14px;
+            line-height: 16px;
+            letter-spacing: 0.4px;
+            color: rgb(0, 70, 104);
+            right: 9px;
+            top: -33px;
+            .conside {
+                position: relative;
+                cursor: pointer;
+                float: right;
+                padding: 3px 10px;
+                background: white;
+                border-radius: 16px;
+                box-shadow: 0px 3px 0px -2px rgba(0, 70, 104, 1);
+                font-family: Roboto, sans-serif;
+                font-size: 9.98px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 3px;
+                .ConInArrow {
+                    width: 12px;
+                    height: 9px;
+                    display: inline-block;
+                    background: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOCIgaGVpZ2h0PSI2IiB2aWV3Qm94PSIwIDAgOCA2IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMC41MDA0ODggMy4yMjY5Nkw2Ljc2MjkzIDMuMjI2OTYiIHN0cm9rZT0iIzAwNDY2OCIgc3Ryb2tlLXdpZHRoPSIwLjU3MjQ4OSIvPgo8cGF0aCBkPSJNNC43ODUyMyAwLjg5NjMxOUw3LjExNTg3IDMuMjI2OTZMNC43ODUyMyA1LjU1NzYiIHN0cm9rZT0iIzAwNDY2OCIgc3Ryb2tlLXdpZHRoPSIwLjU3MjQ4OSIvPgo8L3N2Zz4=") no-repeat;
+                    background-size: 12px 9px;
+                }
+            }
+        }
+
+        @media screen and (max-width: 765px) {
+            width: 156px;
+            height: 93px;
+            padding: 0px;
+        
+
+             .imagen-cob-int {
+                height: 100%;
+
+                .desktop { display: none !important; }
+                .mobile { display: block !important; }
+                
+                img {
+                    height: 100%;
+                    object-fit: cover;
+                }
+            }
+
+            .precio-consideracion-box {
+             
+                font-size: 11px;
+                line-height: 14px;
+                top: -16px;
+                .conside {
+                    padding: 2px 8px !important;
+                    font-size: 5.75px;
+                    height: 10px;
+                    .ConInArrow {
+                    width: 6px;
+                    height: 4px;
+                    display: inline-block;
+                    background: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOCIgaGVpZ2h0PSI2IiB2aWV3Qm94PSIwIDAgOCA2IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMC41MDA0ODggMy4yMjY5Nkw2Ljc2MjkzIDMuMjI2OTYiIHN0cm9rZT0iIzAwNDY2OCIgc3Ryb2tlLXdpZHRoPSIwLjU3MjQ4OSIvPgo8cGF0aCBkPSJNNC43ODUyMyAwLjg5NjMxOUw3LjExNTg3IDMuMjI2OTZMNC43ODUyMyA1LjU1NzYiIHN0cm9rZT0iIzAwNDY2OCIgc3Ryb2tlLXdpZHRoPSIwLjU3MjQ4OSIvPgo8L3N2Zz4=") no-repeat;
+                    background-size: 6px 4px;
+                }
                 }
             }
         }
@@ -1224,6 +1339,62 @@
         }
     }
 
+    #modalCobIntMobile {
+        width: 288px;
+        height: 713px;
+        position: absolute;
+        top: calc(50% - 359px);
+        left: calc(50% - 144px);
+        margin: 0px;
+        padding: 0px;
+        display: none;
+        border-radius: 20px;
+
+        .imagenMobile {
+            border-radius: 20px 20px 0 0;
+
+            img {
+                width: 100%;
+                height: 155px;
+                object-fit: cover;        
+                border-radius: 20px 20px 0 0;
+            }
+
+            .cerrar {
+                background: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 6L18 18' stroke='%232197AE' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18 6L6 18' stroke='%232197AE' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E%0A") no-repeat;
+                width: 24px;
+                cursor: pointer;
+                position: absolute;
+                top: 16px;
+                right: 16px;
+                height: 24px;
+            }
+        }
+
+        .info {
+            padding: 8px 16px 11px 16px;
+            text-align: left;
+
+            .botonAdquirir {
+                width: 240px;
+                height: 40px;
+                margin: 0 auto 12px auto;
+                display: block;
+                background-color: #2197AE;
+                color: #fff;
+                border: none;
+                border-radius: 20px;
+                font-family: Roboto, sans-serif;
+                font-style: normal;
+                font-weight: 500;
+                font-size: 14px;
+                line-height: 16px;
+                letter-spacing: 0.466667px;
+            }
+
+        }
+    }
+
     #modalMusicaDesk {
         width: 760px;
         height: 450px;
@@ -1496,13 +1667,77 @@
         }
     }
 
+    #modalCobIntDesk {
+        width: 760px;
+        height: 502px;
+        position: absolute;
+        top: calc(50% - 257px);
+        left: calc(50% - 380px);
+        margin: 0px;
+        padding: 0px;
+        border-radius: 20px;
+        max-width: 760px !important;
+
+        .imagenMobile {
+            float: left;
+            border-radius: 20px 0 0 20px;
+           
+            img {
+                width: 760px;
+                height: 502px;
+                border-radius: 20px 20px 20 20px;
+                object-fit: cover;
+            }
+            .cerrar {
+                background: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 6L18 18' stroke='%232197AE' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18 6L6 18' stroke='%232197AE' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E%0A") no-repeat;
+                cursor: pointer;
+                position: absolute;
+                top: 16px;
+                right: 16px;
+                height: 24px;
+                width: 24px;
+            }
+        }
+
+        .info {
+            padding: 48px 16px 12px 48px;
+            text-align: left;
+            float: left;
+            width: 439px;
+            position: absolute;
+            top: 78%;
+            right: 1%;
+            height: 57px;
+            
+            .botonAdquirir {
+                width: 240px;
+                height: 40px;
+                margin: 0 auto 24px auto;
+                display: block;
+                background-color: #2197AE;
+                color: #fff;
+                border: none;
+                border-radius: 20px;
+                font-family: Roboto, sans-serif;
+                font-style: normal;
+                font-weight: 500;
+                font-size: 14px;
+                line-height: 16px;
+                letter-spacing: 0.466667px;
+            }
+
+        }
+    }
+
     @media screen and (max-width: 765px) {
         #modalPeliculasDesk { display: none; }
         #modalPeliculasMobile { display: inline-block; }
         #modalMusicaDesk { display: none; }
         #modalMusicaMobile { display: inline-block; }
         #modalGamerDesk { display: none; }
+		#modalCobIntDesk { display: none; }
         #modalGamerMobile { display: inline-block; }
+		#modalCobIntMobile { display: inline-block; }
     }
 }
 
@@ -1539,6 +1774,7 @@
 .color_13 { border: solid 2px #da272c !important; }
 .color_80 { border: solid 2px #63B847 !important; }
 .color_15 { border: solid 2px #B6282D !important; }
+.color_14 { border: solid 2px #EE2124 !important; }
 .color_11 { border: solid 2px #F5A623 !important; }
 .color_9 { border: solid 2px #595959 !important; }
 .color_22 { border: solid 2px #595959 !important; }

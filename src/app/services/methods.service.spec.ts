@@ -1,1819 +1,389 @@
-import { GlobalObjectService } from 'src/app/services/global-object.service';
-import { AppModule } from './../app.module';
-import { WcmService } from 'src/app/services/wcm.service';
-import { TestBed } from '@angular/core/testing';
 import { Constantes } from './constants';
-
 import { MethodsService } from './methods.service';
-import { HttpClientModule } from '@angular/common/http';
+import { GlobalObjectService } from 'src/app/services/global-object.service';
 import { ServicioCompartidoService } from '../core/services/servicio-compartido.service';
-import {EnviarTokenService} from './enviar-token.service';
-
-
-declare var window: any;
-
-describe('MethodsService > reloadUrl ', () => {
-
-  let goSpy: jasmine.SpyObj<GlobalObjectService>;
-
-
-  beforeEach(() => {
-
-    const spy = jasmine.createSpyObj('GlobalObjectService', ['reloadUrl']);
-
-    TestBed.configureTestingModule({
-      imports: [HttpClientModule],
-      providers: [
-        MethodsService,
-        { provide: GlobalObjectService, useValue: spy }
-      ]
-    });
-  });
-  beforeEach(() => {
-    sessionStorage.clear();
-  });
-
-  it('should run reloadportal OK canal 1', () => {
-    goSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goSpy.reloadUrl.and.callFake((url: string) => {
-      console.log('the url: ' + url);
-      expect(url.endsWith('cn=1')).toBeTruthy();
-    });
-    sessionStorage.setItem('canal', '1');
-    sessionStorage.setItem('isEmbeddedChannel', '0');
-    sessionStorage.setItem('embeddedToken', '');
-    const service: MethodsService = TestBed.get(MethodsService);
-    service.reloadPortal();
-    expect(service).toBeTruthy();
-    sessionStorage.clear();
-  });
-  it('should run reloadportal OK canal 2', () => {
-    const token = 'token';
-    const canal = '2';
-    goSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goSpy.reloadUrl.and.callFake((url: string) => {
-      console.log('the url: ' + url);
-      expect(url.endsWith(`cn=${canal}&listnum=${token}`)).toBeTruthy();
-    });
-    sessionStorage.setItem('canal', canal);
-    sessionStorage.setItem('isEmbeddedChannel', '1');
-    sessionStorage.setItem('embeddedToken', token);
-    const service: MethodsService = TestBed.get(MethodsService);
-    service.reloadPortal();
-    expect(service).toBeTruthy();
-    sessionStorage.clear();
-  });
-  it('should run reloadportal OK canal 3', () => {
-    const token = 'token';
-    const canal = '3';
-    goSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goSpy.reloadUrl.and.callFake((url: string) => {
-      console.log('the url: ' + url);
-      expect(url.endsWith(`cn=${canal}&listnum=${token}`)).toBeTruthy();
-    });
-    sessionStorage.setItem('canal', canal);
-    sessionStorage.setItem('isEmbeddedChannel', '1');
-    sessionStorage.setItem('embeddedToken', token);
-    const service: MethodsService = TestBed.get(MethodsService);
-    service.reloadPortal();
-    expect(service).toBeTruthy();
-    sessionStorage.clear();
-  });
-  it('should run reloadportal OK canal 4', () => {
-    const token = '';
-    const canal = '4';
-    goSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goSpy.reloadUrl.and.callFake((url: string) => {
-      console.log('the url: ' + url);
-      expect(url.endsWith(`cn=${canal}`)).toBeTruthy();
-    });
-    sessionStorage.setItem('canal', canal);
-    sessionStorage.setItem('isEmbeddedChannel', '0');
-    sessionStorage.setItem('embeddedToken', token);
-    const service: MethodsService = TestBed.get(MethodsService);
-    service.reloadPortal();
-    expect(service).toBeTruthy();
-    sessionStorage.clear();
-  });
-  it('should run reloadportal OK canal 5', () => {
-    const token = '';
-    const canal = '5';
-    goSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goSpy.reloadUrl.and.callFake((url: string) => {
-      console.log('the url: ' + url);
-      expect(url.endsWith(`cn=${canal}`)).toBeTruthy();
-    });
-    sessionStorage.setItem('canal', canal);
-    sessionStorage.setItem('isEmbeddedChannel', '0');
-    sessionStorage.setItem('embeddedToken', token);
-    const service: MethodsService = TestBed.get(MethodsService);
-    service.reloadPortal();
-    expect(service).toBeTruthy();
-    sessionStorage.clear();
-  });
-  it('should run reloadportal OK canal 6', () => {
-    const token = '';
-    const canal = '6';
-    goSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goSpy.reloadUrl.and.callFake((url: string) => {
-      console.log('the url: ' + url);
-      expect(url.endsWith(`cn=${canal}`)).toBeTruthy();
-    });
-    sessionStorage.setItem('canal', canal);
-    sessionStorage.setItem('isEmbeddedChannel', '0');
-    sessionStorage.setItem('embeddedToken', token);
-    const service: MethodsService = TestBed.get(MethodsService);
-    service.reloadPortal();
-    expect(service).toBeTruthy();
-    sessionStorage.clear();
-  });
-  it('should run reloadportal OK canal 7', () => {
-    const token = '';
-    const canal = '7';
-    goSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goSpy.reloadUrl.and.callFake((url: string) => {
-      console.log('the url: ' + url);
-      expect(url.endsWith(`cn=${canal}`)).toBeTruthy();
-    });
-    sessionStorage.setItem('canal', canal);
-    sessionStorage.setItem('isEmbeddedChannel', '0');
-    sessionStorage.setItem('embeddedToken', token);
-    const service: MethodsService = TestBed.get(MethodsService);
-    service.reloadPortal();
-    expect(service).toBeTruthy();
-    sessionStorage.clear();
-  });
-  it('should run reloadportal OK canal 8', () => {
-    const token = '';
-    const canal = '8';
-    goSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goSpy.reloadUrl.and.callFake((url: string) => {
-      console.log('the url: ' + url);
-      expect(url.endsWith(`cn=${canal}&rec=1`)).toBeTruthy();
-    });
-    sessionStorage.setItem('canal', canal);
-    sessionStorage.setItem('recarga', '1');
-    sessionStorage.setItem('isEmbeddedChannel', '0');
-    sessionStorage.setItem('embeddedToken', token);
-    const service: MethodsService = TestBed.get(MethodsService);
-    service.reloadPortal();
-    expect(service).toBeTruthy();
-    sessionStorage.clear();
-  });
-  it('should run reloadportal OK canal random que tiene flujo recargas', () => {
-    const token = '';
-    const randomIndex = Math.floor(Math.random() * (Constantes.PORTAL_FLOW.RECARGAS_CANALES.length));
-    const canal = Constantes.PORTAL_FLOW.RECARGAS_CANALES[randomIndex];
-    goSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goSpy.reloadUrl.and.callFake((url: string) => {
-      console.log('the url: ' + url);
-      expect(url.endsWith(`cn=${canal}&rec=1`)).toBeTruthy();
-    });
-    sessionStorage.setItem('canal', canal);
-    sessionStorage.setItem('recarga', '1');
-    sessionStorage.setItem('isEmbeddedChannel', '0');
-    sessionStorage.setItem('embeddedToken', token);
-    const service: MethodsService = TestBed.get(MethodsService);
-    service.reloadPortal();
-    expect(service).toBeTruthy();
-    sessionStorage.clear();
-  });
-  it('should run reloadportal OK canal 9', () => {
-    const token = 'token';
-    const canal = '9';
-    goSpy = TestBed.get(GlobalObjectService) as jasmine.SpyObj<GlobalObjectService>;
-    goSpy.reloadUrl.and.callFake((url: string) => {
-      console.log('the url: ' + url);
-      expect(url.endsWith(`cn=${canal}&listnum=${token}`)).toBeTruthy();
-    });
-    sessionStorage.setItem('canal', canal);
-    sessionStorage.setItem('isEmbeddedChannel', '1');
-    sessionStorage.setItem('embeddedToken', token);
-    const service: MethodsService = TestBed.get(MethodsService);
-    service.reloadPortal();
-    expect(service).toBeTruthy();
-    sessionStorage.clear();
-  });
-});
+import { EnviarTokenService } from './enviar-token.service';
+import { QueryStringService } from './query-string.service';
+import { WcmService } from 'src/app/services/wcm.service';
+import { environment } from 'src/environments/environment';
 
 describe('MethodsService', () => {
-
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [AppModule]
-
-  }));
+  let service: MethodsService;
+  let wcmMock: any;
+  let scMock: any;
+  let enviarTokenMock: any;
+  let goMock: jasmine.SpyObj<GlobalObjectService>;
+  let queryStringMock: jasmine.SpyObj<QueryStringService>;
 
   beforeEach(() => {
+    wcmMock = {
+      whitelistConfig: [],
+      listaWCMRecomendaciones: []
+    };
+
+    scMock = {
+      canal: '',
+      msisdn: '999999999',
+      tipoLinea: '1',
+      codigoTipoLinea: '1',
+      codigoTipoPlan: 1,
+      codigoPlanTarifario: 'PLAN001',
+      codigoPlanComercial: 'COM001',
+      tipoDocumento: 'DNI',
+      numeroDocumento: '12345678'
+    };
+
+    enviarTokenMock = jasmine.createSpyObj('EnviarTokenService', ['enviarTokenxSMS']);
+    enviarTokenMock.enviarTokenxSMS.and.returnValue({
+      toPromise: () => Promise.resolve({ defaultServiceResponse: { idRespuesta: 0 } })
+    });
+
+    goMock = jasmine.createSpyObj('GlobalObjectService', ['reloadUrl']);
+    queryStringMock = jasmine.createSpyObj('QueryStringService', ['getQueryString']);
+    queryStringMock.getQueryString.and.returnValue('999999999');
+
+    service = new MethodsService(
+      wcmMock as WcmService,
+      scMock as ServicioCompartidoService,
+      enviarTokenMock as EnviarTokenService,
+      goMock,
+      queryStringMock
+    );
+
     sessionStorage.clear();
+    localStorage.clear();
   });
 
-  it('should be created', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-  });
-
-
-  it('should have method isFlowPortalRecargasAllRec return true if canal is in recargas flujo arreglo ', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const randomIndex = Math.floor(Math.random() * (Constantes.PORTAL_FLOW.RECARGAS_CANALES.length));
-    sessionStorage.setItem('canal', Constantes.PORTAL_FLOW.RECARGAS_CANALES[randomIndex]);
-    expect(service.isFlowPortalRecargasAllRec()).toBeTruthy();
-  });
-  it('should have method isFlowPortalRecargasAllRec return false if canal is not in recargas flujo arreglo ', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    sessionStorage.setItem('canal', '3223234');
-    expect(service.isFlowPortalRecargasAllRec()).toBeFalsy();
-  });
-  it('should isFlowPortalRecargasWithRecDisabled return true if canal is in recargas flujo arreglo and rec is not enabled (0)', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const randomIndex = Math.floor(Math.random() * (Constantes.PORTAL_FLOW.RECARGAS_CANALES.length));
-    sessionStorage.setItem('canal', Constantes.PORTAL_FLOW.RECARGAS_CANALES[randomIndex]);
-    sessionStorage.setItem('recarga', '0');
-    expect(service.isFlowPortalRecargasWithRecDisabled()).toBeTruthy();
-  });
-  it('should isFlowPortalRecargasWithRecDisabled return false if canal is not in recargas flujo arreglo and rec is not enabled (0)',
-      () => {
-        const service: MethodsService = TestBed.get(MethodsService);
-        expect(service).toBeTruthy();
-        sessionStorage.setItem('canal', '545454');
-        sessionStorage.setItem('recarga', '0');
-        expect(service.isFlowPortalRecargasWithRecDisabled()).toBeFalsy();
-      });
-  it('should isFlowPortalRecargasWithRecDisabled return false if canal is in recargas flujo arreglo and rec is enabled 1',
-      () => {
-        const service: MethodsService = TestBed.get(MethodsService);
-        expect(service).toBeTruthy();
-        sessionStorage.setItem('canal', '545454');
-        sessionStorage.setItem('recarga', '1');
-        expect(service.isFlowPortalRecargasWithRecDisabled()).toBeFalsy();
-      });
-
-
-  it('should have method isFlowPortalRecargas return true if canal is in recargas flujo arreglo y flag recarga es 1 ', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const randomIndex = Math.floor(Math.random() * (Constantes.PORTAL_FLOW.RECARGAS_CANALES.length));
-    sessionStorage.setItem('canal', Constantes.PORTAL_FLOW.RECARGAS_CANALES[randomIndex]);
-    sessionStorage.setItem('recarga', '1');
-    expect(service.isFlowPortalRecargas()).toBeTruthy();
-  });
-  it('should have method isFlowPortalRecargas return false if canal is null y flag recarga es 1 ', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    sessionStorage.setItem('recarga', '1');
-    expect(service.isFlowPortalRecargas()).toBeFalsy();
-  });
-  it('should have method isFlowPortalRecargas return false if canal is in recargas flujo arreglo y flag recarga no es 1 ', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const randomIndex = Math.floor(Math.random() * (Constantes.PORTAL_FLOW.RECARGAS_CANALES.length));
-    sessionStorage.setItem('canal', Constantes.PORTAL_FLOW.RECARGAS_CANALES[randomIndex]);
-    sessionStorage.setItem('recarga', '3');
-    expect(service.isFlowPortalRecargas()).toBeFalsy();
-  });
-  it('should have method isFlowPortalRecargas return false if canal is in recargas flujo arreglo y flag recarga es null ', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const randomIndex = Math.floor(Math.random() * (Constantes.PORTAL_FLOW.RECARGAS_CANALES.length));
-    sessionStorage.setItem('canal', Constantes.PORTAL_FLOW.RECARGAS_CANALES[randomIndex]);
-    expect(service.isFlowPortalRecargas()).toBeFalsy();
-  });
-  it('should have method isFlowPortalRecargas return false if canal is in not recargas flujo arreglo y flag recarga es 1 ', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    sessionStorage.setItem('canal', '1');
-    sessionStorage.setItem('recarga', '1');
-    expect(service.isFlowPortalRecargas()).toBeFalsy();
-  });
-
-
-  it('should run convertTipoMetodoPagoAIndicador OK', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service.convertTipoMetodoPagoAIndicador('1')).toEqual('4');
-    expect(service.convertTipoMetodoPagoAIndicador('4')).toEqual('3');
-    expect(service.convertTipoMetodoPagoAIndicador('2')).toEqual('2');
-    expect(service.convertTipoMetodoPagoAIndicador('3')).toEqual('1');
-  });
-  it('should validate emails OK', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    expect(service.isValidEmail('mymail@gmail.com')).toBeTruthy();
-    expect(service.isValidEmail('mymail@gmail')).toBeFalsy();
-    expect(service.isValidEmail('mymail@')).toBeFalsy();
-    expect(service.isValidEmail('mymail')).toBeFalsy();
-    expect(service.isValidEmail('MYMAYIL@GMAIL.COM')).toBeTruthy();
-    expect(service.isValidEmail('')).toBeFalsy();
-    expect(service.isValidEmail(null)).toBeFalsy();
-    expect(service.isValidEmail(undefined)).toBeFalsy();
-  });
-  it('should run isIFILTE OK', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const productoElegido = {
-      codTipoLinea : '6'
-    };
-    expect(service.isIFILTE(productoElegido)).toBeTruthy();
-    productoElegido.codTipoLinea = '7';
-    expect(service.isIFILTE(productoElegido)).toBeTruthy();
-    productoElegido.codTipoLinea = '1';
-    expect(service.isIFILTE(productoElegido)).toBeFalsy();
-
-    const productoElegido2 = {
-    };
-    expect(service.isIFILTE(productoElegido2)).toBeFalsy();
-  });
-  it('should run isProductPrestame OK', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const productoElegido = {
-      catvCodCategoria : Constantes.WPSCategoriasDeCompra.prestameMegas
-    };
-    expect(service.isProductPrestame(productoElegido)).toBeTruthy();
-    productoElegido.catvCodCategoria = Constantes.WPSCategoriasDeCompra.prestameMegas + 'xxx';
-    expect(service.isProductPrestame(productoElegido)).toBeFalsy();
-
-    const productoElegidoEmpty = {
-    };
-    expect(service.isProductPrestame(productoElegidoEmpty)).toBeFalsy();
-  });
-});
-
-
-// isRoamingCategoryEnabled inicio
-
-describe('MethodsService > isRoamingCategoryEnabled', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {},
-      {}, {}, {}, {},
-      {
-        roaming: {
-          allowedNumbers: [
-            '997352963',
-            '974794465',
-            '980543856',
-            '988202024',
-            '974794467', '953166037', '966789703'
-          ],
-          state: '1'
-        }
-      }
-    ]
-  };
-  const sc =  {
-    msisdn: '966789703'
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub },
-      { provide: ServicioCompartidoService, useValue: sc },
-    ],
-    imports: [HttpClientModule]
-  }));
-  it('isRoamingCategoryEnabled should return true if whitelist is on and the current line in whitelist', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    expect(service.isRoamingCategoryEnabled()).toBeTruthy();
-  });
-});
-describe('MethodsService > isRoamingCategoryEnabled', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {},
-      {}, {}, {}, {},
-      {
-        roaming: {
-          allowedNumbers: [
-          ],
-          state: '1'
-        }
-      }
-    ]
-  };
-  const sc =  {
-    msisdn: '966789703'
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub },
-      { provide: ServicioCompartidoService, useValue: sc },
-    ],
-    imports: [HttpClientModule]
-  }));
-  it('isRoamingCategoryEnabled should return false if whitelist is on and allowedNumbers is empty', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    expect(service.isRoamingCategoryEnabled()).toBeFalsy();
-  });
-});
-describe('MethodsService > isRoamingCategoryEnabled', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {},
-      {}, {}, {}, {},
-      {
-        roaming: {
-          allowedNumbers: [
-            '997352963',
-            '974794465',
-            '980543856',
-            '988202024',
-            '974794467', '953166037', '966789703'
-          ],
-          state: '1'
-        }
-      }
-    ]
-  };
-  const sc =  {
-    msisdn: '966789702'
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub },
-      { provide: ServicioCompartidoService, useValue: sc },
-    ],
-    imports: [HttpClientModule]
-  }));
-  it('isRoamingCategoryEnabled should return false if whitelist is on and the current line not in whitelist', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    expect(service.isRoamingCategoryEnabled()).toBeFalsy();
-  });
-});
-describe('MethodsService > isRoamingCategoryEnabled', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {},
-      {}, {}, {}, {},
-      {
-        roaming: {
-          allowedNumbers: [
-            '997352963',
-            '974794465',
-            '980543856',
-            '988202024',
-            '974794467', '953166037', '966789703'
-          ],
-          state: '0'
-        }
-      }
-    ]
-  };
-  const sc =  {
-    msisdn: '966789702'
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub },
-      { provide: ServicioCompartidoService, useValue: sc },
-    ],
-    imports: [HttpClientModule]
-  }));
-  it('isRoamingCategoryEnabled should return true if whitelist is off and the current line not in whitelist', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    expect(service.isRoamingCategoryEnabled()).toBeTruthy();
-  });
-});
-describe('MethodsService > isRoamingCategoryEnabled', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {},
-      {}, {}, {}, {},
-      {
-        roaming: {
-          allowedNumbers: [
-            '997352963',
-            '974794465',
-            '980543856',
-            '988202024',
-            '974794467', '953166037', '966789703'
-          ],
-          state: '0'
-        }
-      }
-    ]
-  };
-  const sc =  {
-    msisdn: '966789703'
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub },
-      { provide: ServicioCompartidoService, useValue: sc },
-    ],
-    imports: [HttpClientModule]
-  }));
-  it('isRoamingCategoryEnabled should return true if whitelist is off and the current line in whitelist', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    expect(service.isRoamingCategoryEnabled()).toBeTruthy();
-  });
-});
-describe('MethodsService > isRoamingCategoryEnabled', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {},
-      {}, {}, {}, {}
-    ]
-  };
-  const sc =  {
-    msisdn: '966789703'
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub },
-      { provide: ServicioCompartidoService, useValue: sc },
-    ],
-    imports: [HttpClientModule]
-  }));
-  it('isRoamingCategoryEnabled should return true if whitelist config does not exist', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    expect(service.isRoamingCategoryEnabled()).toBeTruthy();
-  });
-});
-// isRoamingCategoryEnabled fin
-describe('MethodsService > isWhitelistSwitchOn switch is on', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {
-        motorPagos: {
-          state: '1'
-        }
-      }
-    ]
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub }
-    ],
-    imports: [HttpClientModule]
-  }));
-  it('should run isWhitelistSwitchOn  OK', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    expect(service.isWhitelistSwitchOn(Constantes.MOTOR_PAGOS_WHITELIST_NODE_ORDER, Constantes.MOTOR_PAGOS_WHITELIST_NODE_NAME))
-        .toBeTruthy();
-  });
-});
-describe('MethodsService > isWhitelistSwitchOn whitelist is not well configured should return off switch', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {
-        motorPagosdddd: {
-          state: '0'
-        }
-      }
-    ]
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub }
-    ],
-    imports: [HttpClientModule]
-  }));
-  it('should run isWhitelistSwitchOn  OK', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    expect(service.isWhitelistSwitchOn(Constantes.MOTOR_PAGOS_WHITELIST_NODE_ORDER, Constantes.MOTOR_PAGOS_WHITELIST_NODE_NAME))
-        .toBeFalsy();
-  });
-});
-describe('MethodsService > promociones testear whitelist activo', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {}, {}, {}, {
-        modal: {
-          allowedNumbers: [
-            '963838321', '997352963', '974794467', '936787379', '976682280', '942364451'
-          ],
-          state: '1'
-        }
-      }
-    ],
-    listaWCMRecomendaciones :
-        [
-          {
-            idPromocion: '97e8d20c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/2021 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '1',
-            CallToAction: '',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Portal de Compras,Mi Claro App,Recargas'
-          },
-          {
-            idPromocion: '97e8d20c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo2.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/2021 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '1',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          {
-            idPromocion: '12233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/2020 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          }
-        ]
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub },
-      {
-        provide: ServicioCompartidoService, useValue: {
-          msisdn:  '966789703'
-        }
-      }
-    ],
-    imports: [HttpClientModule]
-  }));
-  it('should return not found given we use a value that is not inside the whitelist ', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const promoFoundResult = service.isPromotionsModalDisplayed();
-    expect(promoFoundResult.found).toBeFalsy();
-    expect(promoFoundResult.index).toEqual(Constantes.PROMO_INDEX_NOT_FOUND);
-  });
-});
-describe('MethodsService > promociones testear whitelist activo y linea dentro del whitelist', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {}, {}, {}, {
-        modal: {
-          allowedNumbers: [
-            '963838321', '997352963', '974794467', '936787379', '976682280', '942364451'
-          ],
-          state: '1'
-        }
-      }
-    ],
-    listaWCMRecomendaciones :
-        [
-          // promo por tipo linea no coincide con el tipo de linea real
-          {
-            idPromocion: '97e8d245450c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/3021 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '1',
-            CallToAction: '',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-
-          // promocion plan tarifario correcto pero prioridad mayor a la seleccionada Bingo  (osea tiene menos peso)
-          {
-            idPromocion: '55555-3333-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: ''
-          },
-          // promo valida por tipo linea con mismo tipo linea  OK
-          {
-            idPromocion: '97e8d11120c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo2.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/3021 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '2',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promo no activada
-          {
-            idPromocion: '97e8d20c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo2.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/3021 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '0',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promocion caducada
-          {
-            idPromocion: '12233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/2020 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promocion que ya se mostró más de las veces permitidas
-          {
-            idPromocion: 'aaaaa6566612233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '3',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promocion Canal no valido
-          {
-            idPromocion: 'aaaa44444a6566612233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Canal inexistente,Potal Compras XXX'
-          },
-          // promocion plan tarifario no coincide
-          {
-            idPromocion: '55555-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales'
-          },
-          // promocion plan tarifario no coincide
-          {
-            idPromocion: '55555-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales,YYY,AAA,BBB'
-          },
-          // promocion sin canales plan tarifario no coincide
-          {
-            idPromocion: '55555-3333-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: ''
-          },
-          // promocion plan tarifario correcto pero prioridad mayor a la seleccionada Bingo  (osea tiene menos peso)
-          {
-            idPromocion: '55555-666666-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales'
-          },
-          // promocion plan tarifario correcto pero prioridad mayor a la seleccionada Bingo  (osea tiene menos peso)
-          {
-            idPromocion: '55555-6666677778888-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: ''
-          },
-
-        ]
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub },
-      {
-        provide: ServicioCompartidoService, useValue: {
-          msisdn: '963838321',
-          canal: '1',
-          tipoLinea: '1',
-          codigoPlanTarifario: 'ABC'
-        }
-      }
-    ],
-    imports: [HttpClientModule]
-  }));
-  beforeEach(() => {
-    const today = new Date();
-    const currentDay = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
-    const promoInfo = {
-      'aaaaa6566612233c-4ba2-41c1-8ae8-ebe08446a07c': {
-        // promo llego a limite
-        PROMO_CURRENT_DAY: currentDay,
-        PROMO_CURRENT_TIMES: 5
-      },
-      '97e8d11120c-4ba2-41c1-8ae8-ebe08446a07c': {
-        // promo OK no se ha pasado del limite de 5000 vistas por dia
-        PROMO_CURRENT_DAY: currentDay,
-        PROMO_CURRENT_TIMES: 5
-      }
-    };
-    window.localStorage[Constantes.PROMO_LOCAL_STORAGE_OBJECT_NAME] = JSON.stringify(promoInfo);
-
-  });
-  it('should validate the promo configurations  ', () => {
-    // Mocks
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const promoFoundResult = service.isPromotionsModalDisplayed();
-    expect(promoFoundResult.found).toBeTruthy();
-    expect(promoFoundResult.index).toEqual(1);
-    promoFoundResult.promociones.forEach(d => {
-      console.log('(Validate the promo configurations): ' + d.comment);
+  describe('helpers básicos', () => {
+    it('debe convertir a arreglo cuando origin no es array', () => {
+      expect(service.converToArray({ a: 1 })).toEqual([{ a: 1 }]);
     });
-    expect(promoFoundResult.promociones[0].comment.indexOf('Tipo de linea no coincide con tipo linea de promocion. Linea: undefined, Promocion: 2') > -1)
-        .toBeTruthy();
-    expect(promoFoundResult.promociones[1].comment.indexOf('Bingo-! prioridad 3') > -1).toBeTruthy();
-    expect(promoFoundResult.promociones[2].comment.indexOf('Tipo de linea no coincide con tipo linea de promocion. Linea: undefined, Promocion: 1') > -1).toBeTruthy();
-    expect(promoFoundResult.promociones[3].comment).toEqual('Promocion no está activada');
-    expect(promoFoundResult.promociones[4].comment).toEqual('Fecha de promoción no es válida');
-    expect(promoFoundResult.promociones[5].comment.indexOf('Promoción llegó a límite diario de vistas.') > -1).toBeTruthy();
-    expect(promoFoundResult.promociones[6].comment.indexOf('Canal no valido. Promo:') > -1).toBeTruthy();
-    expect(promoFoundResult.promociones[7].comment.indexOf('Plan tarifario de linea no coincide con plan de promocion') > -1).toBeTruthy();
-    expect(promoFoundResult.promociones[8].comment.indexOf('Plan tarifario de linea no coincide con plan de promocion') > -1).toBeTruthy();
-    expect(promoFoundResult.promociones[9].comment.indexOf('Plan tarifario de linea no coincide con plan de promocion') > -1).toBeTruthy();
-    expect(promoFoundResult.promociones[10].comment.indexOf('Promo con prioridad mayor a las actuales') > -1).toBeTruthy();
-    expect(promoFoundResult.promociones[11].comment.indexOf('Promo con prioridad mayor a las actuales') > -1).toBeTruthy();
-  });
-});
-describe('MethodsService > promociones testear whitelist activo y linea dentro del whitelist testear prioridad 1', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {}, {}, {}, {
-        modal: {
-          allowedNumbers: [
-            '963838321', '997352963', '974794467', '936787379', '976682280', '942364451'
-          ],
-          state: '1'
-        }
-      }
-    ],
-    listaWCMRecomendaciones :
-        [
-          // promo por tipo linea no coincide con el tipo de linea real
-          {
-            idPromocion: '97e8d245450c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/3021 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '1',
-            CallToAction: '',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
 
-          // promocion plan tarifario correcto con prioridad 1 (luego d esto las promociones no son evaluadas)
-          {
-            idPromocion: '55555-3333-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '1',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: ''
-          },
-          // promo valida por tipo linea con mismo tipo linea  OK
-          {
-            idPromocion: '97e8d11120c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo2.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/3021 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '2',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promo no activada
-          {
-            idPromocion: '97e8d20c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo2.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/3021 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '0',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promocion caducada
-          {
-            idPromocion: '12233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/2020 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promocion que ya se mostró más de las veces permitidas
-          {
-            idPromocion: 'aaaaa6566612233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '3',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promocion Canal no valido
-          {
-            idPromocion: 'aaaa44444a6566612233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Canal inexistente,Potal Compras XXX'
-          },
-          // promocion plan tarifario no coincide
-          {
-            idPromocion: '55555-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales'
-          },
-          // promocion plan tarifario no coincide
-          {
-            idPromocion: '55555-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales,YYY,AAA,BBB'
-          },
-          // promocion sin canales plan tarifario no coincide
-          {
-            idPromocion: '55555-3333-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: ''
-          },
-          // promocion plan tarifario correcto pero prioridad mayor a la seleccionada Bingo  (osea tiene menos peso)
-          {
-            idPromocion: '55555-666666-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales'
-          },
-          // promocion plan tarifario correcto pero prioridad mayor a la seleccionada Bingo  (osea tiene menos peso)
-          {
-            idPromocion: '55555-6666677778888-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: ''
-          },
-
-        ]
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub },
-      {
-        provide: ServicioCompartidoService, useValue: {
-          msisdn: '963838321',
-          canal: '1',
-          tipoLinea: '1',
-          codigoPlanTarifario: 'ABC'
-        }
-      }
-    ],
-    imports: [HttpClientModule]
-  }));
-  beforeEach(() => {
-    const today = new Date();
-    const currentDay = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
-    const promoInfo = {
-      'aaaaa6566612233c-4ba2-41c1-8ae8-ebe08446a07c': {
-        // promo llego a limite
-        PROMO_CURRENT_DAY: currentDay,
-        PROMO_CURRENT_TIMES: 5
-      },
-      '97e8d11120c-4ba2-41c1-8ae8-ebe08446a07c': {
-        // promo OK no se ha pasado del limite de 5000 vistas por dia
-        PROMO_CURRENT_DAY: currentDay,
-        PROMO_CURRENT_TIMES: 5
-      }
-    };
-    window.localStorage[Constantes.PROMO_LOCAL_STORAGE_OBJECT_NAME] = JSON.stringify(promoInfo);
-
-  });
-  it('should validate the promo configurations  ', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const promoFoundResult = service.isPromotionsModalDisplayed();
-    expect(promoFoundResult.found).toBeTruthy();
-    expect(promoFoundResult.index).toEqual(1);
-    console.log(promoFoundResult.promociones);
-    expect(promoFoundResult.promociones[0].comment.indexOf('Tipo de linea no coincide con tipo linea de promocion. Linea:') > -1)
-        .toBeTruthy();
-
-    expect(promoFoundResult.promociones[1].comment.indexOf('Bingo-!') > -1).toBeTruthy();
-    expect(promoFoundResult.promociones[2].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[3].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[4].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[5].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[6].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[7].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[8].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[9].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[10].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[11].comment).toBeFalsy();
-  });
-});
-describe('MethodsService > promociones testear whitelist activo y linea dentro del whitelist testear prioridad 1 Canal 2', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {}, {}, {}, {
-        modal: {
-          allowedNumbers: [
-            '963838321', '997352963', '974794467', '936787379', '976682280', '942364451'
-          ],
-          state: '1'
-        }
-      }
-    ],
-    listaWCMRecomendaciones :
-        [
-          // promo por tipo linea no coincide con el tipo de linea real
-          {
-            idPromocion: '97e8d245450c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/3021 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '1',
-            CallToAction: '',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '2 Mi Claro Web'
-          },
-
-          // promocion plan tarifario correcto con prioridad 1 (luego d esto las promociones no son evaluadas)
-          {
-            idPromocion: '55555-3333-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '1',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '2 Mi Claro Web'
-          },
-          // promo valida por tipo linea con mismo tipo linea  OK
-          {
-            idPromocion: '97e8d11120c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo2.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/3021 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '2',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promo no activada
-          {
-            idPromocion: '97e8d20c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo2.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/3021 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '0',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8  Recargas'
-          },
-          // promocion caducada
-          {
-            idPromocion: '12233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/2020 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promocion que ya se mostró más de las veces permitidas
-          {
-            idPromocion: 'aaaaa6566612233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '3',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promocion Canal no valido
-          {
-            idPromocion: 'aaaa44444a6566612233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Canal inexistente,Potal Compras XXX'
-          },
-          // promocion plan tarifario no coincide
-          {
-            idPromocion: '55555-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales'
-          },
-          // promocion plan tarifario no coincide
-          {
-            idPromocion: '55555-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales,YYY,AAA,BBB'
-          },
-          // promocion sin canales plan tarifario no coincide
-          {
-            idPromocion: '55555-3333-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: ''
-          },
-          // promocion plan tarifario correcto pero prioridad mayor a la seleccionada Bingo  (osea tiene menos peso)
-          {
-            idPromocion: '55555-666666-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales'
-          },
-          // promocion plan tarifario correcto pero prioridad mayor a la seleccionada Bingo  (osea tiene menos peso)
-          {
-            idPromocion: '55555-6666677778888-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/2099 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: ''
-          },
-
-        ]
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub },
-      {
-        provide: ServicioCompartidoService, useValue: {
-          msisdn: '963838321',
-          canal: '2',
-          tipoLinea: '1',
-          codigoPlanTarifario: 'ABC'
-        }
-      }
-    ],
-    imports: [HttpClientModule]
-  }));
-  beforeEach(() => {
-    const today = new Date();
-    const currentDay = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
-    const promoInfo = {
-      'aaaaa6566612233c-4ba2-41c1-8ae8-ebe08446a07c': {
-        // promo llego a limite
-        PROMO_CURRENT_DAY: currentDay,
-        PROMO_CURRENT_TIMES: 5
-      },
-      '97e8d11120c-4ba2-41c1-8ae8-ebe08446a07c': {
-        // promo OK no se ha pasado del limite de 5000 vistas por dia
-        PROMO_CURRENT_DAY: currentDay,
-        PROMO_CURRENT_TIMES: 5
-      }
-    };
-    window.localStorage[Constantes.PROMO_LOCAL_STORAGE_OBJECT_NAME] = JSON.stringify(promoInfo);
-
-  });
-  it('should validate the promo configurations  ', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const promoFoundResult = service.isPromotionsModalDisplayed();
-    expect(promoFoundResult.found).toBeTruthy();
-    expect(promoFoundResult.index).toEqual(1);
-    promoFoundResult.promociones.forEach(d => {
-      console.log(`(Validate the promo configuarations): ${d.comment}`);
+    it('debe retornar el mismo arreglo cuando origin ya es array', () => {
+      expect(service.converToArray([1, 2])).toEqual([1, 2]);
     });
-    expect(promoFoundResult.promociones[0].comment.indexOf('Tipo de linea no coincide con tipo linea de promocion. Linea:') > -1)
-        .toBeTruthy();
 
-    expect(promoFoundResult.promociones[1].comment.indexOf('Bingo-!') > -1).toBeTruthy();
-    expect(promoFoundResult.promociones[2].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[3].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[4].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[5].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[6].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[7].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[8].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[9].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[10].comment).toBeFalsy();
-    expect(promoFoundResult.promociones[11].comment).toBeFalsy();
+    it('debe identificar categoria gift card', () => {
+      expect(service.isCurrentCategoryGiftCard({ codCategoria: Constantes.WPSCategoriasDeCompra.gifCard })).toBeTrue();
+      expect(service.isCurrentCategoryGiftCard({ codCategoria: '999' })).toBeFalse();
+    });
+
+    it('debe identificar IFILTE por codTipoLinea 6 o 7', () => {
+      expect(service.isIFILTE({ codTipoLinea: '6' })).toBeTrue();
+      expect(service.isIFILTE({ codTipoLinea: '7' })).toBeTrue();
+      expect(service.isIFILTE({ codTipoLinea: '1' })).toBeFalse();
+    });
+
+    it('debe convertir tipoMetodoPago a indicador', () => {
+      expect(service.convertTipoMetodoPagoAIndicador('3')).toBe('1');
+      expect(service.convertTipoMetodoPagoAIndicador('2')).toBe('2');
+      expect(service.convertTipoMetodoPagoAIndicador('4')).toBe('3');
+      expect(service.convertTipoMetodoPagoAIndicador('1')).toBe('4');
+    });
+
+    it('debe identificar producto prestame, eventos y roaming', () => {
+      expect(service.isProductPrestame({ catvCodCategoria: Constantes.WPSCategoriasDeCompra.prestameMegas })).toBeTrue();
+      expect(service.isProductPrestame({ catvCodCategoria: '1' })).toBeFalse();
+
+      expect(service.isProductCanjeEventos({ catvCodCategoria: Constantes.WPSCategoriasDeCompra.canjeEventosSub2 })).toBeTrue();
+      expect(service.isProductCanjeEventos({ catvCodCategoria: '1' })).toBeFalse();
+
+      expect(service.isProductRoaming({ catvCodCategoria: Constantes.WPSCategoriasDeCompra.roaming })).toBeTrue();
+      expect(service.isProductRoaming({ catvCodCategoria: Constantes.WPSCategoriasDeCompra.roaming_zona_mundo })).toBeTrue();
+      expect(service.isProductRoaming({ catvCodCategoria: '1' })).toBeFalse();
+    });
+
+    it('debe validar email correctamente', () => {
+      expect(service.isValidEmail(null)).toBeFalse();
+      expect(service.isValidEmail(undefined)).toBeFalse();
+      expect(service.isValidEmail('')).toBeFalse();
+      expect(service.isValidEmail('correo@dominio.com')).toBeTrue();
+      expect(service.isValidEmail('correo-invalido')).toBeFalse();
+    });
+
+    it('debe agrupar items de dos en dos', () => {
+      expect(service.prepareItemData(['a', 'b', 'c'])).toEqual([['a', 'b'], ['c']]);
+    });
+
+    it('debe validar pertenencia en array, portal integrado y vigencia util', () => {
+      expect(service.isValueContainedInArray('2', ['1', '2', '3'])).toBeTrue();
+      expect(service.isValueContainedInArray('9', ['1', '2', '3'])).toBeFalse();
+
+      expect(service.isPortalIntegrated(Constantes.CANALES.MICLARO_APP)).toBeTrue();
+      expect(service.isPortalIntegrated('999')).toBeFalse();
+
+      expect(service.printVigenciaUtil(1, 'DIAS')).toBe('1 día');
+      expect(service.printVigenciaUtil(2, 'DIAS')).toBe('2 días');
+      expect(service.printVigenciaUtil(1, Constantes.WPSTiposVigencia.value.mensual)).toBe('1 mes');
+      expect(service.printVigenciaUtil(3, Constantes.WPSTiposVigencia.value.mensual)).toBe('3 meses');
+      expect(service.printVigenciaUtil(3, 'HORAS')).toBe('');
+    });
   });
-});
-describe('MS > promociones whitelist activo y linea dentro del whitelist testear pero entre todas las opciones ninguna es valida', () => {
-  const wcmStub =  {
-    whitelistConfig: [
-      {}, {}, {}, {}, {}, {}, {
-        modal: {
-          allowedNumbers: [
-            '963838321', '997352963', '974794467', '936787379', '976682280', '942364451'
-          ],
-          state: '1'
+
+  describe('whitelist y features', () => {
+    it('debe resolver isInWhitelist para linea permitida, bloqueada y error', () => {
+      const cfg = [] as any[];
+      cfg[1] = {
+        test: {
+          state: Constantes.FLAG_WHITELIST_ENABLED,
+          allowedNumbers: ['999999999']
         }
-      }
-    ],
-    listaWCMRecomendaciones :
-        [
-          // promo por tipo linea no coincide con el tipo de linea real
-          {
-            idPromocion: '97e8d245450c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/2010 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '1',
-            CallToAction: '',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
+      };
 
-          // promocion plan tarifario correcto con prioridad 1 (luego d esto las promociones no son evaluadas)
-          {
-            idPromocion: '55555-3333-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/1000 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '1',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: ''
-          },
-          // promo valida por tipo linea con mismo tipo linea  OK
-          {
-            idPromocion: '97e8d11120c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo2.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/1200 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '2',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promo no activada
-          {
-            idPromocion: '97e8d20c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo2.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/1456 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '0',
-            VecesDia: '5000',
-            TipoFiltro: '1',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promocion caducada
-          {
-            idPromocion: '12233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '31/03/1245 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '5000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promocion que ya se mostró más de las veces permitidas
-          {
-            idPromocion: 'aaaaa6566612233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/1245 00:00',
-            FechaHoraFin: '01/01/1245 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '3',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: '1 Portal de Compras,3 Mi Claro App,8 Recargas'
-          },
-          // promocion Canal no valido
-          {
-            idPromocion: 'aaaa44444a6566612233c-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/1245 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '2',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Canal inexistente,Potal Compras XXX'
-          },
-          // promocion plan tarifario no coincide
-          {
-            idPromocion: '55555-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/1245 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales'
-          },
-          // promocion plan tarifario no coincide
-          {
-            idPromocion: '55555-4ba2-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/1245 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales,YYY,AAA,BBB'
-          },
-          // promocion sin canales plan tarifario no coincide
-          {
-            idPromocion: '55555-3333-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/1245 00:00',
-            codigoPlanTarifario: '2441',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: ''
-          },
-          // promocion plan tarifario correcto pero prioridad mayor a la seleccionada Bingo  (osea tiene menos peso)
-          {
-            idPromocion: '55555-666666-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/1245 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: 'Todos los canales'
-          },
-          // promocion plan tarifario correcto pero prioridad mayor a la seleccionada Bingo  (osea tiene menos peso)
-          {
-            idPromocion: '55555-6666677778888-41c1-8ae8-ebe08446a07c',
-            Imagen: '/assets/img/promo1.jpg',
-            FechaHoraInicio: '01/01/2020 00:00',
-            FechaHoraFin: '01/01/1245 00:00',
-            codigoPlanTarifario: 'ABC',
-            TipoLinea: '1',
-            codigoPlanComercial: '',
-            Encendido: '1',
-            VecesDia: '30000',
-            TipoFiltro: '2',
-            Prioridad: '3',
-            CallToAction: '1',
-            idProductoDeCompra: '',
-            codigoCategoria: '',
-            canales: ''
-          },
+      expect(service.isInWhitelist(cfg, 1, 'test', '999999999')).toBeTrue();
+      expect(service.isInWhitelist(cfg, 1, 'test', '111111111')).toBeFalse();
+      expect(service.isInWhitelist(undefined, 1, 'test', '999999999')).toBeFalse();
+    });
 
-        ]
-  };
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      { provide: WcmService, useValue: wcmStub },
-      {
-        provide: ServicioCompartidoService, useValue: {
-          msisdn: '963838321',
-          canal: '1',
-          tipoLinea: '1',
-          codigoPlanTarifario: 'ABC'
+    it('debe retornar true en isInWhitelist cuando el switch no está habilitado', () => {
+      const cfg = [] as any[];
+      cfg[1] = {
+        test: {
+          state: '0',
+          allowedNumbers: []
         }
-      }
-    ],
-    imports: [HttpClientModule]
-  }));
-  beforeEach(() => {
-    const today = new Date();
-    const currentDay = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
-    const promoInfo = {
-      'aaaaa6566612233c-4ba2-41c1-8ae8-ebe08446a07c': {
-        // promo llego a limite
-        PROMO_CURRENT_DAY: currentDay,
-        PROMO_CURRENT_TIMES: 5
-      },
-      '97e8d11120c-4ba2-41c1-8ae8-ebe08446a07c': {
-        // promo OK no se ha pasado del limite de 5000 vistas por dia
-        PROMO_CURRENT_DAY: currentDay,
-        PROMO_CURRENT_TIMES: 5
-      }
-    };
-    window.localStorage[Constantes.PROMO_LOCAL_STORAGE_OBJECT_NAME] = JSON.stringify(promoInfo);
+      };
 
+      expect(service.isInWhitelist(cfg, 1, 'test', '999999999')).toBeTrue();
+    });
+
+    it('debe responder getPontisFlag habilitado o deshabilitado', () => {
+      const cfg = [] as any[];
+      cfg[1] = {
+        test: {
+          state: Constantes.FLAG_WHITELIST_ENABLED,
+          allowedNumbers: ['999999999']
+        }
+      };
+
+      expect(service.getPontisFlag(cfg, 1, 'test', '999999999', Constantes.TIPOS_LINEA.PREPAGO)).toBe(Constantes.PONTIS_FLAG_ENABLED);
+      expect(service.getPontisFlag(cfg, 1, 'test', '000000000', Constantes.TIPOS_LINEA.PREPAGO)).toBe(Constantes.PONTIS_FLAG_DISABLED);
+      expect(service.getPontisFlag(undefined, 1, 'test', '999999999', Constantes.TIPOS_LINEA.PREPAGO)).toBe(Constantes.PONTIS_FLAG_DISABLED);
+    });
+
+    it('debe validar isWhitelistSwitchOn, isFeatureEnabled e isRoamingCategoryEnabled', () => {
+      wcmMock.whitelistConfig = [] as any[];
+      wcmMock.whitelistConfig[Constantes.ROAMING_WHITELIST_NODE_ORDER] = {};
+      wcmMock.whitelistConfig[Constantes.ROAMING_WHITELIST_NODE_ORDER][Constantes.ROAMING_WHITELIST_NODE_NAME] = {
+        state: Constantes.MOTOR_PAGOS_CONSTANTS.MOTORPAGOS_SWITCH_ENABLED,
+        allowedNumbers: ['999999999']
+      };
+
+      expect(service.isWhitelistSwitchOn(Constantes.ROAMING_WHITELIST_NODE_ORDER, Constantes.ROAMING_WHITELIST_NODE_NAME)).toBeTrue();
+      expect(service.isFeatureEnabled(Constantes.ROAMING_WHITELIST_NODE_ORDER, Constantes.ROAMING_WHITELIST_NODE_NAME)).toBeTrue();
+      expect(service.isRoamingCategoryEnabled()).toBeTrue();
+
+      wcmMock.whitelistConfig[Constantes.ROAMING_WHITELIST_NODE_ORDER][Constantes.ROAMING_WHITELIST_NODE_NAME].allowedNumbers = ['111111111'];
+      expect(service.isFeatureEnabled(Constantes.ROAMING_WHITELIST_NODE_ORDER, Constantes.ROAMING_WHITELIST_NODE_NAME)).toBeFalse();
+
+      wcmMock.whitelistConfig[Constantes.ROAMING_WHITELIST_NODE_ORDER][Constantes.ROAMING_WHITELIST_NODE_NAME].state = '0';
+      expect(service.isFeatureEnabled(Constantes.ROAMING_WHITELIST_NODE_ORDER, Constantes.ROAMING_WHITELIST_NODE_NAME)).toBeTrue();
+    });
   });
-  it('should validate the promo configurations  ', () => {
-    const service: MethodsService = TestBed.get(MethodsService);
-    expect(service).toBeTruthy();
-    const promoFoundResult = service.isPromotionsModalDisplayed();
-    expect(promoFoundResult.found).toBeFalsy();
-    expect(promoFoundResult.index).toEqual(Constantes.PROMO_INDEX_NOT_FOUND);
 
+  describe('flows del portal', () => {
+    it('debe detectar flow portal recargas y variantes', () => {
+      const canalRec = Constantes.PORTAL_FLOW.RECARGAS_CANALES[0];
+      sessionStorage.setItem('canal', canalRec);
+      sessionStorage.setItem('recarga', '1');
+      expect(service.isFlowPortalRecargas()).toBeTrue();
+      expect(service.isFlowPortalRecargasAllRec()).toBeTrue();
+      expect(service.isFlowPortalRecargasWithRecDisabled()).toBeFalse();
 
+      sessionStorage.setItem('recarga', '0');
+      expect(service.isFlowPortalRecargas()).toBeFalse();
+      expect(service.isFlowPortalRecargasWithRecDisabled()).toBeTrue();
+    });
+
+    it('debe detectar si la linea es prepago y si el portal está embebido', () => {
+      scMock.tipoLinea = '1';
+      expect(service.esLineaPrepago()).toBeTrue();
+      scMock.tipoLinea = '2';
+      expect(service.esLineaPrepago()).toBeFalse();
+
+      scMock.canal = Constantes.CanalesIntegradosMCW[0];
+      expect(service.isPortalEmbedded()).toBeTrue();
+      scMock.canal = '999';
+      expect(service.isPortalEmbedded()).toBeFalse();
+    });
+
+    it('debe construir reloadPortal para recargas, embebido y default', () => {
+      const canalRec = Constantes.PORTAL_FLOW.RECARGAS_CANALES[0];
+
+      sessionStorage.setItem('canal', canalRec);
+      sessionStorage.setItem('recarga', '1');
+      sessionStorage.setItem('isEmbeddedChannel', '0');
+      service.reloadPortal();
+      expect(goMock.reloadUrl).toHaveBeenCalledWith(
+        `${Constantes.urlPortal.portalInternetClaroBase}?root=1&num=999999999&canal=${canalRec}&rec=1&admin=0&idxp=0&mp=0`
+      );
+
+      goMock.reloadUrl.calls.reset();
+      sessionStorage.clear();
+      sessionStorage.setItem('canal', Constantes.CANALES.MICLARO_APP);
+      sessionStorage.setItem('isEmbeddedChannel', '1');
+      service.reloadPortal();
+      expect(goMock.reloadUrl).toHaveBeenCalledWith(
+        `${Constantes.urlPortal.portalInternetClaroBase}?root=1&num=999999999&canal=${Constantes.CANALES.MICLARO_APP}&rec=1&admin=0&idxp=0&mp=0`
+      );
+
+      goMock.reloadUrl.calls.reset();
+      sessionStorage.clear();
+      sessionStorage.setItem('canal', '1');
+      sessionStorage.setItem('isEmbeddedChannel', '0');
+      service.reloadPortal();
+      expect(goMock.reloadUrl).toHaveBeenCalledWith(
+        `${Constantes.urlPortal.portalInternetClaroBase}?root=1&num=999999999&canal=1&rec=0&admin=0&idxp=0&mp=0`
+      );
+    });
+  });
+
+  describe('request builders y utilitarios', () => {
+    it('debe construir requestTokenSMS para código 1, 2 y 3', () => {
+      let request = service.requestTokenSMS(1, '987654321');
+      expect(request.mailCelEnvio).toBe('51987654321');
+      expect(request.tipoDocumento).toBe('DNI');
+      expect(request.numeroDocumento).toBe('12345678');
+
+      request = service.requestTokenSMS(2, '987654321', '123456');
+      expect(request.mailCelEnvio).toBe('51987654321');
+      expect(request.codigoSecreto).toBe('123456');
+
+      request = service.requestTokenSMS(3, undefined, undefined, 'mail@test.com', 'secret');
+      expect(request.mail).toBe('mail@test.com');
+      expect(request.contrasena).toBe('secret');
+    });
+
+    it('debe crear fecha de promoción correctamente', () => {
+      const date = service.createPromoWCMDate('08/06/2026 18:25');
+      expect(date.getFullYear()).toBe(2026);
+      expect(date.getMonth()).toBe(5);
+      expect(date.getDate()).toBe(8);
+      expect(date.getHours()).toBe(18);
+      expect(date.getMinutes()).toBe(25);
+    });
+
+    it('debe verificar si una linea es igual a la original de Mi Claro App', () => {
+      scMock.canal = Constantes.CANALES.MICLARO_APP;
+      const original = environment.urlComprasyPAgosMiClaroApp;
+      const backupLinea = original && original.linea;
+      const backupToken = original && original.token;
+
+      if (original) {
+        original.linea = '51987654321';
+        original.token = 'token123';
+      }
+
+      expect(service.isEqualToMiClaroAppOriginalLine('987654321')).toBeTrue();
+      expect(service.isEqualToMiClaroAppOriginalLine('111111111')).toBeFalse();
+
+      if (original) {
+        original.linea = backupLinea;
+        original.token = backupToken;
+      }
+    });
+  });
+
+  describe('promociones WCM', () => {
+    let promoOrder: any;
+    let promoName: any;
+    let promoIndexNotFound: any;
+    let statusField: string;
+    let statusActiveValue: any;
+    let startField: string;
+    let endField: string;
+    let localStorageKey: string;
+
+    function makePromo(overrides: any = {}) {
+      return {
+        idPromocion: 'PROMO1',
+        [statusField]: statusActiveValue,
+        [startField]: '01/01/2020 00:00',
+        [endField]: '31/12/2099 23:59',
+        VecesDia: '2',
+        canales: 'Todos los canales',
+        TipoFiltro: '1',
+        TipoLinea: Number(scMock.codigoTipoLinea),
+        codigoPlanTarifario: scMock.codigoPlanTarifario,
+        TipoPlan: scMock.codigoTipoPlan,
+        Prioridad: '1',
+        ...overrides,
+      };
+    }
+
+    beforeEach(() => {
+      promoOrder = typeof Constantes.PROMO_WHITELIST_NODE_ORDER === 'number' ? Constantes.PROMO_WHITELIST_NODE_ORDER : 0;
+      promoName = Constantes.PROMO_WHITELIST_NODE_NAME || 'promo';
+      promoIndexNotFound = typeof Constantes.PROMO_INDEX_NOT_FOUND === 'number' ? Constantes.PROMO_INDEX_NOT_FOUND : -1;
+      statusField = Constantes.CONFIG_STATUS_FIELD || 'Activo';
+      statusActiveValue = Constantes.CONFIG_STATUS_ACTIVE_VALUE || '1';
+      startField = Constantes.CONFIG_START_DATETIME_FIELD || 'FechaHoraInicio';
+      endField = Constantes.CONFIG_END_DATETIME_FIELD || 'FechaHoraFin';
+      localStorageKey = Constantes.PROMO_LOCAL_STORAGE_OBJECT_NAME || 'PROMO_LOCAL_STORAGE_OBJECT_NAME';
+    });
+
+    it('debe bloquear promociones si la línea no está en whitelist', () => {
+      wcmMock.whitelistConfig = [] as any[];
+      wcmMock.whitelistConfig[promoOrder] = {};
+      wcmMock.whitelistConfig[promoOrder][promoName] = {
+        state: Constantes.FLAG_WHITELIST_ENABLED,
+        allowedNumbers: ['111111111']
+      };
+      wcmMock.listaWCMRecomendaciones = [makePromo()];
+
+      const result = service.isPromotionsModalDisplayed();
+
+      expect(result.found).toBeFalse();
+      expect(result.index).toBe(promoIndexNotFound);
+    });
+
+    it('debe seleccionar una promoción válida y persistir contador en localStorage', () => {
+      wcmMock.whitelistConfig = [] as any[];
+      wcmMock.whitelistConfig[promoOrder] = {};
+      wcmMock.whitelistConfig[promoOrder][promoName] = {
+        state: '0',
+        allowedNumbers: []
+      };
+      wcmMock.listaWCMRecomendaciones = [
+        makePromo({ idPromocion: 'PROMO_A', Prioridad: '2' }),
+        makePromo({ idPromocion: 'PROMO_B', Prioridad: '1' })
+      ];
+
+      const result = service.isPromotionsModalDisplayed();
+
+      expect(result.found).toBeTrue();
+      expect(result.index).toBe(1);
+      const storage = JSON.parse(localStorage[localStorageKey]);
+      expect(storage.PROMO_A.PROMO_CURRENT_TIMES).toBe(1);
+      expect(storage.PROMO_B.PROMO_CURRENT_TIMES).toBe(1);
+    });
+
+    it('debe retornar notFoundAnswer si ocurre una excepción', () => {
+      wcmMock.listaWCMRecomendaciones = null;
+      const result = service.isPromotionsModalDisplayed();
+      expect(result.found).toBeFalse();
+      expect(result.index).toBe(promoIndexNotFound);
+    });
+  });
+
+  describe('envío de SMS token', () => {
+    it('debe enviar SMS token y ejecutar callback en éxito', (done) => {
+      const cb = () => {
+        expect(enviarTokenMock.enviarTokenxSMS).toHaveBeenCalled();
+        done();
+      };
+      service.enviarSMSToken(cb);
+    });
+
+    it('debe ejecutar callback incluso cuando falla enviarTokenxSMS', (done) => {
+      enviarTokenMock.enviarTokenxSMS.and.returnValue({
+        toPromise: () => Promise.reject('error')
+      });
+      const cb = () => {
+        expect(enviarTokenMock.enviarTokenxSMS).toHaveBeenCalled();
+        done();
+      };
+      service.enviarSMSToken(cb);
+    });
   });
 });

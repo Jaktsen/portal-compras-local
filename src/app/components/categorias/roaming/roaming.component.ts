@@ -12,6 +12,8 @@ import { MethodsService } from "src/app/services/methods.service";
 import { UiServiceService } from "src/app/services/ui-service.service";
 import { ButtonBehavior } from "./../../../components/dialog/dialog.component";
 import { ValidarDegradacionService } from "src/app/services/validar-degradacion.service";
+import { SessionService } from 'src/app/services/session';
+
 
 
 @Component({
@@ -70,6 +72,21 @@ export class RoamingComponent implements OnInit {
     tipoRoming: null,
     vigenciaProducto: null,
     idProductoDeCompra: null,
+
+    // agregado de nuevos campos
+
+    idProductoServicio: null,
+    email: null,
+    tipoDocumento: null,
+    numeroDocumento: null,
+    tipoLinea: null,
+    tipoCliente: null,
+    idCuenta: null,
+    idRecibo: null,
+    flagPivot: null,
+    idSesion: null,
+    tipoPermiso: null
+
   };
   productoElegido = null;
   isLoadingMetodo = false;
@@ -85,7 +102,8 @@ export class RoamingComponent implements OnInit {
     admin: '',
     tmcode: '',
     flagPivot: '',
-    idCategoria: ''
+    idCategoria: '',
+    idSesion: ''
   }
 
   constructor(
@@ -97,6 +115,7 @@ export class RoamingComponent implements OnInit {
     private methods: MethodsService,
     private omp: ObtenerMetodosPagoService,
     private validarDegradacionService: ValidarDegradacionService,
+    private readonly sessionService: SessionService
   ) {
     this.paises = this.globalObjectService.getObject('paisesRoaming');
     this.paisesRoamingSinFrontera = this.globalObjectService.getObject('paisesRoamingSinFrontera');
@@ -157,7 +176,21 @@ export class RoamingComponent implements OnInit {
     // this.servicioCompartido.tipoVal = tipoVal;
     this.requestRoaming.tipoVal = tipoVal;
     this.requestRoaming.zone_code = this.zonaRoaming.zone_code;
+
+    this.requestRoaming.idProductoServicio = this.servicioCompartido.msisdn;
+    this.requestRoaming.tipoDocumento = this.servicioCompartido.tipoDocumento;
+    this.requestRoaming.numeroDocumento = this.servicioCompartido.numeroDocumento;
+    this.requestRoaming.tipoLinea = this.servicioCompartido.tipoLinea;
+    this.requestRoaming.tipoCliente = this.servicioCompartido.tipoCliente;
+    this.requestRoaming.idCuenta = '134';
+    this.requestRoaming.idRecibo = '134';
+    this.requestRoaming.flagPivot = '0';
+    this.requestRoaming.idSesion = this.sessionService.getSessionId();
+    this.requestRoaming.tipoPermiso = this.servicioCompartido.tipoPermiso;
+    console.log("requestRoaming - validarCompraRoaming:", this.requestRoaming);
+
     this.vcRoamingService.validarProductodeCompraRoaming(
+
       this.requestRoaming,
       () => {
         const valRoaming = this.vcRoamingService.validarRoamingResponse;
@@ -215,7 +248,7 @@ export class RoamingComponent implements OnInit {
   revisarSinFronteras() {
 
     //console.log("planRoaming", this.servicioCompartido.planRoaming);
-    
+
 
     // if (this.sinFronterasMundial()) {
 
@@ -240,15 +273,66 @@ export class RoamingComponent implements OnInit {
 
 
     // } else {
-      if (
-        this.servicioCompartido.planRoaming == "" ||
-        this.servicioCompartido.planRoaming == undefined
-      ) {
+    if (
+      this.servicioCompartido.planRoaming == "" ||
+      this.servicioCompartido.planRoaming == undefined
+    ) {
+      this.sinFronterasMsg = false;
+      this.showContentDiarioMensual = true;
+      if (this.zonaRoaming.country_code == "23" || this.zonaRoaming.country_code == "32" || this.zonaRoaming.country_code == "41") {
         this.sinFronterasMsg = false;
-        this.showContentDiarioMensual = true;
-        if (this.zonaRoaming.country_code == "23" || this.zonaRoaming.country_code == "32" || this.zonaRoaming.country_code == "41") {
-          this.sinFronterasMsg = false;
-          this.showContentDiarioMensual = false;
+        this.showContentDiarioMensual = false;
+        const data = {
+          content:
+            Constantes.WPSMensajeError.value.ROAMING_MENSAJE_FELICIDADES,
+          mainButtonBehavior: ButtonBehavior.SimplyClose,
+          title:
+            Constantes.WPSMensajeError.value.ROAMING_TITULO_FELICIDADES +
+            " " +
+            this.zonaRoaming.country +
+            "!",
+          buttonMessage: "Entendido",
+          isInvertedButton: null,
+          imagen: { path: "avion_roaming", pos: "up" },
+        };
+        this.uiService.openPopup(data);
+
+
+
+        this.hideMapa = false;
+        // this.obtenerOfertasCompra(
+        //   this.categoriaEscogida,
+        //   this.zonaRoaming.zone_code,
+        // );
+
+      }
+      else if (this.zonaRoaming.zone_code != "0") {
+        this.hideMapa = true;
+        this.obtenerOfertasCompra(
+          this.categoriaEscogida,
+          this.zonaRoaming.zone_code,
+        );
+
+      } else {
+        this.showContentDiarioMensual = false;
+      }
+    } else if (
+      this.servicioCompartido.planRoaming == "3661" ||
+      this.servicioCompartido.planRoaming == "Beneficio_BSF"
+    ) {
+      let sinf = false;
+
+      for (const paisSinFrontera of this.paisesRoamingSinFrontera) {
+        if (
+          this.zonaRoaming.country_code == paisSinFrontera.country_code &&
+          this.zonaRoaming.country_code != "48"
+        ) {
+          sinf = true;
+        }
+      }
+
+      if (this.zonaRoaming.zone_code != "0") {
+        if (sinf) {
           const data = {
             content:
               Constantes.WPSMensajeError.value.ROAMING_MENSAJE_FELICIDADES,
@@ -264,108 +348,57 @@ export class RoamingComponent implements OnInit {
           };
           this.uiService.openPopup(data);
 
-
-
-          this.hideMapa = false;
-          // this.obtenerOfertasCompra(
-          //   this.categoriaEscogida,
-          //   this.zonaRoaming.zone_code,
-          // );
-
-        }
-        else if (this.zonaRoaming.zone_code != "0") {
-          this.hideMapa = true;
+          this.sinFronterasMsg = true;
+          this.showContentDiarioMensual = false;
+        } else {
+          this.sinFronterasMsg = false;
+          this.showContentDiarioMensual = true;
           this.obtenerOfertasCompra(
             this.categoriaEscogida,
             this.zonaRoaming.zone_code,
           );
-
-        } else {
-          this.showContentDiarioMensual = false;
-        }
-      } else if (
-        this.servicioCompartido.planRoaming == "3661" ||
-        this.servicioCompartido.planRoaming == "Beneficio_BSF"
-      ) {
-        let sinf = false;
-
-        for (const paisSinFrontera of this.paisesRoamingSinFrontera) {
-          if (
-            this.zonaRoaming.country_code == paisSinFrontera.country_code &&
-            this.zonaRoaming.country_code != "48"
-          ) {
-            sinf = true;
-          }
-        }
-
-        if (this.zonaRoaming.zone_code != "0") {
-          if (sinf) {
-            const data = {
-              content:
-                Constantes.WPSMensajeError.value.ROAMING_MENSAJE_FELICIDADES,
-              mainButtonBehavior: ButtonBehavior.SimplyClose,
-              title:
-                Constantes.WPSMensajeError.value.ROAMING_TITULO_FELICIDADES +
-                " " +
-                this.zonaRoaming.country +
-                "!",
-              buttonMessage: "Entendido",
-              isInvertedButton: null,
-              imagen: { path: "avion_roaming", pos: "up" },
-            };
-            this.uiService.openPopup(data);
-
-            this.sinFronterasMsg = true;
-            this.showContentDiarioMensual = false;
-          } else {
-            this.sinFronterasMsg = false;
-            this.showContentDiarioMensual = true;
-            this.obtenerOfertasCompra(
-              this.categoriaEscogida,
-              this.zonaRoaming.zone_code,
-            );
-          }
-        }
-      } else if (
-        this.servicioCompartido.planRoaming == "4194" ||
-        this.servicioCompartido.planRoaming == "BF2"
-      ) {
-        for (const paisSinFrontera of this.paisesRoamingSinFrontera) {
-          if (this.zonaRoaming.country_code == paisSinFrontera.country_code) {
-            var sinf = true;
-          }
-        }
-
-        if (this.zonaRoaming.zone_code != "0") {
-          if (sinf) {
-            const data = {
-              content:
-                Constantes.WPSMensajeError.value.ROAMING_MENSAJE_FELICIDADES,
-              mainButtonBehavior: ButtonBehavior.SimplyClose,
-              title:
-                Constantes.WPSMensajeError.value.ROAMING_TITULO_FELICIDADES +
-                " " +
-                this.zonaRoaming.country +
-                "!",
-              buttonMessage: "Entendido",
-              isInvertedButton: null,
-              imagen: { path: "avion_roaming", pos: "up" },
-            };
-            this.uiService.openPopup(data);
-
-            this.sinFronterasMsg = true;
-            this.showContentDiarioMensual = false;
-          } else {
-            this.sinFronterasMsg = false;
-            this.showContentDiarioMensual = true;
-            this.obtenerOfertasCompra(
-              this.categoriaEscogida,
-              this.zonaRoaming.zone_code,
-            );
-          }
-
         }
       }
+    } else if (
+      this.servicioCompartido.planRoaming == "4194" ||
+      this.servicioCompartido.planRoaming == "BF2"
+    ) {
+      for (const paisSinFrontera of this.paisesRoamingSinFrontera) {
+        if (this.zonaRoaming.country_code == paisSinFrontera.country_code) {
+          var sinf = true;
+        }
+      }
+
+      if (this.zonaRoaming.zone_code != "0") {
+        if (sinf) {
+          const data = {
+            content:
+              Constantes.WPSMensajeError.value.ROAMING_MENSAJE_FELICIDADES,
+            mainButtonBehavior: ButtonBehavior.SimplyClose,
+            title:
+              Constantes.WPSMensajeError.value.ROAMING_TITULO_FELICIDADES +
+              " " +
+              this.zonaRoaming.country +
+              "!",
+            buttonMessage: "Entendido",
+            isInvertedButton: null,
+            imagen: { path: "avion_roaming", pos: "up" },
+          };
+          this.uiService.openPopup(data);
+
+          this.sinFronterasMsg = true;
+          this.showContentDiarioMensual = false;
+        } else {
+          this.sinFronterasMsg = false;
+          this.showContentDiarioMensual = true;
+          this.obtenerOfertasCompra(
+            this.categoriaEscogida,
+            this.zonaRoaming.zone_code,
+          );
+        }
+
+      }
+    }
     // }
   }
 
@@ -377,19 +410,19 @@ export class RoamingComponent implements OnInit {
       .toPromise()
       .then((response: any) => {
         this.listaProductos = response;
-       
-        
-        
+
+
+
         const listaProductosFiltradosDia = this.listaProductos.filter(
-          
+
           (opt) => opt.vigencia === Constantes.WPSVigenciaRoaming.value.diario,
-          
+
         );
-        
+
         const listaProductosFiltradosMes = this.listaProductos.filter(
           (opt) => opt.vigencia !== Constantes.WPSVigenciaRoaming.value.diario,
         );
-        
+
         this.hideDiario = false;
         this.hideMensual = false;
         this.hideMensualMundial = false;
@@ -496,11 +529,11 @@ export class RoamingComponent implements OnInit {
         //     (opt) => opt.zone === this.zonaClaro && opt.country_code != "48" && opt.country_code != "23" && opt.country_code != "32" && opt.country_code != "41",
         //   );
         // } else {
-          this.opcionesPaisesZona = this.paises.filter(
-            (opt) => opt.zone === this.zonaClaro && opt.country_code != "48" && opt.country_code != "23" && opt.country_code != "32" && opt.country_code != "41"
-            //  && opt.country_code != "44" && opt.country_code != "122"
-             ,
-          );
+        this.opcionesPaisesZona = this.paises.filter(
+          (opt) => opt.zone === this.zonaClaro && opt.country_code != "48" && opt.country_code != "23" && opt.country_code != "32" && opt.country_code != "41"
+          //  && opt.country_code != "44" && opt.country_code != "122"
+          ,
+        );
         // }
       }
 
@@ -559,17 +592,17 @@ export class RoamingComponent implements OnInit {
 
     // if (tipo === "MUNDIAL") {
     //   console.log('this.listaProductosMundiales', this.listaProductosMundiales);
-      
+
     //   this.listaProductosFiltrados = this.listaProductosMundiales;
     // } else 
 
     if (tipo === "DIARIA") {
-  
-      
+
+
       this.listaProductosFiltrados = this.listaProductos.filter(
         (opt) => opt.tipoVigencia === tipo
       );
-    } 
+    }
     // else {
     //   if (this.zonaRoaming.country_code == "122" || this.zonaRoaming.country_code == "44") {
     //     this.listaProductosFiltrados = this.listaProductosMundiales;
@@ -579,9 +612,9 @@ export class RoamingComponent implements OnInit {
     //     );
     //   }
     // }
-      this.listaProductosFiltrados = this.listaProductos.filter(
-           (opt) => opt.tipoVigencia === tipo
-        );
+    this.listaProductosFiltrados = this.listaProductos.filter(
+      (opt) => opt.tipoVigencia === tipo
+    );
     this.requestRoaming.tipoRoming =
       Constantes.WPSVigenciaRoaming.value.mensual;
     this.requestRoaming.vigenciaProducto =
@@ -609,6 +642,7 @@ export class RoamingComponent implements OnInit {
     this.reqValidarDegradacion.idProductoServicio = this.servicioCompartido.idProductoServicio;
     this.reqValidarDegradacion.admin = this.servicioCompartido.isAdmin;
     this.reqValidarDegradacion.tmcode = this.servicioCompartido.codigoPlanTarifario;
+    this.reqValidarDegradacion.idSesion = this.servicioCompartido.idSesion;
     if (this.servicioCompartido.isONE) {
       this.reqValidarDegradacion.flagPivot = '1';
     } else {
@@ -621,7 +655,7 @@ export class RoamingComponent implements OnInit {
       if (idRespuesta === "0") {
         this.isDegradado = this.validarDegradacionService.validarDegradacionResponse.degradado;
         this.identificadorUsuarioToBeRequestType = this.validarDegradacionService.validarDegradacionResponse.IdentificadorUsuarioToBeRequestType
-        if (this.isDegradado === "true") {
+        if (this.isDegradado) {
           this.omp.obtenerMetodosDePago(this.productoElegido, this.creditoSaldo.lblSaldoPrepago, this.identificadorUsuarioToBeRequestType).subscribe((response) => {
             this.listaMetodosPago = response.listMetodoPago;
             this.obtenerMetodosPagoIdRespuesta = response.idRespuesta;
@@ -657,6 +691,19 @@ export class RoamingComponent implements OnInit {
         this.productoElegido.idProductoDeCompra;
       this.requestRoaming.tipoVal = Constantes.WPSTipoClic.value.clicOfertas;
       this.requestRoaming.zone_code = this.zonaRoaming.zone_code;
+
+      // nuevos parametros agregados
+      this.requestRoaming.idProductoServicio = this.servicioCompartido.msisdn;
+      this.requestRoaming.tipoDocumento = this.servicioCompartido.tipoDocumento;
+      this.requestRoaming.numeroDocumento = this.servicioCompartido.numeroDocumento;
+      this.requestRoaming.tipoLinea = this.servicioCompartido.tipoLinea;
+      this.requestRoaming.tipoCliente = this.servicioCompartido.tipoCliente;
+      this.requestRoaming.idCuenta = '134';
+      this.requestRoaming.idRecibo = '134';
+      this.requestRoaming.flagPivot = '1';
+      this.requestRoaming.idSesion = this.sessionService.getSessionId();
+      this.requestRoaming.tipoPermiso = this.servicioCompartido.tipoPermiso;
+      console.log("requestRoaming - habilitarMetodoPago:", this.requestRoaming);
 
       this.vcRoamingService.validarProductodeCompraRoaming(
         this.requestRoaming,

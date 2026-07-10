@@ -1,25 +1,23 @@
 {
-	"comunResponseType": {
-		"MessageResponse": {
-			"Body": {
-				"defaultServiceResponse": {
-					"planRoaming": "",
-					"codigoBloqueo": "",
-					"codigoPlanTarifario": "Claro60_5",
-					"mensaje": "Transacci\u00ef\u00bf\u00bdn Exitosa",
-					"codigoTipoPlan": "0",
-					"msisdn": "934710644",
-					"tipoCliente": "1",
-					"idRespuesta": "0",
-					"tipoLinea": "1",
-					"codigoPlanComercial": "317",
-					"pivot": "0",
-					"emailClaro": "false",
-					"csIdPub": "",
-					"codigoTipoLinea": "1"
-				}
-			},
-			"Header": ""
-		}
-	}
+   "responseAudit":    {
+      "idTransaccion": "4566567567567",
+      "codigoRespuesta": "0",
+      "mensajeRespuesta": "Proceso exitoso"
+   },
+   "responseData":    {
+      "planRoaming": "Beneficio_BSF",
+      "codigoBloqueo": "prueba",
+      "codigoPlanTarifario": "claroMaxIntnacional_49Chip_CROne",
+      "mensaje": "prueba",
+      "codigoTipoPlan": "prueba",
+      "msisdn": "919980210",
+      "tipoCliente": "1",
+      "idRespuesta": "prueba",
+      "tipoLinea": "2",
+      "codigoPlanComercial": "",
+      "pivot": "1",
+      "emailClaro": "prueba",
+      "csIdPub": "prueba",
+      "codigoTipoLinea": "prueba"
+   }
 }

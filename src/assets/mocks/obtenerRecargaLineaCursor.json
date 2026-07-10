@@ -1,0 +1,25 @@
+{{
+
+
+
+
+
+
+
+    "idSesion": "123132165"    "idTransaccional": "34234234",    "excepcion": null,    "mensaje": "Consulta con éxito, se procesó correctamente la solicitud.",    "idRespuesta": "0",    "categoria": null,  "defaultServiceResponse": {  "defaultServiceResponse": {
+    "categoria": null,
+    "idRespuesta": "0",
+    "mensaje": "Consulta con éxito, se procesó correctamente la solicitud.",
+    "excepcion": null,
+    "idTransaccional": "34234234",
+    "idSesion": "123132165"
+  },
+  "recargaLineaCursor": {
+    "idRecarga": null,
+    "numLinea": "51994587181",
+    "ultimaFecha": "2026/02/13 12:26:21",
+    "monto": "1.0",
+    "ultimoSaldo": "1.0",
+    "estadoCompra": "1"
+  }
+}

@@ -11,7 +11,7 @@
     [ngClass]="{ promocion: infoPopUp.recomendacionModal.CallToAction !== '1' }"
   >
     <div style="display: flex;justify-content: flex-end;">
-        <div style="height: 24px;">
+          <div style="height: 24px;">
             <div
             class="cerrarNuevoPopUp"
             (click)="cerrarPop()"
@@ -24,7 +24,7 @@
     <div style="min-width: 320px">
         <img
         class="image-publicidad-src "
-        [src]="infoPopUp.recomendacionModal.Imagen"
+        [src]="infoPopUp.recomendacionModal.Imagen +'?v=' + variable"
       />
     </div>
     <div style="padding: 0px 33px;height: 40px;display: flex;justify-content: center;align-items: center"  

@@ -3,14 +3,13 @@ import { environment } from 'src/environments/environment';
 import { WefClientService } from '../core/http/wef-client.service';
 import { Constantes } from './constants';
 import { ServicioCompartidoService } from './../core/services/servicio-compartido.service';
-
 @Injectable({
   providedIn: 'root'
 })
 export class ValidarCompraRoamingService {
 
   constructor(private wcs: WefClientService,
-              private servicioCompartido: ServicioCompartidoService) { }
+    private servicioCompartido: ServicioCompartidoService) { }
 
 
 
@@ -29,7 +28,11 @@ export class ValidarCompraRoamingService {
   };
 
 
+
+
   validarProductodeCompraRoaming(parmRoaming: any, callback) {
+
+    console.log("parmRoaming =>", parmRoaming);
 
     if (parmRoaming.tipoVal == Constantes.WPSTipoClic.value.clicMensual || parmRoaming.tipoVal == Constantes.WPSTipoClic.value.clicDiario) {
       parmRoaming.tipoVal = Constantes.WPSTipoClic.value.clicPaises;
@@ -39,9 +42,9 @@ export class ValidarCompraRoamingService {
     this.wcs.post(urlValidarProductoCompra, requestValRoaing).subscribe(
       response => {
         console.log('Response validarProductodeCompraRoaming: ' + JSON.stringify(response));
-        const idRespuesta = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
+        const idRespuesta = response.defaultServiceResponse.idRespuesta;
         this.validarRoamingResponse.idRespuesta = idRespuesta;
-        this.validarRoamingResponse.mensaje = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.mensaje;
+        this.validarRoamingResponse.mensaje = response.defaultServiceResponse.mensaje;
         callback();
       },
       error => {
@@ -51,6 +54,7 @@ export class ValidarCompraRoamingService {
       }
     );
   }
+
 
   getrequestValidarRoaming(parmRoaming: any) {
     const request = {
@@ -73,7 +77,21 @@ export class ValidarCompraRoamingService {
       flagCopiaComprador: null,
       isPaymentEngine: null,
       flagFavorito: null,
-      admin: null
+      admin: null,
+
+      // campos adicionales
+
+      idProductoServicio: null,
+      email: null,
+      tipoDocumento: null,
+      numeroDocumento: null,
+      tipoLinea: null,
+      tipoCliente: null,
+      idCuenta: null,
+      idRecibo: null,
+      flagPivot: null,
+      idSesion: null,
+      tipoPermiso: null
     };
 
     request.admin = this.servicioCompartido.isAdmin;
@@ -92,20 +110,48 @@ export class ValidarCompraRoamingService {
       request.tipoValidacion = parmRoaming.tipoVal;
       request.idProductoDeCompra = parmRoaming.idProductoDeCompra;
     }
+
+    request.idProductoServicio = parmRoaming.idProductoServicio;
+    request.email = parmRoaming.email;
+    request.tipoDocumento = parmRoaming.tipoDocumento;
+    request.numeroDocumento = parmRoaming.numeroDocumento;
+    request.tipoLinea = parmRoaming.tipoLinea;
+    request.tipoCliente = parmRoaming.tipoCliente;
+    request.idCuenta = parmRoaming.idCuenta;
+    request.idRecibo = parmRoaming.idRecibo;
+    request.flagPivot = parmRoaming.flagPivot;
+    request.idSesion = parmRoaming.idSesion;
+    request.tipoPermiso = parmRoaming.tipoPermiso;
     return request;
   }
 
-  validarRoamingActivo(callback) {
+  validarRoamingActivo(parmRoaming, callback) {
     const urlValidarRoaming = environment.urlComprasyPAgosWef.validarRoaming;
-    let request;
+
+    const flagPivotConst=this.servicioCompartido.isONE ? '1' : '0';
+    // let request;
+
+    const request = {
+
+      email: parmRoaming.idProductoServicio,
+      tipoDocumento: parmRoaming.tipoDocumento,
+      numeroDocumento: parmRoaming.numeroDocumento,
+      msisdn: this.servicioCompartido.msisdn,
+      tipoLinea: parmRoaming.tipoLinea,
+      tipoCliente: parmRoaming.tipoCliente,
+      flagPivot: flagPivotConst,
+      idProductoServicio: this.servicioCompartido.msisdn
+
+    };
+    
     this.wcs.post(urlValidarRoaming, request).subscribe(
       response => {
         console.log('Response urlValidarRoaming: ' + JSON.stringify(response));
-        const idRespuesta = response.comunResponseType.MessageResponse.Body.defaultServiceResponse.idRespuesta;
+        const idRespuesta = response.defaultServiceResponse.idRespuesta;
         this.validarRoamingActivoResponse.idRespuesta = idRespuesta;
         if (Number(idRespuesta) === 0) {
           console.log('validarRoamingActivo idRespuesta 0');
-          const listServiciosAdicionales = response.comunResponseType.MessageResponse.Body.listado;
+          const listServiciosAdicionales = response.listado[0];
 
           this.validarRoamingActivoResponse.listServiciosAdicionales = listServiciosAdicionales;
           this.validarRoamingActivoResponse.status = listServiciosAdicionales.status;

@@ -5,13 +5,16 @@ import { FormGroup, Validators, FormBuilder } from '@angular/forms';
 import { Constantes } from 'src/app/services/constants';
 import { CorreoEnviarService } from 'src/app/services/correo-enviar.service';
 import { environment } from 'src/environments/environment';
+import { ServicioCompartidoService } from 'src/app/core/services/servicio-compartido.service';
+import { RegistrarTrazabilidadOfertaService } from 'src/app/services/registrar-trazabilidad-oferta.service';
+import { SessionService } from 'src/app/services/session';
 @Component({
   selector: 'app-popup-promociones',
   templateUrl: './popup-promociones.component.html',
   styleUrls: ['./popup-promociones.component.scss']
 })
 export class PopupPromocionesComponent implements OnInit {
-
+  variable!: number; 
   @Input() infoPopUp: any;
   @Input() nombrePopUp: string;
 
@@ -21,15 +24,17 @@ export class PopupPromocionesComponent implements OnInit {
   esEventos = false;
 
   constructor(private formBuilder: FormBuilder, private enviarCorreo: CorreoEnviarService, private popupService: PopupService,
-              private ms: MethodsService) {
+              private readonly ms: MethodsService,
+              private readonly servicioCompartido: ServicioCompartidoService,
+              private readonly trazabilidadService: RegistrarTrazabilidadOfertaService,
+              private readonly sessionService: SessionService) {
     this.correoForm = this.formBuilder.group({
       correo: ['', [Validators.required, Validators.minLength(5), Validators.email]]
     });
   }
 
   ngOnInit() {
-    console.log("popup a mostrar")
-    console.log(this.infoPopUp)
+    this.variable = new Date().getTime();
   }
 
   cerrarPop() {
@@ -77,6 +82,7 @@ export class PopupPromocionesComponent implements OnInit {
 
     if (!this.esEventos) {
       request = {
+        idProductoServicio: this.servicioCompartido.idProductoServicio,
         mailCelEnvio: null,
         codigoSecreto: null,
         mail: null,
@@ -88,6 +94,7 @@ export class PopupPromocionesComponent implements OnInit {
       };
     } else {
       request = {
+        idProductoServicio: this.servicioCompartido.idProductoServicio,
         mailCelEnvio: null,
         codigoSecreto: null,
         mail: null,
@@ -139,10 +146,22 @@ export class PopupPromocionesComponent implements OnInit {
   }
 
   callToActionRecomendacion(promocion: any) {
-    console.log('Call to action %O', promocion);
+    console.log('Call to action recomendacion-promocion %O', promocion);
     if (promocion.CallToAction !== '1') {
       return;
     }
+
+    const request = {
+      idSesion:    this.sessionService.getSessionId(),
+      idProducto:  Number(promocion.idProductoDeCompra) || 0,
+      linea:       this.servicioCompartido.msisdn,
+      canal:       Number(this.servicioCompartido.canal),
+      idTipoLinea: Number(this.servicioCompartido.tipoLinea),
+      autenticado: this.servicioCompartido.autenticado
+    };
+    
+    this.trazabilidadService.registrarTrazabilidadOferta(request, () => {});
+
     let message = '';
     if (promocion.codigoCategoria == '') {
       message =  (promocion.idProductoDeCompra != '') ? `action_recomendados_${promocion.idProductoDeCompra}` : '';

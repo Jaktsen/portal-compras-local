@@ -1,0 +1,9 @@
+{
+  "registrarTrazabilidadResponse": {
+    "responseAudit": {
+      "idTransaccion": "6e4627b8-c195-4893-baa8-a9f9d6314135",
+      "codigoRespuesta": "0",
+      "mensajeRespuesta": "Operacion exitosa"
+    }
+  }
+}

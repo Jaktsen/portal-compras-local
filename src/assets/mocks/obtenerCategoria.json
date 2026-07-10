@@ -1,355 +1,469 @@
 {
-    "comunResponseType": {
-        "MessageResponse": {
-            "Body": {
-                "listaCategoriasDeCompra": [
-                    {
-                        "codCategoria":"11",
-                        "cacnOrden":"6",
-                        "canvCodigoCanal":"3",
-                        "catvLogo":"Paquetes Full Velocidad",
-                        "idCategoriaDeCompra":"9",
-                        "titulo":"Paquetes Alta Velocidad",
-                        "catcEstado":"1",
-                        "canvNombre":"PORTALCOMPRAS"
-                     },
-                     {
-						"codCategoria": "24",
-						"cacnOrden": "5",
-						"canvCodigoCanal": "3",
-						"catvLogo": "Paquetes IFI/LTE",
-						"idCategoriaDeCompra": "801",
-						"titulo": "Recupera tu velocidad",
-						"catcEstado": "1",
-						"canvNombre": "PORTALCOMPRAS"
-					},
-                    {
-                        "codCategoria": "1",
-                        "cacnOrden": "2",
-                        "canvCodigoCanal": "3",
-                        "catvLogo": "\/wps\/wcm\/connect\/ac46fba1-e6f1-4cc9-bec5-4bd69edf240f\/icon-compras-internet.png?MOD=AJPERES",
-                        "idCategoriaDeCompra": "2",
-                        "titulo": "Paquetes de Megas",
-                        "catcEstado": "1",
-                        "canvNombre": "PORTALCOMPRAS"
-                    },
-                    {
-                        "codCategoria": "10",
-                        "cacnOrden": "3",
-                        "canvCodigoCanal": "3",
-                        "catvLogo": "Redes Sociales",
-                        "idCategoriaDeCompra": "3",
-                        "titulo": "Redes Sociales",
-                        "catcEstado": "1",
-                        "canvNombre": "PORTALCOMPRAS"
-                    },
-                    {
-                        "listaSubCategorias": [
-                            {
-                                "canvCodigoCanal": "3",
-                                "listaCaracteristicas": [
-                                    {
-                                        "idCaracteristica": "1",
-                                        "estilo": "titulo_celeste",
-                                        "orden": "1",
-                                        "nombre": "Llamadas y SMS"
-                                    },
-                                    {
-                                        "idCaracteristica": "2",
-                                        "estilo": "titulo_celeste",
-                                        "orden": "2",
-                                        "nombre": "Ilimitados"
-                                    }
-                                ],
-                                "titulo": "Llamadas y SMS Ilimitadas",
-                                "codCategoria": "41",
-                                "precioClaroPuntos": "",
-                                "idCategoriaDeCompra": "11",
-                                "catcEstado": "1",
-                                "catvLogo": "Llamadas y SMS Ilimitadas",
-                                "canvNombre": "PORTALCOMPRAS",
-                                "cacnOrden": "1"
-                            },
-                            {
-                                "canvCodigoCanal": "3",
-                                "listaCaracteristicas": [
-                                    {
-                                        "idCaracteristica": "81",
-                                        "estilo": "titulo_celeste",
-                                        "orden": "1",
-                                        "nombre": "Minutos"
-                                    },
-                                    {
-                                        "idCaracteristica": "82",
-                                        "estilo": "titulo_celeste",
-                                        "orden": "2",
-                                        "nombre": "Internacionales"
-                                    }
-                                ],
-                                "titulo": "Minutos Internacionales",
-                                "codCategoria": "21",
-                                "precioClaroPuntos": "",
-                                "idCategoriaDeCompra": "41",
-                                "catcEstado": "1",
-                                "catvLogo": "Minutos Internacionales",
-                                "canvNombre": "PORTALCOMPRAS",
-                                "cacnOrden": "100"
-                            }
-                        ],
-                        "canvCodigoCanal": "3",
-                        "titulo": "Paquetes de Minutos y SMS",
-                        "codCategoria": "2",
-                        "idCategoriaDeCompra": "4",
-                        "catcEstado": "1",
-                        "catvLogo": "\/wps\/wcm\/connect\/514d85d1-9072-443d-a320-5910dbdd0529\/icon-compras-voz-sms.png?MOD=AJPERES",
-                        "canvNombre": "PORTALCOMPRAS",
-                        "cacnOrden": "4"
-                    },
-                    {
-                        "codCategoria": "4",
-                        "cacnOrden": "5",
-                        "canvCodigoCanal": "3",
-                        "catvLogo": "\/wps\/wcm\/connect\/cdeeda73-6b01-460a-ab0e-1dd663cc7029\/icon-compras-soles.png?MOD=AJPERES",
-                        "idCategoriaDeCompra": "5",
-                        "titulo": "Recarga de Soles",
-                        "catcEstado": "0",
-                        "canvNombre": "PORTALCOMPRAS"
-                    },
-                    {
-                        "listaSubCategorias": [
-                            {
-                                "canvCodigoCanal": "3",
-                                "titulo": "Zona Claro",
-                                "codCategoria": "6",
-                                "precioClaroPuntos": "",
-                                "idCategoriaDeCompra": "16",
-                                "catcEstado": "1",
-                                "catvLogo": "Zona Claro",
-                                "canvNombre": "PORTALCOMPRAS",
-                                "cacnOrden": "1"
-                            },
-                            {
-                                "canvCodigoCanal": "3",
-                                "titulo": "Zona Extendida",
-                                "codCategoria": "7",
-                                "precioClaroPuntos": "",
-                                "idCategoriaDeCompra": "17",
-                                "catcEstado": "1",
-                                "catvLogo": "Zona Claro Extendida",
-                                "canvNombre": "PORTALCOMPRAS",
-                                "cacnOrden": "2"
-                            },
-                            {
-                                "canvCodigoCanal": "3",
-                                "titulo": "Zona Mundo",
-                                "codCategoria": "8",
-                                "precioClaroPuntos": "",
-                                "idCategoriaDeCompra": "18",
-                                "catcEstado": "1",
-                                "catvLogo": "Roaming Mundo",
-                                "canvNombre": "PORTALCOMPRAS",
-                                "cacnOrden": "3"
-                            }
-                        ],
-                        "canvCodigoCanal": "3",
-                        "titulo": "Paquetes Roaming",
-                        "codCategoria": "5",
-                        "idCategoriaDeCompra": "7",
-                        "catcEstado": "1",
-                        "catvLogo": "\/wps\/wcm\/connect\/95fda93e-a48f-473d-bbf5-d7e36de68249\/icon-compras-roaming.png?MOD=AJPERES",
-                        "canvNombre": "PORTALCOMPRAS",
-                        "cacnOrden": "8"
-                    },
-                    {
-                        "canvCodigoCanal": "3",
-                        "titulo": "Paquetes Roaming",
-                        "codCategoria": "5",
-                        "idCategoriaDeCompra": "7",
-                        "catcEstado": "1",
-                        "catvLogo": "\/wps\/wcm\/connect\/95fda93e-a48f-473d-bbf5-d7e36de68249\/icon-compras-roaming.png?MOD=AJPERES",
-                        "canvNombre": "PORTALCOMPRAS",
-                        "cacnOrden": "8"
-                    },
-                    {
-                        "codCategoria": "25",
-                        "cacnOrden": "6",
-                        "canvCodigoCanal": "3",
-                        "catvLogo": "Claro Musica",
-                        "idCategoriaDeCompra": "884",
-                        "titulo": "Claro M\u00fasica",
-                        "catcEstado": "1",
-                        "canvNombre": "PORTALCOMPRAS"
-                    },
-                    {
-                        "codCategoria": "95",
-                        "cacnOrden": "6",
-                        "canvCodigoCanal": "3",
-                        "catvLogo": "Paquetes Gamer",
-                        "idCategoriaDeCompra": "884",
-                        "titulo": "Paquetes Gamer",
-                        "catcEstado": "1",
-                        "canvNombre": "PORTALCOMPRAS"
-                    },
-                    {
-                        "codCategoria": "13",
-                        "cacnOrden": "9",
-                        "canvCodigoCanal": "3",
-                        "catvLogo": "\/wps\/wcm\/connect\/bc861a46-0ec9-41be-a191-ba8099e20274\/icon-compras-videos.png?MOD=AJPERES",
-                        "idCategoriaDeCompra": "8",
-                        "titulo": "Alquiler de pel\u00edculas",
-                        "catcEstado": "1",
-                        "canvNombre": "PORTALCOMPRAS"
-                    },
-                    
-                    {
-                        "codCategoria": "1",
-                        "cacnOrden": "10",
-                        "canvCodigoCanal": "3",
-                        "catvLogo": "Paquetes Teletrabajo",
-                        "idCategoriaDeCompra": "701",
-                        "titulo": "Paquetes Teletrabajo",
-                        "catcEstado": "1",
-                        "canvNombre": "PORTALCOMPRAS"
-                    },
-                    {
-                        "codCategoria": "29",
-                        "cacnOrden": "10",
-                        "canvCodigoCanal": "3",
-                        "catvLogo": "Paquetes Teletrabajo",
-                        "idCategoriaDeCompra": "701",
-                        "titulo": "Paquetes Teletrabajo",
-                        "catcEstado": "1",
-                        "canvNombre": "PORTALCOMPRAS"
-                    },
-                    {
-                        "listaSubCategorias": [
-                            {
-                                "canvCodigoCanal": "3",
-                                "listaCaracteristicas": [
-                                    {
-                                        "idCaracteristica": "205",
-                                        "estilo": "titulo_negro",
-                                        "orden": "1",
-                                        "nombre": "Regala GB"
-                                    },
-                                    {
-                                        "idCaracteristica": "206",
-                                        "estilo": "titulo_negro",
-                                        "orden": "3",
-                                        "nombre": "para navegar"
-                                    }
-                                ],
-                                "titulo": "Regala GB para navegar",
-                                "codCategoria": "81",
-                                "precioClaroPuntos": "",
-                                "idCategoriaDeCompra": "185",
-                                "catcEstado": "1",
-                                "catvLogo": "Regala GB para navegar",
-                                "canvNombre": "PORTALCOMPRAS",
-                                "cacnOrden": "1"
-                            },
-                            {
-                                "canvCodigoCanal": "3",
-                                "listaCaracteristicas": [
-                                    {
-                                        "idCaracteristica": "207",
-                                        "estilo": "titulo_negro",
-                                        "orden": "2",
-                                        "nombre": "Regala"
-                                    },
-                                    {
-                                        "idCaracteristica": "208",
-                                        "estilo": "titulo_negro",
-                                        "orden": "4",
-                                        "nombre": "Redes Sociales"
-                                    }
-                                ],
-                                "titulo": "Regala Redes Sociales",
-                                "codCategoria": "82",
-                                "precioClaroPuntos": "",
-                                "idCategoriaDeCompra": "186",
-                                "catcEstado": "1",
-                                "catvLogo": "Regala Redes Sociales",
-                                "canvNombre": "PORTALCOMPRAS",
-                                "cacnOrden": "2"
-                            }
-                        ],
-                        "canvCodigoCanal": "3",
-                        "titulo": "Gift Card",
-                        "codCategoria": "80",
-                        "idCategoriaDeCompra": "184",
-                        "catcEstado": "1",
-                        "catvLogo": "Gift Card",
-                        "canvNombre": "PORTALCOMPRAS",
-                        "cacnOrden": "11"
-                    },
-                    {
-                        "listaSubCategorias": {
-                            "canvCodigoCanal": "3",
-                            "listaCaracteristicas": [
-                                {
-                                    "idCaracteristica": "493",
-                                    "estilo": "titulo_negro",
-                                    "orden": "1",
-                                    "nombre": "Canjea"
-                                },
-                                {
-                                    "idCaracteristica": "494",
-                                    "estilo": "titulo_negro",
-                                    "orden": "2",
-                                    "nombre": "Claro Evento 2"
-                                }
-                            ],
-                            "titulo": "Evento 2",
-                            "codCategoria": "17",
-                            "precioClaroPuntos": "",
-                            "idCategoriaDeCompra": "529",
-                            "catcEstado": "1",
-                            "catvLogo": "Evento 2",
-                            "canvNombre": "PORTALCOMPRAS",
-                            "cacnOrden": "2"
-                        },
-                        "canvCodigoCanal": "3",
-                        "titulo": "Eventos Claro Club",
-                        "codCategoria": "15",
-                        "idCategoriaDeCompra": "527",
-                        "catcEstado": "1",
-                        "catvLogo": "Eventos Claro Club",
-                        "canvNombre": "PORTALCOMPRAS",
-                        "cacnOrden": "13"
-                    },
-                    {
-                        "codCategoria":"26",
-                        "cacnOrden":"7",
-                        "canvCodigoCanal":"3",
-                        "catvLogo":"Paquetes USA + Per\u00fa",
-                        "idCategoriaDeCompra":"1024",
-                        "titulo":"Paquetes USA + Per\u00fa",
-                        "catcEstado":"1",
-                        "canvNombre":"PORTALCOMPRAS"
-                     }
-                ],
-                "defaultServiceResponse": {
-                    "idSesion": "11aac8e7-ae86-4d3b-8bce-68f393d8ba84",
-                    "mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
-                    "idTransaccional": "1b1beb7a-a927-4502-9a56-8336e4c65601",
-                    "idRespuesta": "0"
-                }
+  "defaultServiceResponse": {
+    "categoria": null,
+    "idRespuesta": "0",
+    "mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
+    "excepcion": null,
+    "idTransaccional": "1b1beb7a-a927-4502-9a56-8336e4c65601",
+    "idSesion": "11aac8e7-ae86-4d3b-8bce-68f393d8ba84"
+  },
+  "listaCategoriasDeCompra": [
+    {
+      "idCategoria": "9",
+      "codCategoria": "11",
+      "titulo": "Paquetes Alta Velocidad",
+      "logo": "Paquetes Full Velocidad",
+      "estado": "1",
+      "orden": "6",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": null,
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "801",
+      "codCategoria": "24",
+      "titulo": "Recupera tu velocidad",
+      "logo": "Paquetes IFI/LTE",
+      "estado": "1",
+      "orden": "5",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": null,
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "2",
+      "codCategoria": "1",
+      "titulo": "Paquetes de Megas",
+      "logo": "/wps/wcm/connect/ac46fba1-e6f1-4cc9-bec5-4bd69edf240f/icon-compras-internet.png?MOD=AJPERES",
+      "estado": "1",
+      "orden": "2",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": null,
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "3",
+      "codCategoria": "10",
+      "titulo": "Redes Sociales",
+      "logo": "Redes Sociales",
+      "estado": "1",
+      "orden": "3",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": null,
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "4",
+      "codCategoria": "2",
+      "titulo": "Paquetes de Minutos y SMS",
+      "logo": "/wps/wcm/connect/514d85d1-9072-443d-a320-5910dbdd0529/icon-compras-voz-sms.png?MOD=AJPERES",
+      "estado": "1",
+      "orden": "4",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": [
+        {
+          "idCategoria": "11",
+          "codCategoria": "41",
+          "titulo": "Llamadas y SMS Ilimitadas",
+          "logo": "Llamadas y SMS Ilimitadas",
+          "estado": "1",
+          "orden": "1",
+          "codigoCanal": "3",
+          "nombre": "PORTALCOMPRAS",
+          "codigoTipoLinea": null,
+          "nombreTipoLinea": null,
+          "muestraCatePMegas": null,
+          "precioClaroPuntos": "",
+          "listaSubCategorias": null,
+          "listaCaracteristicas": [
+            {
+              "idCaracteristica": "1",
+              "idCategoria": null,
+              "nombre": "Llamadas y SMS",
+              "orden": "1",
+              "estilo": "titulo_celeste"
             },
-            "Header": {
-                "HeaderResponse": {
-                    "status": {
-                        "type": "0",
-                        "code": "0",
-                        "msgid": "DPS01-bc496c47-47cc-41a0-b702-efc974d858a2",
-                        "message": "EJECUCI\u00d3N CON \u00c9XITO"
-                    },
-                    "pid": "4394b21c-fb61-4727-bb1a-8d4862a007fb",
-                    "consumer": "",
-                    "timestamp": "2021-02-26T10:14:32-06:00",
-                    "VarArg": ""
-                }
+            {
+              "idCaracteristica": "2",
+              "idCategoria": null,
+              "nombre": "Ilimitados",
+              "orden": "2",
+              "estilo": "titulo_celeste"
             }
+          ]
+        },
+        {
+          "idCategoria": "41",
+          "codCategoria": "21",
+          "titulo": "Minutos Internacionales",
+          "logo": "Minutos Internacionales",
+          "estado": "1",
+          "orden": "100",
+          "codigoCanal": "3",
+          "nombre": "PORTALCOMPRAS",
+          "codigoTipoLinea": null,
+          "nombreTipoLinea": null,
+          "muestraCatePMegas": null,
+          "precioClaroPuntos": "",
+          "listaSubCategorias": null,
+          "listaCaracteristicas": [
+            {
+              "idCaracteristica": "81",
+              "idCategoria": null,
+              "nombre": "Minutos",
+              "orden": "1",
+              "estilo": "titulo_celeste"
+            },
+            {
+              "idCaracteristica": "82",
+              "idCategoria": null,
+              "nombre": "Internacionales",
+              "orden": "2",
+              "estilo": "titulo_celeste"
+            }
+          ]
         }
+      ],
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "5",
+      "codCategoria": "4",
+      "titulo": "Recarga de Soles",
+      "logo": "/wps/wcm/connect/cdeeda73-6b01-460a-ab0e-1dd663cc7029/icon-compras-soles.png?MOD=AJPERES",
+      "estado": "0",
+      "orden": "5",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": null,
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "7",
+      "codCategoria": "5",
+      "titulo": "Paquetes Roaming",
+      "logo": "/wps/wcm/connect/95fda93e-a48f-473d-bbf5-d7e36de68249/icon-compras-roaming.png?MOD=AJPERES",
+      "estado": "1",
+      "orden": "8",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": [
+        {
+          "idCategoria": "16",
+          "codCategoria": "6",
+          "titulo": "Zona Claro",
+          "logo": "Zona Claro",
+          "estado": "1",
+          "orden": "1",
+          "codigoCanal": "3",
+          "nombre": "PORTALCOMPRAS",
+          "codigoTipoLinea": null,
+          "nombreTipoLinea": null,
+          "muestraCatePMegas": null,
+          "precioClaroPuntos": "",
+          "listaSubCategorias": null,
+          "listaCaracteristicas": null
+        },
+        {
+          "idCategoria": "17",
+          "codCategoria": "7",
+          "titulo": "Zona Extendida",
+          "logo": "Zona Claro Extendida",
+          "estado": "1",
+          "orden": "2",
+          "codigoCanal": "3",
+          "nombre": "PORTALCOMPRAS",
+          "codigoTipoLinea": null,
+          "nombreTipoLinea": null,
+          "muestraCatePMegas": null,
+          "precioClaroPuntos": "",
+          "listaSubCategorias": null,
+          "listaCaracteristicas": null
+        },
+        {
+          "idCategoria": "18",
+          "codCategoria": "8",
+          "titulo": "Zona Mundo",
+          "logo": "Roaming Mundo",
+          "estado": "1",
+          "orden": "3",
+          "codigoCanal": "3",
+          "nombre": "PORTALCOMPRAS",
+          "codigoTipoLinea": null,
+          "nombreTipoLinea": null,
+          "muestraCatePMegas": null,
+          "precioClaroPuntos": "",
+          "listaSubCategorias": null,
+          "listaCaracteristicas": null
+        }
+      ],
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "884",
+      "codCategoria": "25",
+      "titulo": "Claro Música",
+      "logo": "Claro Musica",
+      "estado": "1",
+      "orden": "6",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": null,
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "884",
+      "codCategoria": "95",
+      "titulo": "Paquetes Gamer",
+      "logo": "Paquetes Gamer",
+      "estado": "1",
+      "orden": "6",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": null,
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "8",
+      "codCategoria": "13",
+      "titulo": "Alquiler de películas",
+      "logo": "/wps/wcm/connect/bc861a46-0ec9-41be-a191-ba8099e20274/icon-compras-videos.png?MOD=AJPERES",
+      "estado": "1",
+      "orden": "9",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": null,
+      "listaCaracteristicas": null
+    },
+	{
+		"codCategoria": "51",
+		"cacnOrden": "11",
+		"canvCodigoCanal": "3",
+		"catvLogo": "\/wps\/wcm\/connect\/bc861a46-0ec9-41be-a191-ba8099e20274\/icon-compras-videos.png?MOD=AJPERES",
+		"idCategoriaDeCompra": "701",
+		"titulo": "Cobertura Internacional",
+		"catcEstado": "1",
+		"canvNombre": "PORTALCOMPRAS"
+	},
+    {
+      "idCategoria": "701",
+      "codCategoria": "1",
+      "titulo": "Paquetes Teletrabajo",
+      "logo": "Paquetes Teletrabajo",
+      "estado": "1",
+      "orden": "10",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": null,
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "701",
+      "codCategoria": "29",
+      "titulo": "Paquetes Teletrabajo",
+      "logo": "Paquetes Teletrabajo",
+      "estado": "1",
+      "orden": "10",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": null,
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "184",
+      "codCategoria": "80",
+      "titulo": "Gift Card",
+      "logo": "Gift Card",
+      "estado": "1",
+      "orden": "11",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": [
+        {
+          "idCategoria": "185",
+          "codCategoria": "81",
+          "titulo": "Regala GB para navegar",
+          "logo": "Regala GB para navegar",
+          "estado": "1",
+          "orden": "1",
+          "codigoCanal": "3",
+          "nombre": "PORTALCOMPRAS",
+          "codigoTipoLinea": null,
+          "nombreTipoLinea": null,
+          "muestraCatePMegas": null,
+          "precioClaroPuntos": "",
+          "listaSubCategorias": null,
+          "listaCaracteristicas": [
+            {
+              "idCaracteristica": "205",
+              "idCategoria": null,
+              "nombre": "Regala GB",
+              "orden": "1",
+              "estilo": "titulo_negro"
+            },
+            {
+              "idCaracteristica": "206",
+              "idCategoria": null,
+              "nombre": "para navegar",
+              "orden": "3",
+              "estilo": "titulo_negro"
+            }
+          ]
+        },
+        {
+          "idCategoria": "186",
+          "codCategoria": "82",
+          "titulo": "Regala Redes Sociales",
+          "logo": "Regala Redes Sociales",
+          "estado": "1",
+          "orden": "2",
+          "codigoCanal": "3",
+          "nombre": "PORTALCOMPRAS",
+          "codigoTipoLinea": null,
+          "nombreTipoLinea": null,
+          "muestraCatePMegas": null,
+          "precioClaroPuntos": "",
+          "listaSubCategorias": null,
+          "listaCaracteristicas": [
+            {
+              "idCaracteristica": "207",
+              "idCategoria": null,
+              "nombre": "Regala",
+              "orden": "2",
+              "estilo": "titulo_negro"
+            },
+            {
+              "idCaracteristica": "208",
+              "idCategoria": null,
+              "nombre": "Redes Sociales",
+              "orden": "4",
+              "estilo": "titulo_negro"
+            }
+          ]
+        }
+      ],
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "527",
+      "codCategoria": "15",
+      "titulo": "Eventos Claro Club",
+      "logo": "Eventos Claro Club",
+      "estado": "1",
+      "orden": "13",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": [
+        {
+          "idCategoria": "529",
+          "codCategoria": "17",
+          "titulo": "Evento 2",
+          "logo": "Evento 2",
+          "estado": "1",
+          "orden": "2",
+          "codigoCanal": "3",
+          "nombre": "PORTALCOMPRAS",
+          "codigoTipoLinea": null,
+          "nombreTipoLinea": null,
+          "muestraCatePMegas": null,
+          "precioClaroPuntos": "",
+          "listaSubCategorias": null,
+          "listaCaracteristicas": [
+            {
+              "idCaracteristica": "493",
+              "idCategoria": null,
+              "nombre": "Canjea",
+              "orden": "1",
+              "estilo": "titulo_negro"
+            },
+            {
+              "idCaracteristica": "494",
+              "idCategoria": null,
+              "nombre": "Claro Evento 2",
+              "orden": "2",
+              "estilo": "titulo_negro"
+            }
+          ]
+        }
+      ],
+      "listaCaracteristicas": null
+    },
+    {
+      "idCategoria": "1024",
+      "codCategoria": "26",
+      "titulo": "Paquetes USA + Perú",
+      "logo": "Paquetes USA + Perú",
+      "estado": "1",
+      "orden": "7",
+      "codigoCanal": "3",
+      "nombre": "PORTALCOMPRAS",
+      "codigoTipoLinea": null,
+      "nombreTipoLinea": null,
+      "muestraCatePMegas": null,
+      "precioClaroPuntos": null,
+      "listaSubCategorias": null,
+      "listaCaracteristicas": null
     }
+  ]
 }
