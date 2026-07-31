@@ -350,7 +350,7 @@ wcm.listas.listaWCMRecomendaciones = [
   {
     idPromocion: "97e8d20c-4ba2-41c1-8ae8-ebe08446a071",
     Imagen: "/assets/img/banners/promo_offer_claro60.png",
-    FechaHoraInicio: "01/01/2020 00:00",
+    FechaHoraInicio: "31/07/2026 00:00",
     FechaHoraFin: "01/12/2026 00:00",
     codigoPlanTarifario: "Claro60_1,Claro60_4,Claro60_6,Claro60_2,Claro60_5,Claro60_7,2441",
     TipoLinea: "1",
