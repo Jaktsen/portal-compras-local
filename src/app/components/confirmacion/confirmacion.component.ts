@@ -23,8 +23,9 @@ import { WefClientService } from 'src/app/core/http/wef-client.service';
 import { SessionService } from 'src/app/services/session';
 import { uuidv4 } from 'src/app/shared/utils/uuid';
 import { environment } from 'src/environments/environment.prod';
+import { MotorPagosGatewayService } from 'src/app/services/motor-pagos-gateway.service';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
-declare var pago: any;
 @Component({
   selector: 'app-confirmacion',
   templateUrl: './confirmacion.component.html',
@@ -82,6 +83,11 @@ export class ConfirmacionComponent implements OnInit {
   infoBoxPairs = [];
   showFooter = true;
 
+  // === Motor de Pagos Gateway (iframe) ===
+  mostrarIframeMotorPagos = false;
+  iframeMotorPagosHtml: SafeHtml = '';
+  iframeMotorPagosUrl = '';
+
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
@@ -103,7 +109,9 @@ export class ConfirmacionComponent implements OnInit {
     private uiService: UiServiceService,
     private readonly _dataLayer: DataLayerService,
     private readonly wcs: WefClientService,
-    private readonly sessionService: SessionService
+    private readonly sessionService: SessionService,
+    private readonly motorPagosGateway: MotorPagosGatewayService,
+    private readonly sanitizer: DomSanitizer
   ) {
     this.textoForm = this.formBuilder.group({
       telephone: [
@@ -441,32 +449,12 @@ export class ConfirmacionComponent implements OnInit {
          this.go.callbackUrl = this.go.callbackUrl + glue + 'mp=' + encodeURIComponent(String(mpTipo));
  
  */
-        const motorPagosFlujoPagoRequest = {
-          urlPortal: this.go.callbackUrl,
-          tipoLogeo: 'WEB',
-          tipoCompra: this.getMotorPagosTipoCompra(this.seleccionData.productoSeleccionado.catvCodCategoria),
-          //   medioPago: this.seleccionData.productoSeleccionado.idMetodoPago,
-          medioPago: this.seleccionData.metodoSeleccionada.idMetodoPago,
-          // mp: mpTipo,
-          numeroOrdenPortal: inicioTransaccionTCResponse.numeroOrden,
-          telefono: this.servicioCompartido.msisdn,
-          monto: this.formatPriceTwoDecimals(this.seleccionData.productoSeleccionado.precioMoneda),
-          token: inicioTransaccionTCResponse.motorPagosToken || Constantes.EMPTY_STRING,
-          codigoPortal: Constantes.MOTOR_PAGOS_CODIGO_PORTAL,
-          //urlTimeoutSesion: Constantes.urlPortal.portalInternetClaro,
-          urlTimeoutSesion: window.location.origin + Constantes.urlPortal.portalInternetClaroBase,
-          transactionFunction: '',
-        };
+        const motorOrden = String(inicioTransaccionTCResponse.numeroOrden);
+        const tokenMotor = inicioTransaccionTCResponse.motorPagosToken || Constantes.EMPTY_STRING;
 
-        // === Cambio: logs de verificación mínimos antes de invocar el Motor ===
-
-        // 4) Logs de verificación inmediatos
-        console.log('[MP][URL] callbackUrl final con mp:', this.go.callbackUrl);
-        console.log('[MP][VAL] tipoMetodoPago:', (this.seleccionData && this.seleccionData.metodoSeleccionada) ? this.seleccionData.metodoSeleccionada.tipoMetodoPago : 'N/A');
-        console.log('[MP][VAL] idMetodoPago:', (this.seleccionData && this.seleccionData.metodoSeleccionada) ? this.seleccionData.metodoSeleccionada.idMetodoPago : 'N/A');
-
-        console.log('motorPagosFlujoPagoRequest:', motorPagosFlujoPagoRequest);
-        this.logSP.registrarLogSP('motorPagosFlujoPagoRequest:', motorPagosFlujoPagoRequest);
+        const iniciarRequest = this.buildIniciarRequest(motorOrden, tokenMotor);
+        console.log('[MP-Gateway] iniciarRequest:', iniciarRequest);
+        this.logSP.registrarLogSP('iniciarRequest:', iniciarRequest);
 
         try {
           this.servicioCompartidoExito.actualizarDatos({ numeroCompra: this.servicioCompartido.msisdn },
@@ -476,7 +464,7 @@ export class ConfirmacionComponent implements OnInit {
 
           window.sessionStorage.setItem('SERVICIO_COMPARTIDO_DATA', JSON.stringify(this.servicioCompartido))
 
-          // campo adicional 
+          // campo adicional
           const numeroOrden = inicioTransaccionTCResponse.numeroOrden;
           const tokenId = inicioTransaccionTCResponse.motorPagosToken || Constantes.EMPTY_STRING
 
@@ -496,29 +484,33 @@ export class ConfirmacionComponent implements OnInit {
           }, 650);
           this.mostrarLoading = false;
 
+          // === Llamada al API Gateway de Motor de Pagos (/iniciar) ===
+          this.motorPagosGateway.iniciar(iniciarRequest).toPromise().then((response: string) => {
+            this.logSP.registrarLogSP('iniciarResponse:', response);
+            this.mostrarIframeMotorPagosFromResponse(response);
 
-          // Logs finales
-          /*  console.log('[MP] urlPortal:', this.go.callbackUrl);
-            console.log('[MP] tipoLogeo:', motorPagosFlujoPagoRequest.tipoLogeo);
-            console.log('[MP] medioPago:', motorPagosFlujoPagoRequest.medioPago);
-            console.log('[MP] mp (body):', motorPagosFlujoPagoRequest.mp);*/
+            if (this.isExpress) {
+              request.flagFavorito = 'E'
+              this._dataLayer.gtm_Event_compra_2('compras_express_pago_exitoso', 'express');
+            }
+            if (this.isDeepLink) {
+              request.flagFavorito = 'D'
+              this._dataLayer.gtm_Event_compra_2('compras_deeplink_pago_exitoso', 'deeplink');
+            }
 
-
-
-          pago.flujoPago(motorPagosFlujoPagoRequest);
-
-          if (this.isExpress) {
-            request.flagFavorito = 'E'
-            this._dataLayer.gtm_Event_compra_2('compras_express_pago_exitoso', 'express');
-          }
-          if (this.isDeepLink) {
-            request.flagFavorito = 'D'
-            this._dataLayer.gtm_Event_compra_2('compras_deeplink_pago_exitoso', 'deeplink');
-          }
-
-          if (this.servicioCompartido.isRecargas()) {
-            this._dataLayer.gtm_Event_pagoSucces('recargas_confirmacion_pago', 'success');
-          }
+            if (this.servicioCompartido.isRecargas()) {
+              this._dataLayer.gtm_Event_pagoSucces('recargas_confirmacion_pago', 'success');
+            }
+          }).catch((error: any) => {
+            if (this.servicioCompartido.isRecargas()) {
+              this._dataLayer.gtm_Event_pago('recargas_confirmacion_pago', 'failure', 'fallo del servidor');
+            }
+            console.error('Ocurrio error al iniciar gateway motorpagos: ', error);
+            this.logSP.registrarLogSP('Ocurrio error al iniciar gateway motorpagos:', error);
+            (document.getElementById('loaderVisa') as HTMLElement).style.display = 'none';
+            this.uiService.openPopup(popupErrordData);
+            this.mostrarLoading = false;
+          });
 
         } catch (error) {
           if (this.servicioCompartido.isRecargas()) {
@@ -553,6 +545,54 @@ export class ConfirmacionComponent implements OnInit {
       this.mostrarLoading = false;
       this.uiService.openPopup(popupErrordData);
     });
+  }
+
+  /**
+   * Procesa la respuesta del endpoint /iniciar y muestra el contenido
+   * (HTML o URL) en un iframe embebido.
+   * Soporta:
+   *  - String HTML directo → srcdoc del iframe
+   *  - JSON con campo { url: "..." } → src del iframe
+   *  - JSON con campo { html: "..." } → srcdoc del iframe
+   *  - JSON con campo { redirectUrl: "..." } → redirección del navegador
+   */
+  mostrarIframeMotorPagosFromResponse(response: string) {
+    // Intentar parsear como JSON; si falla, asumir que es HTML directo
+    let parsed: any = null;
+    try {
+      parsed = JSON.parse(response);
+    } catch (e) {
+      // No es JSON — tratar como HTML
+    }
+
+    if (parsed && parsed.redirectUrl) {
+      // El gateway indica una redirección del navegador
+      this.logSP.registrarLogSP('redirectUrl from gateway:', parsed.redirectUrl);
+      window.location.href = parsed.redirectUrl;
+      return;
+    }
+
+    if (parsed && parsed.url) {
+      // El gateway devuelve una URL para el iframe
+      this.iframeMotorPagosUrl = parsed.url;
+      this.iframeMotorPagosHtml = '';
+    } else if (parsed && parsed.html) {
+      // El gateway devuelve HTML para el iframe
+      this.iframeMotorPagosHtml = this.sanitizer.bypassSecurityTrustHtml(parsed.html);
+      this.iframeMotorPagosUrl = '';
+    } else {
+      // Respuesta es HTML directo
+      this.iframeMotorPagosHtml = this.sanitizer.bypassSecurityTrustHtml(response);
+      this.iframeMotorPagosUrl = '';
+    }
+
+    this.mostrarIframeMotorPagos = true;
+  }
+
+  cerrarIframeMotorPagos() {
+    this.mostrarIframeMotorPagos = false;
+    this.iframeMotorPagosHtml = '';
+    this.iframeMotorPagosUrl = '';
   }
 
   getrequestFinTransaccion(orden: any, tokenId: any, email: any) {
@@ -950,6 +990,97 @@ export class ConfirmacionComponent implements OnInit {
 
   private catHasWCM() {
     return this.seleccionData.categoriaSeleccionada && this.seleccionData.categoriaSeleccionada.wcm;
+  }
+
+  /**
+   * Construye el objeto ordenAdicionalesPago (sin auditoria ni seguridad)
+   * que va stringificado dentro del request body del endpoint /iniciar.
+   * Los campos sin valor conocido se setean a null.
+   */
+  buildOrdenAdicionalesPago(motorOrden: string, token: string): any {
+    const isRecargas = this.methodsService.isFlowPortalRecargas();
+    const endpointURI = isRecargas
+      ? '/gestionrecargasrs/resources/recargas/tcpagos'
+      : '/claro-post-pagoPaquete/resources/pagos/pagarDocumento';
+    const channelCode = isRecargas ? '23' : '1';
+    const codigoCanal = isRecargas ? '3' : this.servicioCompartido.canal;
+
+    return {
+      idTransaccion: motorOrden,
+      numeroDocumento: null,
+      tipoDocumento: null,
+      channelCode: channelCode,
+      endpointURI: endpointURI,
+      msgid: `DPS01-${uuidv4()}`,
+      idAplicacionSolicitante: null,
+      wsIp: null,
+      correo: null,
+      flagFavorito: 'N',
+      tmCodePagador: this.servicioCompartido.codigoPlanTarifario,
+      prepagoCodePagador: this.servicioCompartido.codigoPlanComercial,
+      idSesion: this.sessionService.getSessionId(),
+      identificadorUsuarioRequest: {
+        email: this.servicioCompartido.emailNotificacion || '',
+        tipoDocumento: this.servicioCompartido.tipoDocumento,
+        numeroDocumento: this.servicioCompartido.numeroDocumento
+      },
+      numeroOrden: motorOrden,
+      objeto: motorOrden,
+      idCategoriaDeCompra: this.seleccionData.categoriaSeleccionada.idCategoriaDeCompra,
+      idProductoDeCompra: this.seleccionData.productoSeleccionado.idProductoDeCompra,
+      emailNotificacion: this.servicioCompartido.emailNotificacion,
+      productoServicioPagador: this.servicioCompartido.idProductoServicio,
+      productoServicioBeneficiario: this.servicioCompartido.idProductoServicio,
+      tmCode: this.servicioCompartido.codigoPlanTarifario,
+      prepagoCode: this.servicioCompartido.codigoPlanComercial,
+      codigoCanal: codigoCanal,
+      idMetodoPago: this.seleccionData.metodoSeleccionada.idMetodoPago,
+      nombres: null,
+      apellidos: null,
+      razonSocial: null,
+      direccion: null,
+      ciudad: null,
+      notificacionBeneficiario: {
+        flagCopiaComprador: '0',
+        nombreBeneficiario: null,
+        correoBeneficiario: null,
+        mensaje: null
+      },
+      numeroTransaccionMP: null,
+      isPaymentEngine: null,
+      codCliente: this.servicioCompartido.codCliente,
+      flagPivot: this.servicioCompartido.pivot,
+      csIdPub: null,
+      marketActivity: null,
+      numeroOrdenMotor: null
+    };
+  }
+
+  /**
+   * Construye el request body completo para el endpoint /iniciar
+   * del API Gateway de Motor de Pagos.
+   */
+  buildIniciarRequest(motorOrden: string, token: string): any {
+    const ordenAdicionalesPago = this.buildOrdenAdicionalesPago(motorOrden, token);
+    return {
+      codigoPortal: Constantes.MOTOR_PAGOS_CODIGO_PORTAL,
+      medioPago: String(this.seleccionData.metodoSeleccionada.idMetodoPago),
+      montoTotal: this.formatPriceTwoDecimals(this.seleccionData.productoSeleccionado.precioMoneda),
+      tipoMoneda: '604',
+      tipoCompra: this.getMotorPagosTipoCompra(this.seleccionData.productoSeleccionado.catvCodCategoria),
+      codOperacion: 'P',
+      tipoFlujo: 'P',
+      portalNroOrden: motorOrden,
+      tipoLogeo: '',
+      ordenAdicionalesPago: JSON.stringify(ordenAdicionalesPago),
+      canal: 'WEB',
+      tokenMotor: token,
+      listaOpcional: null,
+      productos: [{
+        codigoProducto: '',
+        descripcionProducto: ''
+      }]
+    };
   }
 
   getMotorPagosTipoCompra(PortalComprasCategoryCode: any) {

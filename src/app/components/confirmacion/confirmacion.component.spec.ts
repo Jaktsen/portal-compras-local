@@ -20,6 +20,7 @@ import { DataLayerService } from '../../services/data-layer.service';
 import { WefClientService } from 'src/app/core/http/wef-client.service';
 import { SessionService } from 'src/app/services/session';
 import { ServicioCompartidoExitoService } from 'src/app/core/services/servicio-compartido-exito.service';
+import { MotorPagosGatewayService } from 'src/app/services/motor-pagos-gateway.service';
 import { Router } from '@angular/router';
 import { Constantes } from 'src/app/services/constants';
 import { ButtonBehavior } from '../dialog/dialog.component';
@@ -43,6 +44,8 @@ describe('ConfirmacionComponent', () => {
   let dataLayerMock: any;
   let sessionServiceMock: any;
   let pagoMock: any;
+  let motorPagosGatewayMock: any;
+  let sanitizerMock: any;
 
   beforeEach(() => {
     routerMock = jasmine.createSpyObj('Router', ['navigateByUrl']);
@@ -165,6 +168,14 @@ describe('ConfirmacionComponent', () => {
     };
     (window as any).pago = pagoMock;
 
+    motorPagosGatewayMock = {
+      iniciar: jasmine.createSpy('iniciar').and.returnValue(of('<html>mock</html>'))
+    };
+
+    sanitizerMock = {
+      bypassSecurityTrustHtml: jasmine.createSpy('bypassSecurityTrustHtml').and.callFake((v: string) => v)
+    };
+
     sessionStorage.clear();
 
     component = new ConfirmacionComponent(
@@ -188,7 +199,9 @@ describe('ConfirmacionComponent', () => {
       uiServiceMock as UiServiceService,
       dataLayerMock as DataLayerService,
       {} as WefClientService,
-      sessionServiceMock as SessionService
+      sessionServiceMock as SessionService,
+      motorPagosGatewayMock as MotorPagosGatewayService,
+      sanitizerMock as any
     );
 
     component.seleccionData = {
@@ -509,7 +522,7 @@ describe('ConfirmacionComponent', () => {
     component.seleccionData.productoSeleccionado.idMetodoPago = '3';
     servicioPagoMock.regInicioTransaccionPagoTC.and.returnValue({
       toPromise: () => Promise.resolve({
-        defaultServiceResponse: { idRespuesta: '0' },
+        defaultServiceRequest: { idRespuesta: '0' },
         numeroOrden: 'ORD123',
         motorPagosToken: 'TOKEN123'
       })
@@ -522,7 +535,8 @@ describe('ConfirmacionComponent', () => {
     expect(servicioCompartidoExitoMock.actualizarDatos).toHaveBeenCalled();
     expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA)).toBeTruthy();
     expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION)).toBeTruthy();
-    expect(pagoMock.flujoPago).toHaveBeenCalled();
+    expect(motorPagosGatewayMock.iniciar).toHaveBeenCalled();
+    expect(component.mostrarIframeMotorPagos).toBeTrue();
   }));
 
   it('hacerCompraTC debe abrir popup de error cuando regInicioTransaccionPagoTC devuelve idRespuesta != 0 o falla', fakeAsync(() => {

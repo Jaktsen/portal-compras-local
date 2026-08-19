@@ -11,6 +11,7 @@ export const environment = {
   },
   roamingConfig: 'assets/wcm/',
   motorPagosUrl: '/MotorPagosWeb/recursos/public/js/jmpago.js',
+  motorPagosApiUrl: '/api/motorpagos/iniciar',
   urlComprasyPAgosWef: {
     enviarTokenxSMS: '/api/postventa/v1.0.0/comprasypagos/enviarCodigoSecreto',
     validarTokenIngresado: '/api/postventa/v1.0.0/comprasypagos/obtenerUsuCodSecreto',

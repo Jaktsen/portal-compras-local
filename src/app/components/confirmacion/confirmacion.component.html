@@ -231,6 +231,26 @@
     </div>
 </div>
 
+<!-- Iframe del Motor de Pagos Gateway -->
+<div class="modal-generico modal-motor-pagos-iframe" *ngIf="mostrarIframeMotorPagos">
+    <div class="modal-white iframe-container">
+        <div class="cerrar_button" (click)="cerrarIframeMotorPagos()"></div>
+        <iframe *ngIf="iframeMotorPagosUrl; else htmlContentBlock"
+            [src]="iframeMotorPagosUrl"
+            class="motor-pagos-iframe"
+            frameborder="0"
+            allowfullscreen>
+        </iframe>
+        <ng-template #htmlContentBlock>
+            <iframe [attr.srcdoc]="iframeMotorPagosHtml"
+                class="motor-pagos-iframe"
+                frameborder="0"
+                allowfullscreen>
+            </iframe>
+        </ng-template>
+    </div>
+</div>
+
 
 
 

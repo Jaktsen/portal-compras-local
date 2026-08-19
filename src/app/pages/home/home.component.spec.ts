@@ -315,7 +315,6 @@ describe('HomeComponent', () => {
       const map: any = { mp: '2', idxp: '5' };
       return map[key] !== undefined ? map[key] : null;
     });
-    spyOn(component, 'loadScript');
     spyOn(component, 'verificaPortalRecargas');
     spyOn(component, 'deepLink');
     spyOn(component, 'habilitarBanner');
@@ -328,7 +327,6 @@ describe('HomeComponent', () => {
     expect(component.metodopago).toBe('2');
     expect(component.productoParametro).toBe('5');
     expect(component.Express).toBeTrue();
-    expect(component.loadScript).toHaveBeenCalledWith(environment.motorPagosUrl);
     expect(component.mostrarBannerDescarga).toBeTrue();
     expect(component.numeroTele).toBe('999999999');
     expect(component.habilitarBanner).toHaveBeenCalledWith(false);

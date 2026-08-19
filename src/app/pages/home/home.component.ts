@@ -232,7 +232,6 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
     if (this.metodopago != 0 && this.productoParametro != 0) {
       this.Express = true;
     }
-    this.loadScript(environment.motorPagosUrl);
 
     this.tipoComponenteLogin = this.servicioCompartido.autenticado
       ? 'loginAuto'
