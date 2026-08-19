@@ -522,7 +522,7 @@ describe('ConfirmacionComponent', () => {
     component.seleccionData.productoSeleccionado.idMetodoPago = '3';
     servicioPagoMock.regInicioTransaccionPagoTC.and.returnValue({
       toPromise: () => Promise.resolve({
-        defaultServiceRequest: { idRespuesta: '0' },
+        defaultServiceResponse: { idRespuesta: '0' },
         numeroOrden: 'ORD123',
         motorPagosToken: 'TOKEN123'
       })

@@ -2,7 +2,9 @@
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
 module.exports = function (config) {
-  process.env.CHROME_BIN = '/usr/bin/google-chrome';
+  if (!process.env.CHROME_BIN) {
+    process.env.CHROME_BIN = '/usr/bin/google-chrome';
+  }
 
   config.set({
     basePath: '',
