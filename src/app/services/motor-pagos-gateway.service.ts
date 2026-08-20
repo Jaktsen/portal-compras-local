@@ -31,14 +31,15 @@ export class MotorPagosGatewayService {
 
     // Prod: POST al endpoint real con response type text (HTML/iframe)
     const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
+      'Content-Type': 'application/x-www-form-urlencoded',
       'Accept': 'application/json',
       'idTransaccion': uuidv4(),
       'msgid': 'DPS01-' + uuidv4(),
       'timestamp': new Date().toISOString().split('.')[0],
       'userId': sessionStorage.getItem('canal') || '1'
     });
-    return this.http.post(environment.motorPagosApiUrl, request, {
+    const body = 'jsonBody=' + encodeURIComponent(JSON.stringify(request));
+    return this.http.post(environment.motorPagosApiUrl, body, {
       headers,
       responseType: 'text'
     });
