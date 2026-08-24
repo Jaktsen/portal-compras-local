@@ -245,6 +245,31 @@ describe('AppComponent', () => {
     expect(routerMock.navigate).not.toHaveBeenCalled();
   });
 
+  it('continuarInit no debe interceptar la ruta #/confirma de Motor Pagos', () => {
+    qssMock.getQueryString.and.callFake((key: string) => {
+      const map: any = {
+        idxp: '0',
+        mp: '0',
+        canal: '1',
+        token: null,
+        rec: '0',
+        nroOrden: '10051737',
+        idTransaccion: 'cb63-test',
+        codigo: '',
+        num: null
+      };
+      return map[key] !== undefined ? map[key] : null;
+    });
+
+    spyOn(component, 'iniciarTimeoutSesion').and.stub();
+    spyOn<any>(component, 'isMotorPagosCallbackRoute').and.returnValue(true);
+
+    (component as any).continuarInit();
+
+    expect(routerMock.navigateByUrl).not.toHaveBeenCalled();
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+  });
+
   it('continuarInit debe setear embedded channel cuando environment trae token embebido', () => {
     if (environment.urlComprasyPAgosMiClaroApp) {
       environment.urlComprasyPAgosMiClaroApp.token = 'EMBEDDED_TOKEN';

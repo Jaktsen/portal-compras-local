@@ -275,6 +275,45 @@ describe('CompraConfirmaComponent', () => {
     expect(component.inicioConfirma).toHaveBeenCalled();
   });
 
+  it('debe recuperar token de sessionStorage cuando no viene en la URL', async () => {
+    createComponent();
+    spyOn(component, 'extraerQueryString').and.returnValue(null);
+    spyOn(component, 'inicioConfirma');
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, JSON.stringify({
+      objeto: 'TOKEN-SESSION',
+      canalTemporal: null
+    }));
+
+    component.ngOnInit();
+    await fixture.whenStable();
+
+    expect(serviciosPagosMock.regFinTransaccionPagoTC).toHaveBeenCalledWith(jasmine.objectContaining({
+      objeto: 'TOKEN-SESSION',
+      idSesion: 'SESSION_TEST'
+    }));
+  });
+
+  it('debe mostrar fallo y no quedar en blanco cuando el retorno no trae token', () => {
+    createComponent();
+    spyOn(component, 'extraerQueryString').and.callFake((name: string) => {
+      if (name === 'nroOrden') {
+        return '10051737';
+      }
+      if (name === 'idTransaccion') {
+        return 'cb63a948-23fd-46bd-8a29-8ea69f3998d1';
+      }
+      return null;
+    });
+    spyOn(component, 'inicioConfirma');
+
+    component.ngOnInit();
+
+    expect(serviciosPagosMock.regFinTransaccionPagoTC).not.toHaveBeenCalled();
+    expect(component.servicioCompartidoExito.esCompraMP).toBe(true);
+    expect(component.servicioCompartidoExito.esExitoMP).toBe(false);
+    expect(component.inicioConfirma).toHaveBeenCalled();
+  });
+
   it('inicioConfirma debe disparar dataLayer de compra normal y poblar datos base', () => {
     createComponent();
     spyOn(component, 'tipoFechaFunc');

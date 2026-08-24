@@ -49,7 +49,14 @@ export class GlobalObjectService {
       path = path.substring(0, hashBang);
     }
     path = path.replace(/\/index\.html$/i, '/');
-    this.callbackUrl = origin + path;
+    if (path.indexOf('/comprasclaro') === -1) {
+      path = '/comprasclaro/';
+    }
+    path = path.replace(/\/callback-pago\/?$/i, '/');
+    if (path.charAt(path.length - 1) !== '/') {
+      path = path + '/';
+    }
+    this.callbackUrl = origin + path + 'callback-pago';
   }
 
   public reloadUrl(url) {

@@ -130,7 +130,8 @@ export class AppComponent implements OnInit {
 
   private isMotorPagosCallbackRoute(): boolean {
     try {
-      return (window.location.hash || '').indexOf('callback-pago') !== -1;
+      const hash = window.location.hash || '';
+      return hash.indexOf('callback-pago') !== -1 || hash.indexOf('/confirma') !== -1;
     } catch (e) {
       return false;
     }

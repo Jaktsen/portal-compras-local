@@ -16,6 +16,27 @@
     })(window, document, 'script', 'dataLayer', 'GTM-TNKPMLW');</script>
   <!-- End Google Tag Manager -->
   <meta charset="utf-8">
+  <script>
+    (function() {
+      var pathname = window.location.pathname || '/';
+      var hash = window.location.hash;
+      var search = window.location.search || '';
+      var hasMpQuery = /[?&](token|nroOrden|codigo|idTransaccion)=/.test(search);
+      if (hash) {
+        return;
+      }
+      var base = '/';
+      var idx = pathname.indexOf('/comprasclaro');
+      if (idx !== -1) {
+        base = pathname.substring(0, idx) + '/comprasclaro/';
+      } else if (hasMpQuery || pathname.indexOf('callback-pago') !== -1) {
+        base = '/comprasclaro/';
+      }
+      if (pathname.indexOf('callback-pago') !== -1 || hasMpQuery) {
+        window.location.replace(window.location.origin + base + '#/callback-pago' + search);
+      }
+    })();
+  </script>
   <title>Portal de Compras</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, user-scalable=no">

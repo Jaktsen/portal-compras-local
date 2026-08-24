@@ -8,6 +8,7 @@ describe('CallbackPagoComponent', () => {
   let routeMock: any;
 
   beforeEach(() => {
+    sessionStorage.clear();
     routerMock = jasmine.createSpyObj('Router', ['navigate']);
     routeMock = {
       queryParams: of({})
@@ -46,5 +47,19 @@ describe('CallbackPagoComponent', () => {
     expect(component.esExito).toBeFalse();
     expect(component.mostrarLoading).toBeFalse();
     expect(component.mensaje).toBe('Fondos insuficientes');
+  });
+
+  it('debe completar token desde sessionStorage si no viene en query', () => {
+    sessionStorage.setItem('registrarFinTXMotorPagos', JSON.stringify({ objeto: 'TOK-SESS' }));
+    routeMock.queryParams = of({
+      nroOrden: 'ORD9'
+    });
+
+    component.ngOnInit();
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(
+      ['/confirma'],
+      { queryParams: { token: 'TOK-SESS', nroOrden: 'ORD9' } }
+    );
   });
 });

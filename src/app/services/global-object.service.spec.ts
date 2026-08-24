@@ -9,4 +9,10 @@ describe('GlobalObjectService', () => {
     const service: GlobalObjectService = TestBed.get(GlobalObjectService);
     expect(service).toBeTruthy();
   });
+
+  it('savePortalComprasMotorPagosCallbackUrl debe apuntar a /comprasclaro/callback-pago', () => {
+    const service: GlobalObjectService = TestBed.get(GlobalObjectService);
+    service.savePortalComprasMotorPagosCallbackUrl();
+    expect(service.callbackUrl).toContain('/comprasclaro/callback-pago');
+  });
 });

@@ -29,7 +29,7 @@ export class CallbackPagoComponent implements OnInit {
       this.idTransaccion = params.idTransaccion || '';
       this.codigo = params.codigo || '';
       this.mensaje = params.mensaje || '';
-      this.token = params.token || '';
+      this.token = params.token || this.recuperarTokenSesion();
 
       const resultado = {
         status: this.esCodigoError(this.codigo) ? 'error' : 'ok',
@@ -69,6 +69,19 @@ export class CallbackPagoComponent implements OnInit {
 
       this.irAConstancia();
     });
+  }
+
+  private recuperarTokenSesion(): string {
+    try {
+      const raw = window.sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION);
+      if (!raw) {
+        return '';
+      }
+      const fin = JSON.parse(raw);
+      return (fin && (fin.objeto || fin.isPaymentEngine)) || '';
+    } catch (e) {
+      return '';
+    }
   }
 
   private cerrarModalWebview() {
