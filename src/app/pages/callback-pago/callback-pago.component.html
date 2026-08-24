@@ -3,7 +3,7 @@
   <div class="cbp-card" *ngIf="!mostrarLoading && esExito">
     <div class="cbp-icon cbp-icon-ok">&#10003;</div>
     <h1 class="cbp-title">Pago exitoso</h1>
-    <p class="cbp-subtitle">Tu transacción fue procesada correctamente.</p>
+    <p class="cbp-subtitle">{{ mensaje || 'Tu transacción fue procesada correctamente.' }}</p>
 
     <div class="cbp-detail" *ngIf="nroOrden">
       <span class="cbp-label">Número de orden</span>

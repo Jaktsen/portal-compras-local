@@ -137,13 +137,6 @@ export class AppComponent implements OnInit {
     }
   }
 
-  private navigateToConfirma(token: string) {
-    this.router.navigateByUrl('/confirma', {
-      queryParams: { token: token },
-      skipLocationChange: true
-    });
-  }
-
   private handleEmbeddedChannel() {
     const config = environment.urlComprasyPAgosMiClaroApp;
 
@@ -183,20 +176,16 @@ export class AppComponent implements OnInit {
     const mpToken = this.qss.getQueryString('token');
     const nroOrdenMp = this.qss.getQueryString('nroOrden');
     const codigoMp = this.qss.getQueryString('codigo');
+    const idTransaccionMp = this.qss.getQueryString('idTransaccion');
 
-    if (mpToken) {
-      this.navigateToConfirma(mpToken);
-      return;
-    }
-
-    if (nroOrdenMp || codigoMp) {
+    if (mpToken || nroOrdenMp || codigoMp || idTransaccionMp) {
       this.router.navigate(['/callback-pago'], {
         queryParams: {
           nroOrden: nroOrdenMp || '',
           token: mpToken || '',
           codigo: codigoMp || '',
           mensaje: this.qss.getQueryString('mensaje') || '',
-          idTransaccion: this.qss.getQueryString('idTransaccion') || ''
+          idTransaccion: idTransaccionMp || ''
         }
       });
       return;

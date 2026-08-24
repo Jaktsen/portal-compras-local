@@ -56,7 +56,9 @@ export class GlobalObjectService {
     if (path.charAt(path.length - 1) !== '/') {
       path = path + '/';
     }
-    this.callbackUrl = origin + path + 'callback-pago';
+    // Motor Pagos hace base + '#/callback-pago?nroOrden&token&codigo&mensaje'.
+    // Si mandamos /callback-pago en el path, el hash queda duplicado y se pierde el query.
+    this.callbackUrl = origin + path;
   }
 
   public reloadUrl(url) {

@@ -18,21 +18,24 @@ describe('CallbackPagoComponent', () => {
     component = new CallbackPagoComponent(routeMock as ActivatedRoute, routerMock);
   });
 
-  it('en top-level debe ir a /confirma con token en exito', () => {
+  it('en top-level debe mostrar pago exitoso sin llamar pagarDocumento ni ir a confirma', () => {
     routeMock.queryParams = of({
       token: 'TOK-OK',
-      nroOrden: 'ORD9'
+      nroOrden: 'ORD9',
+      idTransaccion: 'TX-1'
     });
 
     component.ngOnInit();
 
-    expect(routerMock.navigate).toHaveBeenCalledWith(
-      ['/confirma'],
-      { queryParams: { token: 'TOK-OK', nroOrden: 'ORD9' } }
-    );
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(component.esExito).toBeTrue();
+    expect(component.esError).toBeFalse();
+    expect(component.mostrarLoading).toBeFalse();
+    expect(component.nroOrden).toBe('ORD9');
+    expect(component.token).toBe('TOK-OK');
   });
 
-  it('en top-level debe mostrar vista de error y no ir a constancia cuando el pago falla', () => {
+  it('en top-level debe mostrar vista de error cuando el pago falla', () => {
     routeMock.queryParams = of({
       token: 'TOK-ERR',
       nroOrden: 'ORD8',
@@ -49,6 +52,21 @@ describe('CallbackPagoComponent', () => {
     expect(component.mensaje).toBe('Fondos insuficientes');
   });
 
+  it('codigo vacio de Motor Pagos es exito', () => {
+    routeMock.queryParams = of({
+      nroOrden: '10051737',
+      idTransaccion: 'cb63-test',
+      codigo: '',
+      mensaje: 'OK'
+    });
+
+    component.ngOnInit();
+
+    expect(component.esExito).toBeTrue();
+    expect(component.esError).toBeFalse();
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+  });
+
   it('debe completar token desde sessionStorage si no viene en query', () => {
     sessionStorage.setItem('registrarFinTXMotorPagos', JSON.stringify({ objeto: 'TOK-SESS' }));
     routeMock.queryParams = of({
@@ -57,9 +75,8 @@ describe('CallbackPagoComponent', () => {
 
     component.ngOnInit();
 
-    expect(routerMock.navigate).toHaveBeenCalledWith(
-      ['/confirma'],
-      { queryParams: { token: 'TOK-SESS', nroOrden: 'ORD9' } }
-    );
+    expect(component.token).toBe('TOK-SESS');
+    expect(component.esExito).toBeTrue();
+    expect(routerMock.navigate).not.toHaveBeenCalled();
   });
 });

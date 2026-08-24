@@ -25,11 +25,12 @@ export class CallbackPagoComponent implements OnInit {
 
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
-      this.nroOrden = params.nroOrden || '';
-      this.idTransaccion = params.idTransaccion || '';
-      this.codigo = params.codigo || '';
-      this.mensaje = params.mensaje || '';
-      this.token = params.token || this.recuperarTokenSesion();
+      const merged = this.mezclarParametros(params);
+      this.nroOrden = merged.nroOrden;
+      this.idTransaccion = merged.idTransaccion;
+      this.codigo = merged.codigo;
+      this.mensaje = merged.mensaje;
+      this.token = merged.token || this.recuperarTokenSesion();
 
       const resultado = {
         status: this.esCodigoError(this.codigo) ? 'error' : 'ok',
@@ -45,7 +46,6 @@ export class CallbackPagoComponent implements OnInit {
 
       this.cerrarModalWebview();
 
-      // Checkout still running inside the iframe: break out to the parent SPA.
       const isIframe = window.parent && window.parent !== window;
       if (isIframe) {
         try {
@@ -60,15 +60,46 @@ export class CallbackPagoComponent implements OnInit {
         }
       }
 
+      this.mostrarLoading = false;
       if (this.esCodigoError(this.codigo)) {
-        this.mostrarLoading = false;
         this.esError = true;
         this.esExito = false;
         return;
       }
 
-      this.irAConstancia();
+      this.esExito = true;
+      this.esError = false;
     });
+  }
+
+  private mezclarParametros(params: any): any {
+    return {
+      nroOrden: this.leerParametro(params, 'nroOrden'),
+      idTransaccion: this.leerParametro(params, 'idTransaccion'),
+      codigo: this.leerParametro(params, 'codigo'),
+      mensaje: this.leerParametro(params, 'mensaje'),
+      token: this.leerParametro(params, 'token')
+    };
+  }
+
+  private leerParametro(params: any, name: string): string {
+    if (params && params[name] != null && String(params[name]) !== '') {
+      return String(params[name]);
+    }
+    return this.leerDeUrl(name);
+  }
+
+  private leerDeUrl(name: string): string {
+    const href = window.location.href || '';
+    const results = new RegExp('[?&]' + name + '=([^&#]*)').exec(href);
+    if (!results || results[1] == null) {
+      return '';
+    }
+    try {
+      return decodeURIComponent(results[1].replace(/\+/g, ' '));
+    } catch (e) {
+      return results[1];
+    }
   }
 
   private recuperarTokenSesion(): string {
@@ -101,20 +132,12 @@ export class CallbackPagoComponent implements OnInit {
     return value !== '0' && value !== '00' && value !== 'OK';
   }
 
-  private irAConstancia() {
-    const queryParams: any = {};
-    if (this.token) { queryParams.token = this.token; }
-    if (this.nroOrden) { queryParams.nroOrden = this.nroOrden; }
-    if (this.idTransaccion) { queryParams.idTransaccion = this.idTransaccion; }
-    if (this.codigo) { queryParams.codigo = this.codigo; }
-    if (this.mensaje) { queryParams.mensaje = this.mensaje; }
-
-    this.router.navigate(['/confirma'], { queryParams });
-  }
-
   private buildParentCallbackUrl() {
     const parentLoc = window.parent.location;
-    return parentLoc.origin + parentLoc.pathname + '#/callback-pago' + this.buildQueryString();
+    const path = parentLoc.pathname && parentLoc.pathname.indexOf('/comprasclaro') !== -1
+      ? parentLoc.pathname
+      : '/comprasclaro/';
+    return parentLoc.origin + path.replace(/\/callback-pago\/?$/i, '/') + '#/callback-pago' + this.buildQueryString();
   }
 
   private buildQueryString() {

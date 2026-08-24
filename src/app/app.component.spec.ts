@@ -194,7 +194,7 @@ describe('AppComponent', () => {
     expect((component as any).continuarInit).toHaveBeenCalled();
   });
 
-  it('continuarInit debe navegar a /confirma cuando existe mpToken', () => {
+  it('continuarInit debe navegar a /callback-pago cuando existe mpToken', () => {
     qssMock.getQueryString.and.callFake((key: string) => {
       const map: any = {
         idxp: '5',
@@ -202,7 +202,11 @@ describe('AppComponent', () => {
         canal: '2',
         token: 'MPTOKEN',
         rec: '1',
-        num: null
+        num: null,
+        nroOrden: null,
+        codigo: null,
+        idTransaccion: null,
+        mensaje: null
       };
       return map[key] !== undefined ? map[key] : null;
     });
@@ -215,10 +219,16 @@ describe('AppComponent', () => {
     expect(wcmServiceMock.loadContent).toHaveBeenCalled();
     expect(sessionStorage.getItem('tCanal')).toBe('2');
     expect(sessionStorage.getItem('tRec')).toBe('1');
-    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/confirma', {
-      queryParams: { token: 'MPTOKEN' },
-      skipLocationChange: true
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/callback-pago'], {
+      queryParams: {
+        nroOrden: '',
+        token: 'MPTOKEN',
+        codigo: '',
+        mensaje: '',
+        idTransaccion: ''
+      }
     });
+    expect(routerMock.navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('continuarInit no debe interceptar la ruta #/callback-pago', () => {

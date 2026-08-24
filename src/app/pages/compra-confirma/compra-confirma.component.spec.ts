@@ -253,47 +253,7 @@ describe('CompraConfirmaComponent', () => {
     expect(component.servicioCorreoActualizado).toBe(true);
   });
 
-  it('debe asignar idSesion al requestFinTx y llamar regFinTransaccionPagoTC cuando existe token', async () => {
-    serviciosPagosMock.regFinTransaccionPagoTC.and.returnValue(of({
-      defaultServiceResponse: { idRespuesta: '1', mensaje: 'NO_OK' }
-    }));
-
-    createComponent();
-    spyOn(component, 'extraerQueryString').and.returnValue('TOKEN123');
-    spyOn(component, 'inicioConfirma');
-
-    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, JSON.stringify({ canalTemporal: null }));
-    sessionStorage.setItem('canal', '1');
-
-    component.ngOnInit();
-    await fixture.whenStable();
-
-    expect(sessionServiceMock.getSessionId).toHaveBeenCalled();
-    expect(serviciosPagosMock.regFinTransaccionPagoTC).toHaveBeenCalledWith(jasmine.objectContaining({
-      objeto: 'TOKEN123', idSesion: 'SESSION_TEST'
-    }));
-    expect(component.inicioConfirma).toHaveBeenCalled();
-  });
-
-  it('debe recuperar token de sessionStorage cuando no viene en la URL', async () => {
-    createComponent();
-    spyOn(component, 'extraerQueryString').and.returnValue(null);
-    spyOn(component, 'inicioConfirma');
-    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, JSON.stringify({
-      objeto: 'TOKEN-SESSION',
-      canalTemporal: null
-    }));
-
-    component.ngOnInit();
-    await fixture.whenStable();
-
-    expect(serviciosPagosMock.regFinTransaccionPagoTC).toHaveBeenCalledWith(jasmine.objectContaining({
-      objeto: 'TOKEN-SESSION',
-      idSesion: 'SESSION_TEST'
-    }));
-  });
-
-  it('debe mostrar fallo y no quedar en blanco cuando el retorno no trae token', () => {
+  it('no debe llamar pagarDocumento; codigo vacio es compra exitosa', () => {
     createComponent();
     spyOn(component, 'extraerQueryString').and.callFake((name: string) => {
       if (name === 'nroOrden') {
@@ -310,7 +270,32 @@ describe('CompraConfirmaComponent', () => {
 
     expect(serviciosPagosMock.regFinTransaccionPagoTC).not.toHaveBeenCalled();
     expect(component.servicioCompartidoExito.esCompraMP).toBe(true);
+    expect(component.servicioCompartidoExito.esExitoMP).toBe(true);
+    expect(component.inicioConfirma).toHaveBeenCalled();
+  });
+
+  it('debe mostrar fallo Motor Pagos cuando codigo no es de exito', () => {
+    createComponent();
+    spyOn(component, 'extraerQueryString').and.callFake((name: string) => {
+      if (name === 'nroOrden') {
+        return '10051737';
+      }
+      if (name === 'codigo') {
+        return '11';
+      }
+      if (name === 'mensaje') {
+        return 'Fondos insuficientes';
+      }
+      return null;
+    });
+    spyOn(component, 'inicioConfirma');
+
+    component.ngOnInit();
+
+    expect(serviciosPagosMock.regFinTransaccionPagoTC).not.toHaveBeenCalled();
+    expect(component.servicioCompartidoExito.esCompraMP).toBe(true);
     expect(component.servicioCompartidoExito.esExitoMP).toBe(false);
+    expect(component.servicioCompartidoExito.mensajeBackend).toBe('Fondos insuficientes');
     expect(component.inicioConfirma).toHaveBeenCalled();
   });
 
