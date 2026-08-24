@@ -53,13 +53,18 @@ export class CallbackPagoComponent implements OnInit {
         } catch (e) { }
       }
 
-      // Si estamos en webview de app, cerrarlo y el webapp principal escuchará localStorage
-      const canal = sessionStorage.getItem('canal');
-      const isEmbedded = sessionStorage.getItem('isEmbeddedChannel') === '1';
-      const isApp = (canal === '3' || canal === '23') && isEmbedded;
-
-      if (isApp) {
+      // Si el webview de app expone el bridge nativo, cerrarlo.
+      if (this.tieneBridgeNativo()) {
         this.cerrarWebview();
+        return;
+      }
+
+      // Si fue abierto con window.open, notificar al opener y cerrar esta ventana
+      if (window.opener) {
+        try {
+          window.opener.postMessage({ type: 'MOTOR_PAGOS_CALLBACK_RESULT', ...resultado }, '*');
+        } catch (e) { }
+        window.close();
         return;
       }
 
@@ -85,6 +90,20 @@ export class CallbackPagoComponent implements OnInit {
     return '?' + keys.map(k => encodeURIComponent(k) + '=' + encodeURIComponent(p[k])).join('&');
   }
 
+  private tieneBridgeNativo() {
+    const w = window as any;
+    if (typeof w.android !== 'undefined' && typeof w.android.closeMobileWebView !== 'undefined') {
+      return true;
+    }
+    if (typeof w.webkit !== 'undefined' &&
+        w.webkit.messageHandlers &&
+        w.webkit.messageHandlers.miclaroiOSListener &&
+        typeof w.webkit.messageHandlers.miclaroiOSListener.postMessage !== 'undefined') {
+      return true;
+    }
+    return false;
+  }
+
   private cerrarWebview() {
     const w = window as any;
 
@@ -101,7 +120,7 @@ export class CallbackPagoComponent implements OnInit {
       return;
     }
 
-    // Fallback
+    // Fallback: redirigir al portal
     window.location.replace(
       Constantes.urlPortal.portalInternetClaro +
       '?cn=' + Constantes.CANALES.MICLARO_APP +
@@ -110,12 +129,16 @@ export class CallbackPagoComponent implements OnInit {
   }
 
   volverInicio() {
-    const canal = sessionStorage.getItem('canal');
-    const isEmbedded = sessionStorage.getItem('isEmbeddedChannel') === '1';
-    const isApp = (canal === '3' || canal === '23') && isEmbedded;
-
-    if (isApp) {
+    if (this.tieneBridgeNativo()) {
       this.cerrarWebview();
+      return;
+    }
+
+    if (window.opener) {
+      try {
+        window.close();
+      } catch (e) { }
+      this.router.navigate(['/home']);
       return;
     }
 
