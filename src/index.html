@@ -16,6 +16,19 @@
     })(window, document, 'script', 'dataLayer', 'G-CF0W65221B');</script>
   <!-- End Google Tag Manager -->
   <meta charset="utf-8">
+  <script>
+    (function() {
+      // El backend redirige a /comprasclaro/callback-pago?...
+      // pero Angular usa hash routing. Se convierte a /#/callback-pago?... antes de cargar la app.
+      var pathname = window.location.pathname;
+      if (!window.location.hash && pathname.indexOf('callback-pago') !== -1) {
+        var match = pathname.match(/^(.*\/)?callback-pago\/?$/);
+        var base = match ? match[1] || '/' : '/';
+        var search = window.location.search || '';
+        window.location.replace(window.location.origin + base + '#/callback-pago' + search);
+      }
+    })();
+  </script>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self';
     script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://motordepagos.claro.com.pe;
     style-src 'self' 'unsafe-inline';

@@ -17,6 +17,7 @@ import {
 import { BlockCopyPasteDirectiveDirective } from "./directives/block-copy-paste-directive.directive";
 import { HttpClientModule } from "@angular/common/http";
 import { HomeComponent } from "./pages/home/home.component";
+import { CallbackPagoComponent } from "./pages/callback-pago/callback-pago.component";
 import { CompraConfirmaComponent } from "./pages/compra-confirma/compra-confirma.component";
 import { InicioComponent } from "./pages/inicio/inicio.component";
 import { NumeroCapchaComponent } from "./components/numero-capcha/numero-capcha.component";
@@ -57,6 +58,7 @@ registerLocaleData(localeEsPe, "es-PE");
     AppComponent,
     BlockCopyPasteDirectiveDirective,
     HomeComponent,
+    CallbackPagoComponent,
     CompraConfirmaComponent,
     InicioComponent,
     NumeroCapchaComponent,

@@ -1,0 +1,43 @@
+<div class="cbp-container">
+
+  <div class="cbp-card" *ngIf="!mostrarLoading && esExito">
+    <div class="cbp-icon cbp-icon-ok">&#10003;</div>
+    <h1 class="cbp-title">Pago exitoso</h1>
+    <p class="cbp-subtitle">Tu transacción fue procesada correctamente.</p>
+
+    <div class="cbp-detail" *ngIf="nroOrden">
+      <span class="cbp-label">Número de orden</span>
+      <span class="cbp-value">{{ nroOrden }}</span>
+    </div>
+    <div class="cbp-detail" *ngIf="idTransaccion">
+      <span class="cbp-label">ID transacción</span>
+      <span class="cbp-value">{{ idTransaccion }}</span>
+    </div>
+
+    <div class="cbp-actions">
+      <button class="cbp-btn" (click)="volverInicio()">Volver a Inicio</button>
+    </div>
+  </div>
+
+  <div class="cbp-card" *ngIf="!mostrarLoading && esError">
+    <div class="cbp-icon cbp-icon-err">&#10060;</div>
+    <h1 class="cbp-title cbp-title-err">Error en el pago</h1>
+    <p class="cbp-subtitle">{{ mensaje || 'No se pudo completar la transacción' }}</p>
+    <p class="cbp-subtitle" *ngIf="codigo">Código: {{ codigo }}</p>
+
+    <div class="cbp-detail" *ngIf="nroOrden">
+      <span class="cbp-label">Número de orden</span>
+      <span class="cbp-value">{{ nroOrden }}</span>
+    </div>
+
+    <div class="cbp-actions">
+      <button class="cbp-btn cbp-btn-ghost" (click)="volverInicio()">Volver a Inicio</button>
+    </div>
+  </div>
+
+  <div class="cbp-loading" *ngIf="mostrarLoading">
+    <div class="cbp-spinner"></div>
+    <p class="cbp-subtitle">Procesando resultado del pago...</p>
+  </div>
+
+</div>
