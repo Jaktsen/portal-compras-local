@@ -45,7 +45,7 @@ describe('AppComponent', () => {
       loadContent: jasmine.createSpy('loadContent')
     };
 
-    routerMock = jasmine.createSpyObj('Router', ['navigateByUrl']);
+    routerMock = jasmine.createSpyObj('Router', ['navigateByUrl', 'navigate']);
 
     goMock = {
       savePortalComprasMotorPagosCallbackUrl: jasmine
@@ -154,7 +154,11 @@ describe('AppComponent', () => {
       'token',
       'idxp',
       'mp',
-      'listnum'
+      'listnum',
+      'nroOrden',
+      'codigo',
+      'mensaje',
+      'idTransaccion'
     ]);
     expect(servicioCompartidoMock.isAdmin).toBe('1');
     expect(desencriptarPcServiceMock.desencriptarPC).not.toHaveBeenCalled();
@@ -215,6 +219,30 @@ describe('AppComponent', () => {
       queryParams: { token: 'MPTOKEN' },
       skipLocationChange: true
     });
+  });
+
+  it('continuarInit no debe interceptar la ruta #/callback-pago', () => {
+    qssMock.getQueryString.and.callFake((key: string) => {
+      const map: any = {
+        idxp: '0',
+        mp: '0',
+        canal: '1',
+        token: 'MPTOKEN',
+        rec: '0',
+        nroOrden: 'ORD1',
+        codigo: '',
+        num: null
+      };
+      return map[key] !== undefined ? map[key] : null;
+    });
+
+    spyOn(component, 'iniciarTimeoutSesion').and.stub();
+    spyOn<any>(component, 'isMotorPagosCallbackRoute').and.returnValue(true);
+
+    (component as any).continuarInit();
+
+    expect(routerMock.navigateByUrl).not.toHaveBeenCalled();
+    expect(routerMock.navigate).not.toHaveBeenCalled();
   });
 
   it('continuarInit debe setear embedded channel cuando environment trae token embebido', () => {

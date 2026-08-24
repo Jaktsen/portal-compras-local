@@ -16,6 +16,7 @@ export class CallbackPagoComponent implements OnInit {
   idTransaccion = '';
   codigo = '';
   mensaje = '';
+  token = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -28,54 +29,79 @@ export class CallbackPagoComponent implements OnInit {
       this.idTransaccion = params.idTransaccion || '';
       this.codigo = params.codigo || '';
       this.mensaje = params.mensaje || '';
+      this.token = params.token || '';
 
-      const status = this.codigo ? 'error' : 'ok';
-
-      // Guardar resultado en localStorage para que el webapp principal lo lea
       const resultado = {
-        status,
+        status: this.esCodigoError(this.codigo) ? 'error' : 'ok',
         nroOrden: this.nroOrden,
         idTransaccion: this.idTransaccion,
         codigo: this.codigo,
-        mensaje: this.mensaje
+        mensaje: this.mensaje,
+        token: this.token
       };
       try {
         localStorage.setItem('MOTOR_PAGOS_CALLBACK_RESULT', JSON.stringify(resultado));
       } catch (e) { }
 
-      // Si estamos dentro del iframe del modal, mover al webapp principal a callback-pago
+      this.cerrarModalWebview();
+
+      // Checkout still running inside the iframe: break out to the parent SPA.
       const isIframe = window.parent && window.parent !== window;
       if (isIframe) {
         try {
-          const query = this.buildQueryString();
-          window.parent.location.hash = '#/callback-pago' + query;
+          const dest = this.buildParentCallbackUrl();
+          window.parent.location.replace(dest);
           return;
-        } catch (e) { }
+        } catch (e) {
+          try {
+            window.parent.location.hash = '#/callback-pago' + this.buildQueryString();
+            return;
+          } catch (ignored) { }
+        }
       }
 
-      // Si el webview de app expone el bridge nativo, cerrarlo.
-      if (this.tieneBridgeNativo()) {
-        this.cerrarWebview();
-        return;
-      }
-
-      // Si fue abierto con window.open, notificar al opener y cerrar esta ventana
-      if (window.opener) {
-        try {
-          window.opener.postMessage({ type: 'MOTOR_PAGOS_CALLBACK_RESULT', ...resultado }, '*');
-        } catch (e) { }
-        window.close();
-        return;
-      }
-
-      // Caso top-level (navegador normal o Izipay con target _top): mostrar vista
-      this.mostrarLoading = false;
-      if (this.codigo) {
+      if (this.esCodigoError(this.codigo)) {
+        this.mostrarLoading = false;
         this.esError = true;
-      } else {
-        this.esExito = true;
+        this.esExito = false;
+        return;
       }
+
+      this.irAConstancia();
     });
+  }
+
+  private cerrarModalWebview() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'MOTOR_PAGOS_CLOSE_MODAL' }, '*');
+      }
+    } catch (e) { }
+    window.postMessage({ type: 'MOTOR_PAGOS_CLOSE_MODAL' }, '*');
+  }
+
+  private esCodigoError(codigo: string): boolean {
+    if (!codigo) {
+      return false;
+    }
+    const value = String(codigo).trim().toUpperCase();
+    return value !== '0' && value !== '00' && value !== 'OK';
+  }
+
+  private irAConstancia() {
+    const queryParams: any = {};
+    if (this.token) { queryParams.token = this.token; }
+    if (this.nroOrden) { queryParams.nroOrden = this.nroOrden; }
+    if (this.idTransaccion) { queryParams.idTransaccion = this.idTransaccion; }
+    if (this.codigo) { queryParams.codigo = this.codigo; }
+    if (this.mensaje) { queryParams.mensaje = this.mensaje; }
+
+    this.router.navigate(['/confirma'], { queryParams });
+  }
+
+  private buildParentCallbackUrl() {
+    const parentLoc = window.parent.location;
+    return parentLoc.origin + parentLoc.pathname + '#/callback-pago' + this.buildQueryString();
   }
 
   private buildQueryString() {
@@ -84,6 +110,7 @@ export class CallbackPagoComponent implements OnInit {
     if (this.idTransaccion) { p.idTransaccion = this.idTransaccion; }
     if (this.codigo) { p.codigo = this.codigo; }
     if (this.mensaje) { p.mensaje = this.mensaje; }
+    if (this.token) { p.token = this.token; }
 
     const keys = Object.keys(p);
     if (keys.length === 0) { return ''; }
@@ -120,7 +147,6 @@ export class CallbackPagoComponent implements OnInit {
       return;
     }
 
-    // Fallback: redirigir al portal
     window.location.replace(
       Constantes.urlPortal.portalInternetClaro +
       '?cn=' + Constantes.CANALES.MICLARO_APP +

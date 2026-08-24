@@ -87,9 +87,12 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   mostrarIframeMotorPagos = false;
   iframeMotorPagosHtml: SafeHtml = '';
   iframeMotorPagosUrl = '';
+  // true when the user closed the modal without finishing the payment
+  private motorPagosAbandonado = false;
 
   // Listener para recibir el resultado del pago desde el webview/iframe
   private motorPagosStorageListener: any;
+  private motorPagosMessageListener: any;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -128,6 +131,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   ngOnInit() {
 
     this.escucharResultadoMotorPagos();
+    this.escucharCierreModalMotorPagos();
 
     // if(this.seleccionData.productoSeleccionado.catnId !== 11){
     //   console.log(this.seleccionData.metodoSeleccionada);
@@ -591,13 +595,33 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       this.iframeMotorPagosUrl = '';
     }
 
+    this.motorPagosAbandonado = false;
     this.mostrarIframeMotorPagos = true;
   }
 
+  /**
+   * User closed the Motor Pagos modal. Destroy the iframe and drop the
+   * pending session so a later callback/token cannot continue the purchase.
+   */
   cerrarIframeMotorPagos() {
+    this.motorPagosAbandonado = true;
+    this.ocultarIframeMotorPagos();
+    this.limpiarEstadoPendienteMotorPagos();
+  }
+
+  private ocultarIframeMotorPagos() {
     this.mostrarIframeMotorPagos = false;
     this.iframeMotorPagosHtml = '';
     this.iframeMotorPagosUrl = '';
+  }
+
+  private limpiarEstadoPendienteMotorPagos() {
+    window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA);
+    window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION);
+    window.sessionStorage.removeItem('SERVICIO_COMPARTIDO_DATA');
+    try {
+      localStorage.removeItem('MOTOR_PAGOS_CALLBACK_RESULT');
+    } catch (e) { }
   }
 
   escucharResultadoMotorPagos() {
@@ -614,13 +638,20 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       }
 
       localStorage.removeItem('MOTOR_PAGOS_CALLBACK_RESULT');
-      this.cerrarIframeMotorPagos();
+
+      if (this.motorPagosAbandonado) {
+        this.limpiarEstadoPendienteMotorPagos();
+        return;
+      }
+
+      this.ocultarIframeMotorPagos();
 
       const queryParams: any = {};
       if (resultado.nroOrden) { queryParams.nroOrden = resultado.nroOrden; }
       if (resultado.idTransaccion) { queryParams.idTransaccion = resultado.idTransaccion; }
       if (resultado.codigo) { queryParams.codigo = resultado.codigo; }
       if (resultado.mensaje) { queryParams.mensaje = resultado.mensaje; }
+      if (resultado.token) { queryParams.token = resultado.token; }
 
       this.router.navigate(['/callback-pago'], { queryParams });
     };
@@ -628,9 +659,22 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     window.addEventListener('storage', this.motorPagosStorageListener);
   }
 
+  private escucharCierreModalMotorPagos() {
+    this.motorPagosMessageListener = (event: MessageEvent) => {
+      if (!event.data || event.data.type !== 'MOTOR_PAGOS_CLOSE_MODAL') {
+        return;
+      }
+      this.ocultarIframeMotorPagos();
+    };
+    window.addEventListener('message', this.motorPagosMessageListener);
+  }
+
   ngOnDestroy() {
     if (this.motorPagosStorageListener) {
       window.removeEventListener('storage', this.motorPagosStorageListener);
+    }
+    if (this.motorPagosMessageListener) {
+      window.removeEventListener('message', this.motorPagosMessageListener);
     }
   }
 
@@ -1101,6 +1145,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
    */
   buildIniciarRequest(motorOrden: string, token: string): any {
     const ordenAdicionalesPago = this.buildOrdenAdicionalesPago(motorOrden, token);
+    const returnUrl = this.getMotorPagosReturnUrl();
     return {
       codigoPortal: Constantes.MOTOR_PAGOS_CODIGO_PORTAL,
       medioPago: String(this.seleccionData.metodoSeleccionada.idMetodoPago),
@@ -1114,12 +1159,26 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       ordenAdicionalesPago: JSON.stringify(ordenAdicionalesPago),
       canal: 'WEB',
       tokenMotor: token,
-      listaOpcional: null,
+      listaOpcional: [
+        { clave: 'urlRetorno', valor: returnUrl },
+        { clave: 'urlPortal', valor: returnUrl }
+      ],
       productos: [{
         codigoProducto: '',
         descripcionProducto: ''
       }]
     };
+  }
+
+  private getMotorPagosReturnUrl(): string {
+    if (this.go.callbackUrl && String(this.go.callbackUrl).trim() !== '') {
+      return String(this.go.callbackUrl).trim();
+    }
+    this.go.savePortalComprasMotorPagosCallbackUrl();
+    if (this.go.callbackUrl && String(this.go.callbackUrl).trim() !== '') {
+      return String(this.go.callbackUrl).trim();
+    }
+    return window.location.origin + (window.location.pathname || '/');
   }
 
   getMotorPagosTipoCompra(PortalComprasCategoryCode: any) {

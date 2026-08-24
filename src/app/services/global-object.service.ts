@@ -42,8 +42,14 @@ export class GlobalObjectService {
 
 
   public savePortalComprasMotorPagosCallbackUrl() {
-    const callbackUrl = window.location.origin + window.location.pathname;
-    this.callbackUrl = callbackUrl.substring(0, callbackUrl.indexOf('!'));
+    const origin = window.location.origin || '';
+    let path = window.location.pathname || '/';
+    const hashBang = path.indexOf('!');
+    if (hashBang >= 0) {
+      path = path.substring(0, hashBang);
+    }
+    path = path.replace(/\/index\.html$/i, '/');
+    this.callbackUrl = origin + path;
   }
 
   public reloadUrl(url) {

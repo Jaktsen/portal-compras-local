@@ -282,6 +282,26 @@ export class CompraConfirmaComponent implements OnInit {
           .catch((err) => { });
       }
     } else {
+      const codigoMp = this.extraerQueryString('codigo');
+      const datosCompraCompartidaJson = window.sessionStorage.getItem(
+        Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA
+      );
+      if (datosCompraCompartidaJson) {
+        try {
+          const datosCompraCompartida = JSON.parse(datosCompraCompartidaJson);
+          this.servicioCompartidoExito = Object.assign(
+            {},
+            this.servicioCompartidoExito,
+            datosCompraCompartida
+          );
+        } catch (e) { }
+      }
+      if (codigoMp) {
+        this.servicioCompartidoExito.esCompraMP = true;
+        this.servicioCompartidoExito.esExitoMP = false;
+        this.servicioCompartidoExito.mensajeBackend =
+          this.extraerQueryString('mensaje') || this.servicioCompartidoExito.mensajeBackend;
+      }
       this.inicioConfirma();
     }
   }

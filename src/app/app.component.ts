@@ -48,7 +48,11 @@ export class AppComponent implements OnInit {
       'token',
       'idxp',
       'mp',
-      'listnum'
+      'listnum',
+      'nroOrden',
+      'codigo',
+      'mensaje',
+      'idTransaccion'
     ]);
 
     const adminValue = this.qss.getQueryString('admin') || '0';
@@ -124,6 +128,14 @@ export class AppComponent implements OnInit {
     );
   }
 
+  private isMotorPagosCallbackRoute(): boolean {
+    try {
+      return (window.location.hash || '').indexOf('callback-pago') !== -1;
+    } catch (e) {
+      return false;
+    }
+  }
+
   private navigateToConfirma(token: string) {
     this.router.navigateByUrl('/confirma', {
       queryParams: { token: token },
@@ -161,10 +173,31 @@ export class AppComponent implements OnInit {
     this.persistQueryParams();
     this.iniciarTimeoutSesion();
 
+    // Motor Pagos already landed on #/callback-pago?... — do not steal the route.
+    if (this.isMotorPagosCallbackRoute()) {
+      this.handleEmbeddedChannel();
+      return;
+    }
+
     const mpToken = this.qss.getQueryString('token');
+    const nroOrdenMp = this.qss.getQueryString('nroOrden');
+    const codigoMp = this.qss.getQueryString('codigo');
 
     if (mpToken) {
       this.navigateToConfirma(mpToken);
+      return;
+    }
+
+    if (nroOrdenMp || codigoMp) {
+      this.router.navigate(['/callback-pago'], {
+        queryParams: {
+          nroOrden: nroOrdenMp || '',
+          token: mpToken || '',
+          codigo: codigoMp || '',
+          mensaje: this.qss.getQueryString('mensaje') || '',
+          idTransaccion: this.qss.getQueryString('idTransaccion') || ''
+        }
+      });
       return;
     }
 

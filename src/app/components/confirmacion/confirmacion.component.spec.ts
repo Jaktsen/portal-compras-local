@@ -48,7 +48,7 @@ describe('ConfirmacionComponent', () => {
   let sanitizerMock: any;
 
   beforeEach(() => {
-    routerMock = jasmine.createSpyObj('Router', ['navigateByUrl']);
+    routerMock = jasmine.createSpyObj('Router', ['navigateByUrl', 'navigate']);
 
     servicioCompartidoMock = {
       msisdn: '966789703',
@@ -536,8 +536,57 @@ describe('ConfirmacionComponent', () => {
     expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA)).toBeTruthy();
     expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION)).toBeTruthy();
     expect(motorPagosGatewayMock.iniciar).toHaveBeenCalled();
+    const iniciarArg = motorPagosGatewayMock.iniciar.calls.mostRecent().args[0];
+    expect(iniciarArg.listaOpcional[0].clave).toBe('urlRetorno');
+    expect(iniciarArg.listaOpcional[0].valor).toBe('https://callback.test/portal');
     expect(component.mostrarIframeMotorPagos).toBeTrue();
   }));
+
+  it('cerrarIframeMotorPagos debe abortar el flujo y no navegar si llega un callback posterior', () => {
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA, '{"ok":true}');
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, '{"orden":"1"}');
+    sessionStorage.setItem('SERVICIO_COMPARTIDO_DATA', '{"msisdn":"1"}');
+    localStorage.setItem('MOTOR_PAGOS_CALLBACK_RESULT', JSON.stringify({ status: 'ok', nroOrden: 'ORD1' }));
+    component.mostrarIframeMotorPagos = true;
+    component.iframeMotorPagosUrl = 'https://motor.test/pago';
+
+    component.escucharResultadoMotorPagos();
+    component.cerrarIframeMotorPagos();
+
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(component.iframeMotorPagosUrl).toBe('');
+    expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA)).toBeNull();
+    expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION)).toBeNull();
+    expect(sessionStorage.getItem('SERVICIO_COMPARTIDO_DATA')).toBeNull();
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'MOTOR_PAGOS_CALLBACK_RESULT',
+      newValue: JSON.stringify({ status: 'ok', nroOrden: 'ORD1' })
+    }));
+
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+    component.ngOnDestroy();
+  });
+
+  it('escucharResultadoMotorPagos debe navegar a callback-pago cuando el usuario no abortó', () => {
+    component.escucharResultadoMotorPagos();
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'MOTOR_PAGOS_CALLBACK_RESULT',
+      newValue: JSON.stringify({
+        status: 'ok',
+        nroOrden: 'ORD9',
+        idTransaccion: 'TX9',
+        token: 'TOK-OK'
+      })
+    }));
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(
+      ['/callback-pago'],
+      { queryParams: { nroOrden: 'ORD9', idTransaccion: 'TX9', token: 'TOK-OK' } }
+    );
+    component.ngOnDestroy();
+  });
 
   it('hacerCompraTC debe abrir popup de error cuando regInicioTransaccionPagoTC devuelve idRespuesta != 0 o falla', fakeAsync(() => {
     servicioPagoMock.regInicioTransaccionPagoTC.and.returnValue({
