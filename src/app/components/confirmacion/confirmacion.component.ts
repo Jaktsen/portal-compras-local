@@ -3,7 +3,7 @@ import { EnviarTokenService } from 'src/app/services/enviar-token.service';
 import { ObtenerMetodosPagoService } from './../../services/obtener-metodos-pago.service';
 import { ConfirmationItem } from './../../shared/entities/confirmationItem';
 import { MethodsService } from 'src/app/services/methods.service';
-import { Component, EventEmitter, OnInit, Output, Input } from '@angular/core';
+import { Component, EventEmitter, OnInit, OnDestroy, Output, Input } from '@angular/core';
 import { FormBuilder, Validators, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ServicioCompartidoExitoService } from 'src/app/core/services/servicio-compartido-exito.service';
@@ -31,7 +31,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
   templateUrl: './confirmacion.component.html',
   styleUrls: ['./confirmacion.component.scss'],
 })
-export class ConfirmacionComponent implements OnInit {
+export class ConfirmacionComponent implements OnInit, OnDestroy {
   showPopup = false;
   infoPopUp: any;
   nombrePopUp: any;
@@ -88,6 +88,9 @@ export class ConfirmacionComponent implements OnInit {
   iframeMotorPagosHtml: SafeHtml = '';
   iframeMotorPagosUrl = '';
 
+  // Listener para recibir el resultado del pago desde el webview/iframe
+  private motorPagosStorageListener: any;
+
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
@@ -123,6 +126,8 @@ export class ConfirmacionComponent implements OnInit {
 
 
   ngOnInit() {
+
+    this.escucharResultadoMotorPagos();
 
     // if(this.seleccionData.productoSeleccionado.catnId !== 11){
     //   console.log(this.seleccionData.metodoSeleccionada);
@@ -593,6 +598,40 @@ export class ConfirmacionComponent implements OnInit {
     this.mostrarIframeMotorPagos = false;
     this.iframeMotorPagosHtml = '';
     this.iframeMotorPagosUrl = '';
+  }
+
+  escucharResultadoMotorPagos() {
+    this.motorPagosStorageListener = (event: StorageEvent) => {
+      if (event.key !== 'MOTOR_PAGOS_CALLBACK_RESULT' || !event.newValue) {
+        return;
+      }
+
+      let resultado: any = {};
+      try {
+        resultado = JSON.parse(event.newValue);
+      } catch (e) {
+        return;
+      }
+
+      localStorage.removeItem('MOTOR_PAGOS_CALLBACK_RESULT');
+      this.cerrarIframeMotorPagos();
+
+      const queryParams: any = {};
+      if (resultado.nroOrden) { queryParams.nroOrden = resultado.nroOrden; }
+      if (resultado.idTransaccion) { queryParams.idTransaccion = resultado.idTransaccion; }
+      if (resultado.codigo) { queryParams.codigo = resultado.codigo; }
+      if (resultado.mensaje) { queryParams.mensaje = resultado.mensaje; }
+
+      this.router.navigate(['/callback-pago'], { queryParams });
+    };
+
+    window.addEventListener('storage', this.motorPagosStorageListener);
+  }
+
+  ngOnDestroy() {
+    if (this.motorPagosStorageListener) {
+      window.removeEventListener('storage', this.motorPagosStorageListener);
+    }
   }
 
   getrequestFinTransaccion(orden: any, tokenId: any, email: any) {
