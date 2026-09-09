@@ -81,7 +81,14 @@ describe('LoginService', () => {
   beforeEach(() => {
     wefClientSpy.post.calls.reset();
     servicioCompartidoMock.msisdn = '';
+    servicioCompartidoMock.tipoLinea = '';
+    servicioCompartidoMock.tipoCliente = '';
     comp.obtenerTipoUsuarioResponse = {
+      idRespuesta: null,
+      datosCliente: null,
+      errorService: false
+    };
+    comp.obtenerClienteNoAutenticadoResponse = {
       idRespuesta: null,
       datosCliente: null,
       errorService: false
@@ -201,6 +208,107 @@ describe('LoginService', () => {
       expect(comp.obtenerTipoUsuarioResponse.datosCliente).toBeNull();
       expect(comp.obtenerTipoUsuarioResponse.errorService).toBe(true);
       expect(comp.scs.msisdn).toEqual('');
+    });
+  });
+
+  it('getObtenerTipoClienteNoAutenticado debe identificar postpago cuando codigoRespuesta es 0', () => {
+    wefClientSpy.post.and.returnValue(of({
+      responseAudit: {
+        codigoRespuesta: '0',
+        mensajeRespuesta: 'Proceso exitoso'
+      },
+      responseData: {
+        msisdn: '919980210',
+        tipoLinea: '2',
+        tipoCliente: '1',
+        codigoPlanTarifario: 'claroMax',
+        codigoBloqueo: ''
+      }
+    }));
+
+    comp.getObtenerTipoClienteNoAutenticado({
+      msisdn: '919980210',
+      codigocaptcha: '',
+      fuenteIngreso: 'HEADER',
+      autenticado: true,
+      isPontisEnabled: null
+    } as any, () => {
+      expect(comp.obtenerClienteNoAutenticadoResponse.idRespuesta).toEqual('0');
+      expect(comp.obtenerClienteNoAutenticadoResponse.errorService).toBe(false);
+      expect(comp.obtenerClienteNoAutenticadoResponse.datosCliente.tipoLinea).toEqual('2');
+      expect(comp.scs.tipoLinea).toEqual('2');
+      expect(comp.scs.msisdn).toEqual('919980210');
+    });
+  });
+
+  it('getObtenerTipoClienteNoAutenticado debe conservar idRespuesta 8 para pantalla sin paquetes', () => {
+    wefClientSpy.post.and.returnValue(of({
+      responseAudit: {
+        codigoRespuesta: '8',
+        mensajeRespuesta: 'Sin paquetes'
+      },
+      responseData: {
+        msisdn: '919980210',
+        tipoLinea: '2',
+        tipoCliente: '1'
+      }
+    }));
+
+    comp.getObtenerTipoClienteNoAutenticado({
+      msisdn: '919980210',
+      codigocaptcha: '',
+      fuenteIngreso: 'HEADER',
+      autenticado: true,
+      isPontisEnabled: null
+    } as any, () => {
+      expect(comp.obtenerClienteNoAutenticadoResponse.idRespuesta).toEqual('8');
+      expect(comp.obtenerClienteNoAutenticadoResponse.errorService).toBe(false);
+      expect(comp.obtenerClienteNoAutenticadoResponse.datosCliente.tipoLinea).toEqual('2');
+      expect(comp.scs.msisdn).toEqual('');
+    });
+  });
+
+  it('getObtenerTipoClienteNoAutenticado debe leer el formato antiguo comunResponseType', () => {
+    wefClientSpy.post.and.returnValue(of({
+      comunResponseType: {
+        MessageResponse: {
+          Body: {
+            defaultServiceResponse: {
+              idRespuesta: '0',
+              msisdn: '919980210',
+              tipoLinea: '2',
+              tipoCliente: '1'
+            }
+          }
+        }
+      }
+    }));
+
+    comp.getObtenerTipoClienteNoAutenticado({
+      msisdn: '919980210',
+      codigocaptcha: '',
+      fuenteIngreso: 'HEADER',
+      autenticado: true,
+      isPontisEnabled: null
+    } as any, () => {
+      expect(comp.obtenerClienteNoAutenticadoResponse.idRespuesta).toEqual('0');
+      expect(comp.obtenerClienteNoAutenticadoResponse.datosCliente.tipoLinea).toEqual('2');
+      expect(comp.scs.tipoLinea).toEqual('2');
+    });
+  });
+
+  it('getObtenerTipoClienteNoAutenticado no debe romper si responseAudit no existe', () => {
+    wefClientSpy.post.and.returnValue(of({ unexpected: true }));
+
+    comp.getObtenerTipoClienteNoAutenticado({
+      msisdn: '919980210',
+      codigocaptcha: '',
+      fuenteIngreso: 'HEADER',
+      autenticado: true,
+      isPontisEnabled: null
+    } as any, () => {
+      expect(comp.obtenerClienteNoAutenticadoResponse.idRespuesta).toBeNull();
+      expect(comp.obtenerClienteNoAutenticadoResponse.errorService).toBe(false);
     });
   });
 });

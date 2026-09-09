@@ -271,6 +271,15 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
     }
 
     this.go.deshabilitarRetrocederNavegador();
+    console.log('[PortalRecargas][home.ngOnInit]', {
+      autenticado: this.servicioCompartido.autenticado,
+      msisdn: this.servicioCompartido.msisdn,
+      tipoLinea: this.servicioCompartido.tipoLinea,
+      tipoCliente: this.servicioCompartido.tipoCliente,
+      canal: this.servicioCompartido.canal,
+      recarga: this.servicioCompartido.recarga,
+      tipoComponenteLogin: this.tipoComponenteLogin
+    });
     if (this.servicioCompartido.autenticado) {
       this.identificarTipoUsuario();
     } else {
@@ -577,9 +586,13 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   verificaPortalRecargas() {
-
-    // console.log(this.servicioCompartido);
-
+    console.log('[PortalRecargas][verificaPortalRecargas]', {
+      isFlowPortalRecargas: this.ms.isFlowPortalRecargas(),
+      msisdn: this.servicioCompartido.msisdn,
+      tipoLinea: this.servicioCompartido.tipoLinea,
+      tipoCliente: this.servicioCompartido.tipoCliente,
+      codigoBloqueo: this.servicioCompartido.codigoBloqueo
+    });
 
     this.prPortalRecargas = '';
     this.prNumeroRecarga = '';
@@ -928,6 +941,13 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   identificarTipoUsuario() {
+    console.log('[PortalRecargas][identificarTipoUsuario.start]', {
+      msisdn: this.servicioCompartido.msisdn,
+      autenticado: this.servicioCompartido.autenticado,
+      tipoLinea: this.servicioCompartido.tipoLinea,
+      canal: this.servicioCompartido.canal,
+      isFlowPortalRecargas: this.ms.isFlowPortalRecargas()
+    });
     if (
       this.ms.isValueContainedInArray(
         this.servicioCompartido.canal,
@@ -951,7 +971,7 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
       this.listaCategorias = [];
       this.esRecargas = true;
       this.activarRecargas = false;
-      console.log('recargas false');
+      console.log('[PortalRecargas][identificarTipoUsuario] recargas sin msisdn, no se consulta tipo cliente');
     } else {
       const requestTipoClienteNoAutenticado = {
         msisdn: this.servicioCompartido.msisdn,
@@ -969,18 +989,35 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
         () => {
           const obtenerTipoClienteNoAutenticadoResponse = this.loginService
             .obtenerClienteNoAutenticadoResponse;
+          const datosCliente = obtenerTipoClienteNoAutenticadoResponse.datosCliente || {};
+          const idRespuesta = obtenerTipoClienteNoAutenticadoResponse.idRespuesta;
+          const tipoLinea = datosCliente.tipoLinea || this.servicioCompartido.tipoLinea;
+          console.log('[PortalRecargas][identificarTipoUsuario.callback]', {
+            idRespuesta,
+            errorService: obtenerTipoClienteNoAutenticadoResponse.errorService,
+            tipoLinea,
+            tipoCliente: datosCliente.tipoCliente,
+            esPostpago: String(tipoLinea) === Constantes.TIPOS_LINEA.POSTPAGO
+          });
           if (obtenerTipoClienteNoAutenticadoResponse.errorService) {
+            console.error('[PortalRecargas][identificarTipoUsuario] HTTP error en obtenerTipoClienteNoAutenticado → pantalla Ocurrió un error al cargar los paquetes');
             this.flagErrorService = true;
           } else {
-            console.log(obtenerTipoClienteNoAutenticadoResponse.idRespuesta);
-            if (obtenerTipoClienteNoAutenticadoResponse.idRespuesta == 8) {
+            if (Number(idRespuesta) === Constantes.WPSCodigoError.value.idFijaSinPaquetes) {
+              console.warn('[PortalRecargas][identificarTipoUsuario] idRespuesta=8 → pantalla Tu servicio no tiene paquetes de compra', {
+                msisdn: this.servicioCompartido.msisdn,
+                tipoLinea,
+                tipoCliente: datosCliente.tipoCliente,
+                codigoPlanTarifario: datosCliente.codigoPlanTarifario,
+                hint: 'El backend devolvió codigo 8 (fija/sin paquetes). Si la línea es postpago móvil, revisar la respuesta de obtenerTipoClienteNoAutenticado.'
+              });
               this.flagFijaSinPaquetes = true;
             } else {
               // cod bloqueo
-              this.codSuspendido = obtenerTipoClienteNoAutenticadoResponse.datosCliente.codigoBloqueo;
-              console.log(obtenerTipoClienteNoAutenticadoResponse);
+              this.codSuspendido = datosCliente.codigoBloqueo;
+              console.log('[PortalRecargas][identificarTipoUsuario.datosCliente]', datosCliente);
 
-              if (this.listaCodigosSuspendidos.some(cod => cod.codigo === this.codSuspendido) && this.listaCodigosSuspendidos.length > 0) {
+              if (this.listaCodigosSuspendidos && this.listaCodigosSuspendidos.some(cod => cod.codigo === this.codSuspendido) && this.listaCodigosSuspendidos.length > 0) {
                 this.nombrePopUp = 'codigoSuspendido';
                 const mensaje = this.confSuspendidosMensajes1WCM;
                 this.infoPopUp = mensaje;
@@ -988,18 +1025,21 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
                 this.isActive = false;
                 this.mostrarPopUpSuspendido = true;
               }
-              const idRespuesta =
-                obtenerTipoClienteNoAutenticadoResponse.idRespuesta;
 
-              if (idRespuesta == 0) {
+              if (Number(idRespuesta) === Constantes.WPSCodigoError.value.idExito) {
                 this.numeroTele = this.servicioCompartido.msisdn;
+                console.log('[PortalRecargas][identificarTipoUsuario.exito]', {
+                  tipoLinea: this.servicioCompartido.tipoLinea,
+                  tipoCliente: this.servicioCompartido.tipoCliente,
+                  idSesion: this.servicioCompartido.idSesion
+                });
                 if (
                   this.verificaCodigoBloqueoPopup(
                     this.servicioCompartido.codigoBloqueo
                   )
                 ) {
                   console.log(
-                    'linea Bloqueado por codigoBloqueo =>',
+                    '[PortalRecargas][identificarTipoUsuario] linea bloqueada',
                     this.servicioCompartido.codigoBloqueo
                   );
                   this.activaPopupBloqueo();
@@ -1019,7 +1059,10 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
                   }
                 }
               } else {
-                console.log('obtenerTipoClienteNoAutenticado idRespuesta != 0 =>', idRespuesta);
+                console.warn('[PortalRecargas][identificarTipoUsuario] idRespuesta != 0 y != 8, no se cargan paquetes', {
+                  idRespuesta,
+                  tipoLinea
+                });
 
               }
             }
@@ -1039,20 +1082,30 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
     this.cargandoRecomendadoFlag = true;
     this.listaRecomendados = [];
     const requesRecomendados = this.getRequestDatosCliente(2);
+    console.log('[PortalRecargas][obtenerRecomendados.request]', {
+      tipoLinea: this.servicioCompartido.tipoLinea,
+      request: requesRecomendados
+    });
     this.productosRecomendadosService.getProductosRecomendados(
       requesRecomendados,
       () => {
         const obtenerRecomendado = this.productosRecomendadosService
           .obtenerRecomendadosResponse;
         const idRespuesta = obtenerRecomendado.idRespuesta;
+        console.log('[PortalRecargas][obtenerRecomendados.response]', {
+          idRespuesta,
+          errorService: obtenerRecomendado.errorService,
+          cantidad: obtenerRecomendado.listaProductosCompra && obtenerRecomendado.listaProductosCompra.length
+        });
         if (this.productosRecomendadosService.obtenerRecomendadosResponse.errorService) {
+          console.error('[PortalRecargas][obtenerRecomendados] error HTTP → pantalla Ocurrió un error al cargar los paquetes');
           this.flagErrorService = true;
         } else {
           if (Number(idRespuesta) === 0) {
             this.listaRecomendados = obtenerRecomendado.listaProductosCompra;
           } else {
             this.listaRecomendados = [];
-            console.log('Error servicio idRespuesta is null');
+            console.warn('[PortalRecargas][obtenerRecomendados] idRespuesta distinto de 0', idRespuesta);
           }
           this.cargandoRecomendadoFlag = false;
           this.obtenerFavoritos();
@@ -1118,11 +1171,23 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
   obtenerCategorias() {
     this.cargandoCategoriaFlag = true;
     this.listaCategorias = [];
+    console.log('[PortalRecargas][obtenerCategorias.start]', {
+      tipoLinea: this.servicioCompartido.tipoLinea,
+      tipoCliente: this.servicioCompartido.tipoCliente,
+      idSesion: this.servicioCompartido.idSesion,
+      tmCode: this.servicioCompartido.codigoPlanTarifario
+    });
     this.obtenerCategoriaService.obtenerCategoria(() => {
       const obtCategoria = this.obtenerCategoriaService
         .obtenerCategoriaResponse;
       const idRespuesta = obtCategoria.idRespuesta;
+      console.log('[PortalRecargas][obtenerCategorias.response]', {
+        idRespuesta,
+        errorService: obtCategoria.errorService,
+        cantidad: obtCategoria.listaProductosCompra && obtCategoria.listaProductosCompra.length
+      });
       if (obtCategoria.errorService) {
+        console.error('[PortalRecargas][obtenerCategorias] error HTTP → pantalla Ocurrió un error al cargar los paquetes');
         this.flagErrorService = true;
       } else {
         if (Number(idRespuesta) === 0) {
@@ -1143,7 +1208,7 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
           }
         } else {
           this.listaCategorias = [];
-          console.log('Error servicio idRespuesta is null');
+          console.warn('[PortalRecargas][obtenerCategorias] idRespuesta distinto de 0', idRespuesta);
           return;
         }
       }

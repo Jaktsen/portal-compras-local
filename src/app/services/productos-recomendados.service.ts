@@ -39,6 +39,11 @@ export class ProductosRecomendadosService {
         try {
           const idRespuesta = response.defaultServiceResponse.idRespuesta;
           this.obtenerRecomendadosResponse.idRespuesta = idRespuesta;
+          console.log('[PortalRecargas][obtenerRecomendados.response]', {
+            idRespuesta,
+            cantidad: response.listaProductosDeCompra && (Array.isArray(response.listaProductosDeCompra) ? response.listaProductosDeCompra.length : 1),
+            tipoLinea: this.servicioCompartido.tipoLinea
+          });
           if (Number(idRespuesta) === 0) {
               const listProductoRecom = response.listaProductosDeCompra;
               if (listProductoRecom != undefined) {

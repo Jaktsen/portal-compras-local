@@ -30,15 +30,29 @@ export class ObtenerCategoriaService {
 
   obtenerCategoria(callback) {
     let lstCategoria = [];
-    this.obtenerCategoriaResponse.listaProductosCompra = [];
+    this.obtenerCategoriaResponse = {
+      idRespuesta: null,
+      listaCategoria: [],
+      listaProductosCompra: [],
+      errorService: false
+    };
     const urlObtenerCategoria = environment.urlComprasyPAgosWef.obtenerCategoria;
     const requestOfertaporCategoria = this.getrequestComprasyPagos();
+    console.log('[PortalRecargas][obtenerCategoria.request]', requestOfertaporCategoria);
     this.wcs.post(urlObtenerCategoria, requestOfertaporCategoria).subscribe(
       response => {
-
-        const idRespuesta = response.defaultServiceResponse.idRespuesta;
+        try {
+        const idRespuesta = response && response.defaultServiceResponse
+          ? response.defaultServiceResponse.idRespuesta
+          : null;
         //const idRespuestaDP = response.comunResponseType.MessageResponse.Header.HeaderResponse.status.type;
         this.obtenerCategoriaResponse.idRespuesta = idRespuesta;
+        console.log('[PortalRecargas][obtenerCategoria.response]', {
+          idRespuesta,
+          cantidad: response.listaCategoriasDeCompra && (Array.isArray(response.listaCategoriasDeCompra) ? response.listaCategoriasDeCompra.length : 1),
+          tipoLinea: this.servicioCompartido.tipoLinea,
+          raw: response
+        });
         if (Number(idRespuesta) === 0) {
               const listCategoria = response.listaCategoriasDeCompra;
               if (listCategoria != undefined) {
@@ -104,12 +118,17 @@ export class ObtenerCategoriaService {
                 this.obtenerCategoriaResponse.listaProductosCompra = lstCategoria;
               }
         } else {
-          console.log('obtenerCategoria idRespuesta diferente de 0');
+          console.log('[PortalRecargas][obtenerCategoria] idRespuesta diferente de 0', idRespuesta);
         }
         callback();
+        } catch (parseError) {
+          console.error('[PortalRecargas][obtenerCategoria.parseError]', parseError, response);
+          this.obtenerCategoriaResponse.errorService = true;
+          callback();
+        }
       },
       error => {
-        console.log('Error obtenerCategoria', error);
+        console.log('[PortalRecargas][obtenerCategoria.error]', error);
         this.obtenerCategoriaResponse.errorService = true
         callback();
       }
@@ -148,7 +167,7 @@ export class ObtenerCategoriaService {
     request.flagFavorito = window.sessionStorage.getItem(Constantes.flagFav);
     request.tmCode = this.servicioCompartido.codigoPlanTarifario;
     request.prepagoCode = this.servicioCompartido.codigoPlanComercial;
-    request.idSesion = '';
+    request.idSesion = this.servicioCompartido.idSesion || '';
 
     return request;
   }

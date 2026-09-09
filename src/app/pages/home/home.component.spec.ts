@@ -518,4 +518,50 @@ describe('HomeComponent', () => {
     component.enviarSMSToken();
     expect(methodsMock.enviarSMSToken).toHaveBeenCalled();
   });
+
+  it('identificarTipoUsuario debe mostrar pantalla sin paquetes cuando idRespuesta es 8', () => {
+    loginServiceMock.obtenerClienteNoAutenticadoResponse = {
+      idRespuesta: '8',
+      datosCliente: { tipoLinea: '2', tipoCliente: '1', codigoBloqueo: '' },
+      errorService: false
+    };
+    spyOn(component, 'cargarRecomendadosYObtenerSaldo');
+
+    component.identificarTipoUsuario();
+
+    expect(loginServiceMock.getObtenerTipoClienteNoAutenticado).toHaveBeenCalled();
+    expect(component.flagFijaSinPaquetes).toBeTrue();
+    expect(component.flagErrorService).toBeFalse();
+    expect(component.cargarRecomendadosYObtenerSaldo).not.toHaveBeenCalled();
+  });
+
+  it('identificarTipoUsuario debe cargar paquetes cuando el postpago responde idRespuesta 0', () => {
+    loginServiceMock.obtenerClienteNoAutenticadoResponse = {
+      idRespuesta: '0',
+      datosCliente: { tipoLinea: '2', tipoCliente: '1', codigoBloqueo: '0' },
+      errorService: false
+    };
+    component.listaCodigosSuspendidos = [];
+    spyOn(component, 'verificaCodigoBloqueoPopup').and.returnValue(false);
+    spyOn(component, 'cargarRecomendadosYObtenerSaldo');
+
+    component.identificarTipoUsuario();
+
+    expect(component.flagFijaSinPaquetes).toBeFalse();
+    expect(component.numeroTele).toBe('999999999');
+    expect(component.cargarRecomendadosYObtenerSaldo).toHaveBeenCalled();
+  });
+
+  it('identificarTipoUsuario debe marcar error de servicio cuando el login falla', () => {
+    loginServiceMock.obtenerClienteNoAutenticadoResponse = {
+      idRespuesta: null,
+      datosCliente: null,
+      errorService: true
+    };
+
+    component.identificarTipoUsuario();
+
+    expect(component.flagErrorService).toBeTrue();
+    expect(component.flagFijaSinPaquetes).toBeFalse();
+  });
 });

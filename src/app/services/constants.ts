@@ -332,7 +332,8 @@ MensajeGenerico:'Hemos tenido problemas en procesar tu solicitud. Por favor, int
     value: {
       idErroCapcha: 6,
       idExito: 0,
-      idNoEsClaro: 2
+      idNoEsClaro: 2,
+      idFijaSinPaquetes: 8
     },
     configurable: false,
     writable: false,

@@ -193,6 +193,14 @@ export class NumeroCapchaComponent implements OnInit, AfterViewInit {
     this.loginService.obtenerTipoUsuario(identificarUsuarioRequest, () => {
       const obtenerTipoUsuarioResponse = this.loginService.obtenerTipoUsuarioResponse;
       const idRespuesta = obtenerTipoUsuarioResponse.idRespuesta;
+      const datosCliente = obtenerTipoUsuarioResponse.datosCliente || {};
+      console.log('[PortalRecargas][numero-capcha.onSubmit.callback]', {
+        idRespuesta,
+        errorService: obtenerTipoUsuarioResponse.errorService,
+        tipoLinea: datosCliente.tipoLinea,
+        tipoCliente: datosCliente.tipoCliente,
+        esPostpago: String(datosCliente.tipoLinea) === Constantes.TIPOS_LINEA.POSTPAGO
+      });
       if(obtenerTipoUsuarioResponse.errorService){
         this.flagErrorService.emit(true)
       }else{
@@ -294,13 +302,19 @@ export class NumeroCapchaComponent implements OnInit, AfterViewInit {
     this.loginService.getObtenerTipoClienteNoAutenticado(requestTipoClienteNoAutenticado, () => {
       const obtenerClienteNoAutenticadoResponse = this.loginService.obtenerClienteNoAutenticadoResponse;
       const idRespuesta = obtenerClienteNoAutenticadoResponse.idRespuesta;
-      console.log(obtenerClienteNoAutenticadoResponse);
-      console.log(idRespuesta);
+      const datosCliente = obtenerClienteNoAutenticadoResponse.datosCliente || {};
+      console.log('[PortalRecargas][numero-capcha.onSubmitAuto.callback]', {
+        idRespuesta,
+        errorService: obtenerClienteNoAutenticadoResponse.errorService,
+        tipoLinea: datosCliente.tipoLinea,
+        tipoCliente: datosCliente.tipoCliente,
+        esPostpago: String(datosCliente.tipoLinea) === Constantes.TIPOS_LINEA.POSTPAGO
+      });
       if(obtenerClienteNoAutenticadoResponse.errorService){
         this.flagErrorService.emit(true)
       }else{
         if (idRespuesta == null) {
-          console.log('Error servicio idRespuesta is null');
+          console.log('[PortalRecargas][numero-capcha.onSubmitAuto] idRespuesta is null');
           return;
         } else if (Number(idRespuesta) === Constantes.WPSCodigoError.value.idExito) {
   
@@ -314,7 +328,8 @@ export class NumeroCapchaComponent implements OnInit, AfterViewInit {
   
           this.loginFormAuto.controls.numeroAuto.disable();
           this.mostrarContenidoEvent.emit(true);
-        } else if (Number(idRespuesta) === Constantes.WPSCodigoError.value.idNoEsClaro || Number(idRespuesta) === 8) {
+        } else if (Number(idRespuesta) === Constantes.WPSCodigoError.value.idNoEsClaro || Number(idRespuesta) === Constantes.WPSCodigoError.value.idFijaSinPaquetes) {
+          console.warn('[PortalRecargas][numero-capcha.onSubmitAuto] numero no Claro o sin paquetes', idRespuesta);
           this.loginFormAuto.controls.numeroAuto.setErrors({ noClaro: true });
           this.elementRef.nativeElement.querySelector('#inputNumAuto').blur();
           this.resetEvent.emit(true);
