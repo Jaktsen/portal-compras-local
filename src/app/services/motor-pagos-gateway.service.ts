@@ -34,7 +34,7 @@ export class MotorPagosGatewayService {
       'Content-Type': 'application/x-www-form-urlencoded',
       'Accept': 'application/json',
       'idTransaccion': uuidv4(),
-      'msgid': 'DPS01-' + uuidv4(),
+      'msgId': 'DPS01-' + uuidv4(),
       'timestamp': new Date().toISOString().split('.')[0],
       'userId': sessionStorage.getItem('canal') || '1',
       'canal': sessionStorage.getItem('canal') || '1'

@@ -1150,28 +1150,34 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       codigoPortal: Constantes.MOTOR_PAGOS_CODIGO_PORTAL,
       medioPago: String(this.seleccionData.metodoSeleccionada.idMetodoPago),
       montoTotal: this.formatPriceTwoDecimals(this.seleccionData.productoSeleccionado.precioMoneda),
+      portalNroOrden: motorOrden,
       tipoMoneda: '604',
       tipoCompra: this.getMotorPagosTipoCompra(this.seleccionData.productoSeleccionado.catvCodCategoria),
       codOperacion: this.getMotorPagosCodOperacion(),
       tipoFlujo: this.getMotorPagosTipoFlujo(),
-      portalNroOrden: motorOrden,
-      tipoLogeo: '',
       customerId: this.servicioCompartido.codCliente || Constantes.EMPTY_STRING,
       email: this.servicioCompartido.emailNotificacion || Constantes.EMPTY_STRING,
       tipoDocumento: this.getTipoDocumentoEncForMotorPagos(),
       nroDocumento: this.getNumeroDocumentoEncForMotorPagos(),
       ordenAdicionalesPago: JSON.stringify(ordenAdicionalesPago),
-      canal: 'WEB',
       tokenMotor: token,
       listaOpcional: [
         { clave: 'urlRetorno', valor: returnUrl },
         { clave: 'urlPortal', valor: returnUrl }
       ],
-      productos: [{
-        codigoProducto: '',
-        descripcionProducto: ''
-      }]
+      detalleOrden: this.buildDetalleOrden()
     };
+  }
+
+  private buildDetalleOrden(): any[] {
+    const producto = (this.seleccionData && this.seleccionData.productoSeleccionado) || {};
+    return [{
+      prodCodigo: String(producto.codigoProducto || producto.idProductoDeCompra || Constantes.EMPTY_STRING),
+      prodDesc: producto.nombreProducto || producto.lblNombre || producto.catvTitulo || Constantes.EMPTY_STRING,
+      paraAdicionales: Constantes.EMPTY_STRING,
+      monto: this.formatPriceTwoDecimals(producto.precioMoneda),
+      codServicio: this.servicioCompartido.msisdn || Constantes.EMPTY_STRING
+    }];
   }
 
   private getTipoDocumentoEncForMotorPagos(): string {

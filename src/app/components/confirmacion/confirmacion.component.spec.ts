@@ -590,6 +590,13 @@ describe('ConfirmacionComponent', () => {
     expect(iniciarArg.email).toBe('test@correo.com');
     expect(iniciarArg.listaOpcional[0].clave).toBe('urlRetorno');
     expect(iniciarArg.listaOpcional[0].valor).toBe('https://callback.test/portal');
+    expect(iniciarArg.tipoLogeo).toBeUndefined();
+    expect(iniciarArg.canal).toBeUndefined();
+    expect(iniciarArg.productos).toBeUndefined();
+    expect(iniciarArg.detalleOrden.length).toBe(1);
+    expect(iniciarArg.detalleOrden[0].prodCodigo).toBe('1001');
+    expect(iniciarArg.detalleOrden[0].prodDesc).toBe('Producto Test');
+    expect(iniciarArg.detalleOrden[0].codServicio).toBe('966789703');
     expect(component.mostrarIframeMotorPagos).toBeTrue();
   }));
 
@@ -605,6 +612,27 @@ describe('ConfirmacionComponent', () => {
     expect(iniciarArg.nroDocumento).toBe('DOC_FROM_SESSION');
     expect(iniciarArg.portalNroOrden).toBe('82242535');
     expect(iniciarArg.tokenMotor).toBe('TOKEN_MOTOR');
+    expect(iniciarArg.tipoLogeo).toBeUndefined();
+    expect(iniciarArg.canal).toBeUndefined();
+    expect(iniciarArg.productos).toBeUndefined();
+    expect(Object.keys(iniciarArg).sort()).toEqual([
+      'codOperacion',
+      'codigoPortal',
+      'customerId',
+      'detalleOrden',
+      'email',
+      'listaOpcional',
+      'medioPago',
+      'montoTotal',
+      'nroDocumento',
+      'ordenAdicionalesPago',
+      'portalNroOrden',
+      'tipoCompra',
+      'tipoDocumento',
+      'tipoFlujo',
+      'tipoMoneda',
+      'tokenMotor'
+    ].sort());
   });
 
   it('cerrarIframeMotorPagos debe abortar el flujo y no navegar si llega un callback posterior', () => {
