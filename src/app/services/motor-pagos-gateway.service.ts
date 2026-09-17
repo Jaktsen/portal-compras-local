@@ -36,7 +36,8 @@ export class MotorPagosGatewayService {
       'idTransaccion': uuidv4(),
       'msgid': 'DPS01-' + uuidv4(),
       'timestamp': new Date().toISOString().split('.')[0],
-      'userId': sessionStorage.getItem('canal') || '1'
+      'userId': sessionStorage.getItem('canal') || '1',
+      'canal': sessionStorage.getItem('canal') || '1'
     });
     const body = 'jsonBody=' + encodeURIComponent(JSON.stringify(request));
     return this.http.post(environment.motorPagosApiUrl, body, {

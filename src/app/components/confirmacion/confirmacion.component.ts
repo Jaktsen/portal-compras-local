@@ -1152,10 +1152,14 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       montoTotal: this.formatPriceTwoDecimals(this.seleccionData.productoSeleccionado.precioMoneda),
       tipoMoneda: '604',
       tipoCompra: this.getMotorPagosTipoCompra(this.seleccionData.productoSeleccionado.catvCodCategoria),
-      codOperacion: 'P',
-      tipoFlujo: 'P',
+      codOperacion: this.getMotorPagosCodOperacion(),
+      tipoFlujo: this.getMotorPagosTipoFlujo(),
       portalNroOrden: motorOrden,
       tipoLogeo: '',
+      customerId: this.servicioCompartido.codCliente || Constantes.EMPTY_STRING,
+      email: this.servicioCompartido.emailNotificacion || Constantes.EMPTY_STRING,
+      tipoDocumento: this.getTipoDocumentoEncForMotorPagos(),
+      nroDocumento: this.getNumeroDocumentoEncForMotorPagos(),
       ordenAdicionalesPago: JSON.stringify(ordenAdicionalesPago),
       canal: 'WEB',
       tokenMotor: token,
@@ -1170,6 +1174,24 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     };
   }
 
+  private getTipoDocumentoEncForMotorPagos(): string {
+    if (this.servicioCompartido.getTipoDocumentoEnc) {
+      return this.servicioCompartido.getTipoDocumentoEnc();
+    }
+    return this.servicioCompartido.tipoDocumentoEnc
+      || window.sessionStorage.getItem(Constantes.TIPO_DOCUMENTO_ENC)
+      || Constantes.EMPTY_STRING;
+  }
+
+  private getNumeroDocumentoEncForMotorPagos(): string {
+    if (this.servicioCompartido.getNumeroDocumentoEnc) {
+      return this.servicioCompartido.getNumeroDocumentoEnc();
+    }
+    return this.servicioCompartido.numeroDocumentoEnc
+      || window.sessionStorage.getItem(Constantes.NUMERO_DOCUMENTO_ENC)
+      || Constantes.EMPTY_STRING;
+  }
+
   private getMotorPagosReturnUrl(): string {
     if (this.go.callbackUrl && String(this.go.callbackUrl).trim() !== '') {
       return String(this.go.callbackUrl).trim();
@@ -1181,31 +1203,96 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     return window.location.origin + (window.location.pathname || '/');
   }
 
+  getMotorPagosOperacion(PortalComprasCategoryCode?: any): string {
+    if (this.isAfiliacionMotorPagos()) {
+      return Constantes.MOTOR_PAGOS_OPERACION.AFILIACION;
+    }
+    if (this.isPagoReciboMotorPagos()) {
+      return Constantes.MOTOR_PAGOS_OPERACION.RECIBO;
+    }
+    const categoryCode = this.getCategoriaMotorPagos(PortalComprasCategoryCode);
+    if (this.methodsService.isFlowPortalRecargas()
+      || categoryCode === Constantes.WPSCategoriasDeCompra.recargas) {
+      return Constantes.MOTOR_PAGOS_OPERACION.RECARGA;
+    }
+    return Constantes.MOTOR_PAGOS_OPERACION.PAQUETE;
+  }
+
+  getMotorPagosTipoFlujo(PortalComprasCategoryCode?: any): string {
+    return this.getMotorPagosOperacion(PortalComprasCategoryCode) === Constantes.MOTOR_PAGOS_OPERACION.AFILIACION
+      ? Constantes.MOTOR_PAGOS_TIPO_FLUJO.AFILIACION
+      : Constantes.MOTOR_PAGOS_TIPO_FLUJO.PAGO;
+  }
+
+  getMotorPagosCodOperacion(PortalComprasCategoryCode?: any): string {
+    return this.getMotorPagosOperacion(PortalComprasCategoryCode) === Constantes.MOTOR_PAGOS_OPERACION.AFILIACION
+      ? Constantes.MOTOR_PAGOS_COD_OPERACION.AFILIACION
+      : Constantes.MOTOR_PAGOS_COD_OPERACION.PAGO;
+  }
+
   getMotorPagosTipoCompra(PortalComprasCategoryCode: any) {
-    switch (PortalComprasCategoryCode) {
+    const operacion = this.getMotorPagosOperacion(PortalComprasCategoryCode);
+    if (operacion === Constantes.MOTOR_PAGOS_OPERACION.RECARGA) {
+      return Constantes.MOTOR_PAGOS_TIPOS_COMPRA['RECARGA SOLES'];
+    }
+    if (operacion === Constantes.MOTOR_PAGOS_OPERACION.RECIBO
+      || operacion === Constantes.MOTOR_PAGOS_OPERACION.AFILIACION) {
+      return Constantes.MOTOR_PAGOS_TIPOS_COMPRA.RECIBO;
+    }
+
+    const categoryCode = this.getCategoriaMotorPagos(PortalComprasCategoryCode);
+    switch (categoryCode) {
       case Constantes.PC_CATEGORIAS_COMPRA.internet:
+      case Constantes.WPSCategoriasDeCompra.chevere:
         return Constantes.MOTOR_PAGOS_TIPOS_COMPRA['PAQUETE MEGAS'];
       case Constantes.PC_CATEGORIAS_COMPRA.voz:
+      case Constantes.WPSCategoriasDeCompra.vozysms:
+      case Constantes.WPSCategoriasDeCompra.llamadasIlimitadas:
+      case Constantes.WPSCategoriasDeCompra.minutosInternacionales:
         return Constantes.MOTOR_PAGOS_TIPOS_COMPRA['PAQUETE VOZ'];
       case Constantes.PC_CATEGORIAS_COMPRA.sms:
         return Constantes.MOTOR_PAGOS_TIPOS_COMPRA['PAQUETE SMS'];
       case Constantes.PC_CATEGORIAS_COMPRA.roaming:
+      case Constantes.WPSCategoriasDeCompra.roaming_zona_claro:
+      case Constantes.WPSCategoriasDeCompra.roaming_zona_extendida:
+      case Constantes.WPSCategoriasDeCompra.roaming_zona_mundo:
+      case Constantes.WPSCategoriasDeCompra.internetRoaming:
+      case Constantes.WPSCategoriasDeCompra.coberturaInternacional:
         return Constantes.MOTOR_PAGOS_TIPOS_COMPRA['PAQUETE ROAMING'];
       case Constantes.PC_CATEGORIAS_COMPRA.sociales:
         return Constantes.MOTOR_PAGOS_TIPOS_COMPRA['REDES SOCIALES'];
       case Constantes.PC_CATEGORIAS_COMPRA.videos:
         return Constantes.MOTOR_PAGOS_TIPOS_COMPRA['ALQUILER PELICULAS'];
       case Constantes.PC_CATEGORIAS_COMPRA.gifCard:
-        return Constantes.MOTOR_PAGOS_TIPOS_COMPRA['GIFT CARD'];
       case Constantes.PC_CATEGORIAS_COMPRA.gifCard1:
-        return Constantes.MOTOR_PAGOS_TIPOS_COMPRA['GIFT CARD'];
       case Constantes.PC_CATEGORIAS_COMPRA.gifCard2:
-        return Constantes.MOTOR_PAGOS_TIPOS_COMPRA['GIFT CARD'];
       case Constantes.PC_CATEGORIAS_COMPRA.gifCard3:
         return Constantes.MOTOR_PAGOS_TIPOS_COMPRA['GIFT CARD'];
       default:
         return Constantes.MOTOR_PAGOS_TIPOS_COMPRA.OTROS;
     }
+  }
+
+  private getCategoriaMotorPagos(PortalComprasCategoryCode?: any): string {
+    if (PortalComprasCategoryCode != null && PortalComprasCategoryCode !== '') {
+      return String(PortalComprasCategoryCode);
+    }
+    const producto = this.seleccionData && this.seleccionData.productoSeleccionado;
+    return producto && producto.catvCodCategoria != null
+      ? String(producto.catvCodCategoria)
+      : Constantes.EMPTY_STRING;
+  }
+
+  private isAfiliacionMotorPagos(): boolean {
+    const data = this.seleccionData || {};
+    return data.esAfiliacion === true
+      || data.operacionMotorPagos === Constantes.MOTOR_PAGOS_OPERACION.AFILIACION;
+  }
+
+  private isPagoReciboMotorPagos(): boolean {
+    const data = this.seleccionData || {};
+    return data.esPagoRecibo === true
+      || data.operacionMotorPagos === Constantes.MOTOR_PAGOS_OPERACION.RECIBO;
   }
 
   formatPriceTwoDecimals(price: any) {

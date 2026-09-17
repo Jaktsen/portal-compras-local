@@ -57,6 +57,18 @@ describe('ConfirmacionComponent', () => {
       emailNotificacion: 'test@correo.com',
       tipoDocumento: 'DNI',
       numeroDocumento: '12345678',
+      tipoDocumentoEnc: 'DNI_ENC',
+      numeroDocumentoEnc: 'DOC_ENC',
+      getTipoDocumentoEnc() {
+        return this.tipoDocumentoEnc
+          || window.sessionStorage.getItem(Constantes.TIPO_DOCUMENTO_ENC)
+          || '';
+      },
+      getNumeroDocumentoEnc() {
+        return this.numeroDocumentoEnc
+          || window.sessionStorage.getItem(Constantes.NUMERO_DOCUMENTO_ENC)
+          || '';
+      },
       codigoPlanTarifario: 'TM01',
       codigoPlanComercial: 'PP01',
       idProductoServicio: '51966789703',
@@ -469,8 +481,14 @@ describe('ConfirmacionComponent', () => {
   });
 
   it('getMotorPagosTipoCompra, formatPriceTwoDecimals e isEventosFunc deben cubrir ramas importantes', () => {
-    expect(component.getMotorPagosTipoCompra(Constantes.PC_CATEGORIAS_COMPRA.internet)).toBe(Constantes.MOTOR_PAGOS_TIPOS_COMPRA['PAQUETE MEGAS']);
-    expect(component.getMotorPagosTipoCompra('999')).toBe(Constantes.MOTOR_PAGOS_TIPOS_COMPRA.OTROS);
+    expect(component.getMotorPagosTipoCompra(Constantes.PC_CATEGORIAS_COMPRA.internet)).toBe('10');
+    expect(component.getMotorPagosTipoCompra(Constantes.PC_CATEGORIAS_COMPRA.voz)).toBe('11');
+    expect(component.getMotorPagosTipoCompra(Constantes.PC_CATEGORIAS_COMPRA.sms)).toBe('12');
+    expect(component.getMotorPagosTipoCompra(Constantes.PC_CATEGORIAS_COMPRA.roaming)).toBe('13');
+    expect(component.getMotorPagosTipoCompra(Constantes.PC_CATEGORIAS_COMPRA.sociales)).toBe('14');
+    expect(component.getMotorPagosTipoCompra(Constantes.PC_CATEGORIAS_COMPRA.videos)).toBe('15');
+    expect(component.getMotorPagosTipoCompra(Constantes.PC_CATEGORIAS_COMPRA.gifCard)).toBe('16');
+    expect(component.getMotorPagosTipoCompra('999')).toBe('17');
 
     expect(component.formatPriceTwoDecimals('10')).toBe('10.00');
     expect(component.formatPriceTwoDecimals('')).toBe(Constantes.EMPTY_STRING);
@@ -480,6 +498,33 @@ describe('ConfirmacionComponent', () => {
     component.isEventosFunc();
     expect(component.esEventos).toBeTrue();
     expect(component.eventoCanje).toEqual({ id: 'EV1' });
+  });
+
+  it('iniciar debe enviar tipoFlujo, codOperacion y tipoCompra según operación Motor de Pagos', () => {
+    const paquete = component.buildIniciarRequest('ORD1', 'TOK1');
+    expect(paquete.tipoFlujo).toBe('P');
+    expect(paquete.codOperacion).toBe('P');
+    expect(paquete.tipoCompra).toBe('10');
+
+    methodsServiceMock.isFlowPortalRecargas.and.returnValue(true);
+    const recarga = component.buildIniciarRequest('ORD1', 'TOK1');
+    expect(recarga.tipoFlujo).toBe('P');
+    expect(recarga.codOperacion).toBe('P');
+    expect(recarga.tipoCompra).toBe('1');
+    methodsServiceMock.isFlowPortalRecargas.and.returnValue(false);
+
+    component.seleccionData.operacionMotorPagos = Constantes.MOTOR_PAGOS_OPERACION.RECIBO;
+    const recibo = component.buildIniciarRequest('ORD1', 'TOK1');
+    expect(recibo.tipoFlujo).toBe('P');
+    expect(recibo.codOperacion).toBe('P');
+    expect(recibo.tipoCompra).toBe('2');
+
+    component.seleccionData.operacionMotorPagos = Constantes.MOTOR_PAGOS_OPERACION.AFILIACION;
+    const afiliacion = component.buildIniciarRequest('ORD1', 'TOK1');
+    expect(afiliacion.tipoFlujo).toBe('R');
+    expect(afiliacion.codOperacion).toBe('R');
+    expect(afiliacion.tipoCompra).toBe('2');
+    delete component.seleccionData.operacionMotorPagos;
   });
 
   it('comprar debe guardar favorito y enrutar a hacerCompraTC u otrasCompras según medio', () => {
@@ -537,10 +582,30 @@ describe('ConfirmacionComponent', () => {
     expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION)).toBeTruthy();
     expect(motorPagosGatewayMock.iniciar).toHaveBeenCalled();
     const iniciarArg = motorPagosGatewayMock.iniciar.calls.mostRecent().args[0];
+    expect(iniciarArg.portalNroOrden).toBe('ORD123');
+    expect(iniciarArg.tokenMotor).toBe('TOKEN123');
+    expect(iniciarArg.tipoDocumento).toBe('DNI_ENC');
+    expect(iniciarArg.nroDocumento).toBe('DOC_ENC');
+    expect(iniciarArg.customerId).toBe('COD001');
+    expect(iniciarArg.email).toBe('test@correo.com');
     expect(iniciarArg.listaOpcional[0].clave).toBe('urlRetorno');
     expect(iniciarArg.listaOpcional[0].valor).toBe('https://callback.test/portal');
     expect(component.mostrarIframeMotorPagos).toBeTrue();
   }));
+
+  it('buildIniciarRequest debe usar tipoDocumentoEnc y numeroDocumentoEnc de session', () => {
+    servicioCompartidoMock.tipoDocumentoEnc = '';
+    servicioCompartidoMock.numeroDocumentoEnc = '';
+    sessionStorage.setItem(Constantes.TIPO_DOCUMENTO_ENC, 'DNI_FROM_SESSION');
+    sessionStorage.setItem(Constantes.NUMERO_DOCUMENTO_ENC, 'DOC_FROM_SESSION');
+
+    const iniciarArg = component.buildIniciarRequest('82242535', 'TOKEN_MOTOR');
+
+    expect(iniciarArg.tipoDocumento).toBe('DNI_FROM_SESSION');
+    expect(iniciarArg.nroDocumento).toBe('DOC_FROM_SESSION');
+    expect(iniciarArg.portalNroOrden).toBe('82242535');
+    expect(iniciarArg.tokenMotor).toBe('TOKEN_MOTOR');
+  });
 
   it('cerrarIframeMotorPagos debe abortar el flujo y no navegar si llega un callback posterior', () => {
     sessionStorage.setItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA, '{"ok":true}');

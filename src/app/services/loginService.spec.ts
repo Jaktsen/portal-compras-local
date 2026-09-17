@@ -7,6 +7,7 @@ import { LoginService } from './loginService';
 import { IdentificarUsuarioRequest } from '../shared/components/identificarUsuarioRequest';
 import { ServicioCompartidoService } from '../core/services/servicio-compartido.service';
 import { SessionService } from '../services/session';
+import { Constantes } from './constants';
 
 describe('LoginService', () => {
   let comp: LoginService;
@@ -41,6 +42,8 @@ describe('LoginService', () => {
         csIdPub: '',
         numeroDocumento: '',
         tipoDocumento: '',
+        tipoDocumentoEnc: 'DNI_ENC',
+        numeroDocumentoEnc: 'DOC_ENC',
         idCuenta: '',
         idRecibo: '',
         custCode: '',
@@ -56,12 +59,7 @@ describe('LoginService', () => {
     sessionServiceSpy = jasmine.createSpyObj('SessionService', ['getSessionId']);
     sessionServiceSpy.getSessionId.and.returnValue('SESSION_ID_MOCK');
 
-    servicioCompartidoMock = {
-      msisdn: '',
-      actualizarDatos(obj: any) {
-        Object.assign(this, obj);
-      }
-    };
+    servicioCompartidoMock = new ServicioCompartidoService();
 
     TestBed.configureTestingModule({
       providers: [
@@ -80,9 +78,12 @@ describe('LoginService', () => {
 
   beforeEach(() => {
     wefClientSpy.post.calls.reset();
+    sessionStorage.clear();
     servicioCompartidoMock.msisdn = '';
     servicioCompartidoMock.tipoLinea = '';
     servicioCompartidoMock.tipoCliente = '';
+    servicioCompartidoMock.tipoDocumentoEnc = '';
+    servicioCompartidoMock.numeroDocumentoEnc = '';
     comp.obtenerTipoUsuarioResponse = {
       idRespuesta: null,
       datosCliente: null,
@@ -115,6 +116,10 @@ describe('LoginService', () => {
       expect(comp.obtenerTipoUsuarioResponse.idRespuesta).toEqual(testData.idRespuesta);
       expect(comp.obtenerTipoUsuarioResponse.datosCliente).not.toBeNull();
       expect(comp.scs.msisdn).toEqual(testData.linea);
+      expect(comp.scs.tipoDocumentoEnc).toEqual('DNI_ENC');
+      expect(comp.scs.numeroDocumentoEnc).toEqual('DOC_ENC');
+      expect(sessionStorage.getItem(Constantes.TIPO_DOCUMENTO_ENC)).toEqual('DNI_ENC');
+      expect(sessionStorage.getItem(Constantes.NUMERO_DOCUMENTO_ENC)).toEqual('DOC_ENC');
     });
   });
 
@@ -222,7 +227,9 @@ describe('LoginService', () => {
         tipoLinea: '2',
         tipoCliente: '1',
         codigoPlanTarifario: 'claroMax',
-        codigoBloqueo: ''
+        codigoBloqueo: '',
+        tipoDocumentoEnc: 'DNI_ENC',
+        numeroDocumentoEnc: 'DOC_ENC'
       }
     }));
 
@@ -238,6 +245,10 @@ describe('LoginService', () => {
       expect(comp.obtenerClienteNoAutenticadoResponse.datosCliente.tipoLinea).toEqual('2');
       expect(comp.scs.tipoLinea).toEqual('2');
       expect(comp.scs.msisdn).toEqual('919980210');
+      expect(comp.scs.tipoDocumentoEnc).toEqual('DNI_ENC');
+      expect(comp.scs.numeroDocumentoEnc).toEqual('DOC_ENC');
+      expect(sessionStorage.getItem(Constantes.TIPO_DOCUMENTO_ENC)).toEqual('DNI_ENC');
+      expect(sessionStorage.getItem(Constantes.NUMERO_DOCUMENTO_ENC)).toEqual('DOC_ENC');
     });
   });
 

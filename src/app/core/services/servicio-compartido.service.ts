@@ -36,6 +36,8 @@ export class ServicioCompartidoService {
   csIdPub = '';
   numeroDocumento = '';
   tipoDocumento = '';
+  tipoDocumentoEnc = '';
+  numeroDocumentoEnc = '';
 
   // Campos adicionales
   idCuenta = '';
@@ -46,7 +48,9 @@ export class ServicioCompartidoService {
   origen = '';
   pivot='';
 
-  constructor() { }
+  constructor() {
+    this.restoreDocumentoEnc();
+  }
 
   actualizarDatos(objDatosCliente) {
     this.msisdn = objDatosCliente.msisdn;
@@ -85,6 +89,13 @@ export class ServicioCompartidoService {
     this.csIdPub = objDatosCliente.csIdPub;
     this.numeroDocumento = objDatosCliente.numeroDocumento;
     this.tipoDocumento = objDatosCliente.tipoDocumento;
+    this.tipoDocumentoEnc = objDatosCliente.tipoDocumentoEnc != null
+      ? objDatosCliente.tipoDocumentoEnc
+      : this.tipoDocumentoEnc;
+    this.numeroDocumentoEnc = objDatosCliente.numeroDocumentoEnc != null
+      ? objDatosCliente.numeroDocumentoEnc
+      : this.numeroDocumentoEnc;
+    this.persistDocumentoEnc();
     this.idCuenta = objDatosCliente.idCuenta;
     this.idRecibo = objDatosCliente.idRecibo;
     this.custCode = objDatosCliente.custCode;
@@ -100,6 +111,28 @@ export class ServicioCompartidoService {
     } else {
       return false;
     }
+  }
+
+  getTipoDocumentoEnc(): string {
+    return this.tipoDocumentoEnc
+      || window.sessionStorage.getItem(Constantes.TIPO_DOCUMENTO_ENC)
+      || Constantes.EMPTY_STRING;
+  }
+
+  getNumeroDocumentoEnc(): string {
+    return this.numeroDocumentoEnc
+      || window.sessionStorage.getItem(Constantes.NUMERO_DOCUMENTO_ENC)
+      || Constantes.EMPTY_STRING;
+  }
+
+  private persistDocumentoEnc() {
+    window.sessionStorage.setItem(Constantes.TIPO_DOCUMENTO_ENC, this.tipoDocumentoEnc || Constantes.EMPTY_STRING);
+    window.sessionStorage.setItem(Constantes.NUMERO_DOCUMENTO_ENC, this.numeroDocumentoEnc || Constantes.EMPTY_STRING);
+  }
+
+  private restoreDocumentoEnc() {
+    this.tipoDocumentoEnc = window.sessionStorage.getItem(Constantes.TIPO_DOCUMENTO_ENC) || Constantes.EMPTY_STRING;
+    this.numeroDocumentoEnc = window.sessionStorage.getItem(Constantes.NUMERO_DOCUMENTO_ENC) || Constantes.EMPTY_STRING;
   }
 
 }

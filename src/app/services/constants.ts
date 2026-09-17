@@ -15,6 +15,8 @@ MensajeGenerico:'Hemos tenido problemas en procesar tu solicitud. Por favor, int
   CADENA_UNO: '1',
   MOTOR_PAGOS_COMPRA_COMPARTIDA: 'compraCompartidaMP',
   MOTOR_PAGOS_REG_FIN_TRANSACCION: 'registrarFinTXMotorPagos',
+  TIPO_DOCUMENTO_ENC: 'tipoDocumentoEnc',
+  NUMERO_DOCUMENTO_ENC: 'numeroDocumentoEnc',
   PC_CATEGORIAS_COMPRA: {
     internet: '1',
     voz: '2',
@@ -28,20 +30,34 @@ MensajeGenerico:'Hemos tenido problemas en procesar tu solicitud. Por favor, int
     gifCard3: '83',
     cambio_velocidad: '11',
   },
+  MOTOR_PAGOS_OPERACION: {
+    RECARGA: 'RECARGA',
+    RECIBO: 'RECIBO',
+    PAQUETE: 'PAQUETE',
+    AFILIACION: 'AFILIACION'
+  },
+  MOTOR_PAGOS_TIPO_FLUJO: {
+    PAGO: 'P',
+    AFILIACION: 'R'
+  },
+  MOTOR_PAGOS_COD_OPERACION: {
+    PAGO: 'P',
+    AFILIACION: 'R'
+  },
   MOTOR_PAGOS_TIPOS_COMPRA: {
     'RECARGA SOLES': '1',
     RECIBO: '2',
     EQUIPO: '3',
     'EQUIPO+CHIP': '4',
     ACCESORIO: '5',
-    'PAQUETE MEGAS': '6',
-    'PAQUETE VOZ': '7',
-    'PAQUETE SMS': '8',
-    'PAQUETE ROAMING': '9',
-    'REDES SOCIALES': '10',
-    'ALQUILER PELICULAS': '11',
-    'GIFT CARD': '12',
-    OTROS: '13',
+    'PAQUETE MEGAS': '10',
+    'PAQUETE VOZ': '11',
+    'PAQUETE SMS': '12',
+    'PAQUETE ROAMING': '13',
+    'REDES SOCIALES': '14',
+    'ALQUILER PELICULAS': '15',
+    'GIFT CARD': '16',
+    OTROS: '17',
   },
   MOTOR_PAGOS_STATUS_COMPRA: {
     EXITO: '0',
