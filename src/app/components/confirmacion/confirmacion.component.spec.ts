@@ -587,16 +587,34 @@ describe('ConfirmacionComponent', () => {
     expect(iniciarArg.tipoDocumento).toBe('DNI_ENC');
     expect(iniciarArg.nroDocumento).toBe('DOC_ENC');
     expect(iniciarArg.customerId).toBe('COD001');
-    expect(iniciarArg.email).toBe('test@correo.com');
+    expect(iniciarArg.email).toBeUndefined();
+    expect(iniciarArg.listaOpcional.length).toBe(2);
     expect(iniciarArg.listaOpcional[0].clave).toBe('urlRetorno');
     expect(iniciarArg.listaOpcional[0].valor).toBe('https://callback.test/portal');
+    expect(iniciarArg.listaOpcional[1].clave).toBe('urlPortal');
+    expect(iniciarArg.listaOpcional[1].valor).toBe('https://callback.test/portal');
     expect(iniciarArg.tipoLogeo).toBeUndefined();
     expect(iniciarArg.canal).toBeUndefined();
     expect(iniciarArg.productos).toBeUndefined();
     expect(iniciarArg.detalleOrden.length).toBe(1);
-    expect(iniciarArg.detalleOrden[0].prodCodigo).toBe('1001');
-    expect(iniciarArg.detalleOrden[0].prodDesc).toBe('Producto Test');
+    expect(iniciarArg.detalleOrden[0].codigoProducto).toBe('1001');
+    expect(iniciarArg.detalleOrden[0].descripcion).toBe('Producto Test');
     expect(iniciarArg.detalleOrden[0].codServicio).toBe('966789703');
+    const adicionales = JSON.parse(iniciarArg.ordenAdicionalesPago);
+    expect(adicionales.correo).toBe('[email]');
+    expect(adicionales.emailNotificacion).toBe('[email]');
+    expect(adicionales.identificadorUsuarioRequest).toEqual({
+      email: '[email]',
+      tipoDocumento: '[tipoDocumento]',
+      numeroDocumento: '[numeroDocumento]'
+    });
+    expect(adicionales.nombres).toBe('[nombres]');
+    expect(adicionales.apellidos).toBe('[apellidos]');
+    expect(adicionales.razonSocial).toBe('[razonSocial]');
+    expect(adicionales.direccion).toBe('[direccion]');
+    expect(adicionales.ciudad).toBe('[ciudad]');
+    expect(adicionales.notificacionBeneficiario.nombreBeneficiario).toBe('[nombres]');
+    expect(adicionales.notificacionBeneficiario.correoBeneficiario).toBe('[email]');
     expect(component.mostrarIframeMotorPagos).toBeTrue();
   }));
 
@@ -620,7 +638,6 @@ describe('ConfirmacionComponent', () => {
       'codigoPortal',
       'customerId',
       'detalleOrden',
-      'email',
       'listaOpcional',
       'medioPago',
       'montoTotal',

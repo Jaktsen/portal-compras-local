@@ -1097,36 +1097,36 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       msgid: `DPS01-${uuidv4()}`,
       idAplicacionSolicitante: null,
       wsIp: null,
-      correo: null,
+      correo: '[email]',
       flagFavorito: 'N',
       tmCodePagador: this.servicioCompartido.codigoPlanTarifario,
       prepagoCodePagador: this.servicioCompartido.codigoPlanComercial,
       idSesion: this.sessionService.getSessionId(),
       identificadorUsuarioRequest: {
-        email: this.servicioCompartido.emailNotificacion || '',
-        tipoDocumento: this.servicioCompartido.tipoDocumento,
-        numeroDocumento: this.servicioCompartido.numeroDocumento
+        email: '[email]',
+        tipoDocumento: '[tipoDocumento]',
+        numeroDocumento: '[numeroDocumento]'
       },
       numeroOrden: motorOrden,
       objeto: motorOrden,
       idCategoriaDeCompra: this.seleccionData.categoriaSeleccionada.idCategoriaDeCompra,
       idProductoDeCompra: this.seleccionData.productoSeleccionado.idProductoDeCompra,
-      emailNotificacion: this.servicioCompartido.emailNotificacion,
+      emailNotificacion: '[email]',
       productoServicioPagador: this.servicioCompartido.idProductoServicio,
       productoServicioBeneficiario: this.servicioCompartido.idProductoServicio,
       tmCode: this.servicioCompartido.codigoPlanTarifario,
       prepagoCode: this.servicioCompartido.codigoPlanComercial,
       codigoCanal: codigoCanal,
       idMetodoPago: this.seleccionData.metodoSeleccionada.idMetodoPago,
-      nombres: null,
-      apellidos: null,
-      razonSocial: null,
-      direccion: null,
-      ciudad: null,
+      nombres: '[nombres]',
+      apellidos: '[apellidos]',
+      razonSocial: '[razonSocial]',
+      direccion: '[direccion]',
+      ciudad: '[ciudad]',
       notificacionBeneficiario: {
         flagCopiaComprador: '0',
-        nombreBeneficiario: null,
-        correoBeneficiario: null,
+        nombreBeneficiario: '[nombres]',
+        correoBeneficiario: '[email]',
         mensaje: null
       },
       numeroTransaccionMP: null,
@@ -1156,15 +1156,16 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       codOperacion: this.getMotorPagosCodOperacion(),
       tipoFlujo: this.getMotorPagosTipoFlujo(),
       customerId: this.servicioCompartido.codCliente || Constantes.EMPTY_STRING,
-      email: this.servicioCompartido.emailNotificacion || Constantes.EMPTY_STRING,
       tipoDocumento: this.getTipoDocumentoEncForMotorPagos(),
       nroDocumento: this.getNumeroDocumentoEncForMotorPagos(),
       ordenAdicionalesPago: JSON.stringify(ordenAdicionalesPago),
       tokenMotor: token,
-      listaOpcional: [
-        { clave: 'urlRetorno', valor: returnUrl },
-        { clave: 'urlPortal', valor: returnUrl }
-      ],
+      listaOpcional: returnUrl
+        ? [
+            { clave: 'urlRetorno', valor: returnUrl },
+            { clave: 'urlPortal', valor: returnUrl }
+          ]
+        : null,
       detalleOrden: this.buildDetalleOrden()
     };
   }
@@ -1172,8 +1173,8 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   private buildDetalleOrden(): any[] {
     const producto = (this.seleccionData && this.seleccionData.productoSeleccionado) || {};
     return [{
-      prodCodigo: String(producto.codigoProducto || producto.idProductoDeCompra || Constantes.EMPTY_STRING),
-      prodDesc: producto.nombreProducto || producto.lblNombre || producto.catvTitulo || Constantes.EMPTY_STRING,
+      codigoProducto: String(producto.codigoProducto || producto.idProductoDeCompra || Constantes.EMPTY_STRING),
+      descripcion: producto.nombreProducto || producto.lblNombre || producto.catvTitulo || Constantes.EMPTY_STRING,
       paraAdicionales: Constantes.EMPTY_STRING,
       monto: this.formatPriceTwoDecimals(producto.precioMoneda),
       codServicio: this.servicioCompartido.msisdn || Constantes.EMPTY_STRING
