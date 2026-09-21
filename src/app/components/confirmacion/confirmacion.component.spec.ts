@@ -597,8 +597,8 @@ describe('ConfirmacionComponent', () => {
     expect(iniciarArg.canal).toBeUndefined();
     expect(iniciarArg.productos).toBeUndefined();
     expect(iniciarArg.detalleOrden.length).toBe(1);
-    expect(iniciarArg.detalleOrden[0].codigoProducto).toBe('1001');
-    expect(iniciarArg.detalleOrden[0].descripcion).toBe('Producto Test');
+    expect(iniciarArg.detalleOrden[0].prodCodigo).toBe('1001');
+    expect(iniciarArg.detalleOrden[0].prodDesc).toBe('Producto Test');
     expect(iniciarArg.detalleOrden[0].codServicio).toBe('966789703');
     const adicionales = JSON.parse(iniciarArg.ordenAdicionalesPago);
     expect(adicionales.correo).toBe('[email]');

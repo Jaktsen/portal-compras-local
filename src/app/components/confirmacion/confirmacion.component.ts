@@ -1173,8 +1173,8 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   private buildDetalleOrden(): any[] {
     const producto = (this.seleccionData && this.seleccionData.productoSeleccionado) || {};
     return [{
-      codigoProducto: String(producto.codigoProducto || producto.idProductoDeCompra || Constantes.EMPTY_STRING),
-      descripcion: producto.nombreProducto || producto.lblNombre || producto.catvTitulo || Constantes.EMPTY_STRING,
+      prodCodigo: String(producto.codigoProducto || producto.idProductoDeCompra || Constantes.EMPTY_STRING),
+      prodDesc: producto.nombreProducto || producto.lblNombre || producto.catvTitulo || Constantes.EMPTY_STRING,
       paraAdicionales: Constantes.EMPTY_STRING,
       monto: this.formatPriceTwoDecimals(producto.precioMoneda),
       codServicio: this.servicioCompartido.msisdn || Constantes.EMPTY_STRING
