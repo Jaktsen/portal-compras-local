@@ -578,6 +578,9 @@ describe('ConfirmacionComponent', () => {
     tick(650);
 
     expect(servicioCompartidoExitoMock.actualizarDatos).toHaveBeenCalled();
+    expect(servicioCompartidoExitoMock.nombreProd).toBe('Producto Test');
+    expect(servicioCompartidoExitoMock.numeroOperacion).toBe('ORD123');
+    expect(servicioCompartidoExitoMock.valorVenta).toBe('8.47');
     expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA)).toBeTruthy();
     expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION)).toBeTruthy();
     expect(motorPagosGatewayMock.iniciar).toHaveBeenCalled();
@@ -656,7 +659,7 @@ describe('ConfirmacionComponent', () => {
     sessionStorage.setItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA, '{"ok":true}');
     sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, '{"orden":"1"}');
     sessionStorage.setItem('SERVICIO_COMPARTIDO_DATA', '{"msisdn":"1"}');
-    localStorage.setItem('MOTOR_PAGOS_CALLBACK_RESULT', JSON.stringify({ status: 'ok', nroOrden: 'ORD1' }));
+    localStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, JSON.stringify({ status: 'ok', nroOrden: 'ORD1' }));
     component.mostrarIframeMotorPagos = true;
     component.iframeMotorPagosUrl = 'https://motor.test/pago';
 
@@ -670,7 +673,7 @@ describe('ConfirmacionComponent', () => {
     expect(sessionStorage.getItem('SERVICIO_COMPARTIDO_DATA')).toBeNull();
 
     window.dispatchEvent(new StorageEvent('storage', {
-      key: 'MOTOR_PAGOS_CALLBACK_RESULT',
+      key: Constantes.MOTOR_PAGOS_CALLBACK_RESULT,
       newValue: JSON.stringify({ status: 'ok', nroOrden: 'ORD1' })
     }));
 
@@ -682,7 +685,7 @@ describe('ConfirmacionComponent', () => {
     component.escucharResultadoMotorPagos();
 
     window.dispatchEvent(new StorageEvent('storage', {
-      key: 'MOTOR_PAGOS_CALLBACK_RESULT',
+      key: Constantes.MOTOR_PAGOS_CALLBACK_RESULT,
       newValue: JSON.stringify({
         status: 'ok',
         nroOrden: 'ORD9',
@@ -695,6 +698,7 @@ describe('ConfirmacionComponent', () => {
       ['/callback-pago'],
       { queryParams: { nroOrden: 'ORD9', idTransaccion: 'TX9', token: 'TOK-OK' } }
     );
+    expect(JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT)).nroOrden).toBe('ORD9');
     component.ngOnDestroy();
   });
 

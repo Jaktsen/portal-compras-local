@@ -1,14 +1,45 @@
 import { CallbackPagoComponent } from './callback-pago.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
+import { Constantes } from 'src/app/services/constants';
 
 describe('CallbackPagoComponent', () => {
   let component: CallbackPagoComponent;
   let routerMock: jasmine.SpyObj<Router>;
   let routeMock: any;
 
+  const respuestaMotorCallback = {
+    responseAudit: {
+      idTransaccion: '5c3d043b-84be-428a-885e-08410d8792c1',
+      codigoRespuesta: '0',
+      mensajeRespuesta: 'Operacion Exitosa'
+    },
+    responseData: {
+      respuestaPasarela: {
+        code: '000',
+        codeAuthorization: '142237',
+        message: 'Aprobado y completado con exito',
+        fechaTransaccion: '260921170711'
+      },
+      respuestaNotificacion: JSON.stringify({
+        numeroOperacion: '9019570',
+        codigoAutorizacion: '142237',
+        importePagado: 10.0,
+        simboloMoneda: 'S/',
+        horaCompra: '2026-09-21T17:07:16.147-05:00',
+        nroDocumentoAutorizado: '',
+        vigenciaProducto: '5',
+        defaultServiceResponse: {
+          idRespuesta: '0',
+          mensaje: 'Proceso Exitoso.'
+        }
+      })
+    }
+  };
+
   beforeEach(() => {
     sessionStorage.clear();
+    try { localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT); } catch (e) { }
     routerMock = jasmine.createSpyObj('Router', ['navigate']);
     routeMock = {
       queryParams: of({})
@@ -18,7 +49,7 @@ describe('CallbackPagoComponent', () => {
     component = new CallbackPagoComponent(routeMock as ActivatedRoute, routerMock);
   });
 
-  it('en top-level debe mostrar pago exitoso sin llamar pagarDocumento ni ir a confirma', () => {
+  it('en top-level debe ir a confirma sin llamar pagarDocumento', () => {
     routeMock.queryParams = of({
       token: 'TOK-OK',
       nroOrden: 'ORD9',
@@ -27,15 +58,20 @@ describe('CallbackPagoComponent', () => {
 
     component.ngOnInit();
 
-    expect(routerMock.navigate).not.toHaveBeenCalled();
-    expect(component.esExito).toBeTrue();
-    expect(component.esError).toBeFalse();
-    expect(component.mostrarLoading).toBeFalse();
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
+      queryParams: {
+        nroOrden: 'ORD9',
+        idTransaccion: 'TX-1',
+        token: 'TOK-OK'
+      },
+      replaceUrl: true
+    });
+    expect(component.mostrarLoading).toBeTrue();
     expect(component.nroOrden).toBe('ORD9');
     expect(component.token).toBe('TOK-OK');
   });
 
-  it('en top-level debe mostrar vista de error cuando el pago falla', () => {
+  it('en top-level debe ir a confirma cuando el pago falla', () => {
     routeMock.queryParams = of({
       token: 'TOK-ERR',
       nroOrden: 'ORD8',
@@ -45,14 +81,18 @@ describe('CallbackPagoComponent', () => {
 
     component.ngOnInit();
 
-    expect(routerMock.navigate).not.toHaveBeenCalled();
-    expect(component.esError).toBeTrue();
-    expect(component.esExito).toBeFalse();
-    expect(component.mostrarLoading).toBeFalse();
-    expect(component.mensaje).toBe('Fondos insuficientes');
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
+      queryParams: {
+        nroOrden: 'ORD8',
+        codigo: '11',
+        mensaje: 'Fondos insuficientes',
+        token: 'TOK-ERR'
+      },
+      replaceUrl: true
+    });
   });
 
-  it('codigo vacio de Motor Pagos es exito', () => {
+  it('codigo vacio de Motor Pagos va a confirma como exito', () => {
     routeMock.queryParams = of({
       nroOrden: '10051737',
       idTransaccion: 'cb63-test',
@@ -62,9 +102,14 @@ describe('CallbackPagoComponent', () => {
 
     component.ngOnInit();
 
-    expect(component.esExito).toBeTrue();
-    expect(component.esError).toBeFalse();
-    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
+      queryParams: {
+        nroOrden: '10051737',
+        idTransaccion: 'cb63-test',
+        mensaje: 'OK'
+      },
+      replaceUrl: true
+    });
   });
 
   it('debe completar token desde sessionStorage si no viene en query', () => {
@@ -76,7 +121,58 @@ describe('CallbackPagoComponent', () => {
     component.ngOnInit();
 
     expect(component.token).toBe('TOK-SESS');
-    expect(component.esExito).toBeTrue();
-    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
+      queryParams: {
+        nroOrden: 'ORD9',
+        token: 'TOK-SESS'
+      },
+      replaceUrl: true
+    });
+  });
+
+  it('debe guardar el JSON del motor del callback y extraer numeroOperacion', () => {
+    routeMock.queryParams = of({
+      respuestaMotor: JSON.stringify(respuestaMotorCallback)
+    });
+
+    component.ngOnInit();
+
+    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
+    expect(stored.respuestaMotor.responseAudit.codigoRespuesta).toBe('0');
+    expect(stored.nroOrden).toBe('9019570');
+    expect(stored.idTransaccion).toBe('5c3d043b-84be-428a-885e-08410d8792c1');
+    expect(component.mensaje).toBe('Operacion Exitosa');
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
+      queryParams: {
+        nroOrden: '9019570',
+        idTransaccion: '5c3d043b-84be-428a-885e-08410d8792c1',
+        codigo: '0',
+        mensaje: 'Operacion Exitosa'
+      },
+      replaceUrl: true
+    });
+  });
+
+  it('debe armar respuestaMotor desde campos planos del callback', () => {
+    routeMock.queryParams = of({
+      numeroOperacion: '9019570',
+      importePagado: '10.0',
+      horaCompra: '2026-09-21T17:07:16.147-05:00',
+      vigenciaProducto: '5',
+      codigoRespuesta: '0',
+      idTransaccion: '5c3d043b-84be-428a-885e-08410d8792c1'
+    });
+
+    component.ngOnInit();
+
+    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
+    expect(stored.respuestaMotor.responseData.respuestaNotificacion.numeroOperacion).toBe('9019570');
+    expect(stored.respuestaMotor.responseData.respuestaNotificacion.importePagado).toBe('10.0');
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], jasmine.objectContaining({
+      queryParams: jasmine.objectContaining({
+        nroOrden: '9019570',
+        idTransaccion: '5c3d043b-84be-428a-885e-08410d8792c1'
+      })
+    }));
   });
 });

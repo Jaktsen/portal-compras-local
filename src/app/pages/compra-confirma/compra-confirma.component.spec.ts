@@ -178,6 +178,7 @@ describe('CompraConfirmaComponent', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
+    try { localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT); } catch (e) { }
   });
 
   function createComponent(): void {
@@ -255,6 +256,12 @@ describe('CompraConfirmaComponent', () => {
 
   it('no debe llamar pagarDocumento; codigo vacio es compra exitosa', () => {
     createComponent();
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA, JSON.stringify({
+      idCategoria: '4',
+      nombreProd: 'Recarga de S/3',
+      metodoPago: 'Tarjeta de Crédito/Débito o Yape',
+      numeroCompra: '953162411'
+    }));
     spyOn(component, 'extraerQueryString').and.callFake((name: string) => {
       if (name === 'nroOrden') {
         return '10051737';
@@ -271,6 +278,10 @@ describe('CompraConfirmaComponent', () => {
     expect(serviciosPagosMock.regFinTransaccionPagoTC).not.toHaveBeenCalled();
     expect(component.servicioCompartidoExito.esCompraMP).toBe(true);
     expect(component.servicioCompartidoExito.esExitoMP).toBe(true);
+    expect(component.servicioCompartidoExito.nombreProd).toBe('Recarga de S/3');
+    expect(component.servicioCompartidoExito.numeroOperacion).toBe('10051737');
+    expect(component.servicioCompartidoExito.ruc).toBe('20467534026');
+    expect(component.servicioCompartidoExito.razonSocial).toBe('América Móvil Perú S.A.C');
     expect(component.inicioConfirma).toHaveBeenCalled();
   });
 
@@ -296,6 +307,95 @@ describe('CompraConfirmaComponent', () => {
     expect(component.servicioCompartidoExito.esCompraMP).toBe(true);
     expect(component.servicioCompartidoExito.esExitoMP).toBe(false);
     expect(component.servicioCompartidoExito.mensajeBackend).toBe('Fondos insuficientes');
+    expect(component.inicioConfirma).toHaveBeenCalled();
+  });
+
+  it('no debe tratar un callback vacio como exito si codigo es error', () => {
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, JSON.stringify({
+      status: 'ok',
+      nroOrden: '10051737'
+    }));
+    createComponent();
+    spyOn(component, 'extraerQueryString').and.callFake((name: string) => {
+      if (name === 'nroOrden') {
+        return '10051737';
+      }
+      if (name === 'codigo') {
+        return '11';
+      }
+      if (name === 'mensaje') {
+        return 'Fondos insuficientes';
+      }
+      return null;
+    });
+    spyOn(component, 'inicioConfirma');
+
+    component.ngOnInit();
+
+    expect(component.servicioCompartidoExito.esExitoMP).toBe(false);
+    expect(component.servicioCompartidoExito.mensajeBackend).toBe('Fondos insuficientes');
+  });
+
+  it('debe extraer respuestaNotificacion del callback y mostrarla en confirma', () => {
+    const callbackResponse = {
+      respuestaMotor: {
+        responseAudit: {
+          idTransaccion: '5c3d043b-84be-428a-885e-08410d8792c1',
+          codigoRespuesta: '0',
+          mensajeRespuesta: 'Operacion Exitosa'
+        },
+        responseData: {
+          respuestaPasarela: {
+            code: '000',
+            codeAuthorization: '142237',
+            message: 'Aprobado y completado con exito',
+            fechaTransaccion: '260921170711'
+          },
+          respuestaNotificacion: JSON.stringify({
+            numeroOperacion: '9019570',
+            codigoAutorizacion: '142237',
+            importePagado: 10.0,
+            simboloMoneda: 'S/',
+            horaCompra: '2026-09-21T17:07:16.147-05:00',
+            nroDocumentoAutorizado: '',
+            vigenciaProducto: '5',
+            defaultServiceResponse: {
+              idRespuesta: '0',
+              mensaje: 'Proceso Exitoso.'
+            }
+          })
+        }
+      }
+    };
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, JSON.stringify(callbackResponse));
+    createComponent();
+    spyOn(component, 'extraerQueryString').and.callFake((name: string) => {
+      if (name === 'nroOrden') {
+        return '10052245';
+      }
+      if (name === 'idTransaccion') {
+        return '5c3d043b-84be-428a-885e-08410d8792c1';
+      }
+      return null;
+    });
+    spyOn(component, 'inicioConfirma');
+
+    component.ngOnInit();
+
+    expect(serviciosPagosMock.regFinTransaccionPagoTC).not.toHaveBeenCalled();
+    expect(component.servicioCompartidoExito.esExitoMP).toBe(true);
+    expect(component.servicioCompartidoExito.numeroOperacion).toBe('9019570');
+    expect(component.servicioCompartidoExito.idTransaccionCompra).toBe('5c3d043b-84be-428a-885e-08410d8792c1');
+    expect(component.servicioCompartidoExito.fechaCompra).toBe('2026-09-21 17:07:16.0');
+    expect(component.servicioCompartidoExito.simboloMoneda).toBe('S/');
+    expect(component.servicioCompartidoExito.precioMoneda).toBe('10.00');
+    expect(component.servicioCompartidoExito.valorVenta).toBe('8.47');
+    expect(component.servicioCompartidoExito.igv).toBe('1.53');
+    expect(component.servicioCompartidoExito.vigencia).toBe('5 días');
+    expect(component.servicioCompartidoExito.fecVigProd).toBe('2026-09-26 00:00:00.0');
+    expect(component.servicioCompartidoExito.descripcion).toBe('Aprobado y completado con exito');
+    expect(component.servicioCompartidoExito.ruc).toBe('20467534026');
+    expect(component.servicioCompartidoExito.razonSocial).toBe('América Móvil Perú S.A.C');
     expect(component.inicioConfirma).toHaveBeenCalled();
   });
 

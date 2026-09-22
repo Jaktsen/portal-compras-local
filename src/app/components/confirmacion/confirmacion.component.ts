@@ -466,9 +466,17 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
         this.logSP.registrarLogSP('iniciarRequest:', iniciarRequest);
 
         try {
-          this.servicioCompartidoExito.actualizarDatos({ numeroCompra: this.servicioCompartido.msisdn },
+          this.servicioCompartidoExito.actualizarDatos({
+              numeroCompra: this.servicioCompartido.msisdn,
+              numeroOperacion: motorOrden,
+              emailNotificacion: this.servicioCompartido.emailNotificacion,
+              fechaCompra: this.getFechaCompraMotorPagos(),
+              descripcion: 'La transacción fue realizada con éxito.',
+              tiempoActualizacion: 'Inmediato'
+            },
             this.seleccionData.productoSeleccionado, this.seleccionData.categoriaSeleccionada, this.seleccionData.metodoSeleccionada,
-            null, this.seleccionData.giftCardPersonalizationData);
+            true, this.seleccionData.giftCardPersonalizationData);
+          this.completarDatosExitoMotorPagos(motorOrden);
           window.sessionStorage.setItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA, JSON.stringify(this.servicioCompartidoExito));
 
           window.sessionStorage.setItem('SERVICIO_COMPARTIDO_DATA', JSON.stringify(this.servicioCompartido))
@@ -620,13 +628,14 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION);
     window.sessionStorage.removeItem('SERVICIO_COMPARTIDO_DATA');
     try {
-      localStorage.removeItem('MOTOR_PAGOS_CALLBACK_RESULT');
+      localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
+      window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
     } catch (e) { }
   }
 
   escucharResultadoMotorPagos() {
     this.motorPagosStorageListener = (event: StorageEvent) => {
-      if (event.key !== 'MOTOR_PAGOS_CALLBACK_RESULT' || !event.newValue) {
+      if (event.key !== Constantes.MOTOR_PAGOS_CALLBACK_RESULT || !event.newValue) {
         return;
       }
 
@@ -637,7 +646,12 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
         return;
       }
 
-      localStorage.removeItem('MOTOR_PAGOS_CALLBACK_RESULT');
+      try {
+        window.sessionStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, event.newValue);
+      } catch (e) { }
+      try {
+        localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
+      } catch (e) { }
 
       if (this.motorPagosAbandonado) {
         this.limpiarEstadoPendienteMotorPagos();
@@ -1208,6 +1222,58 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       return String(this.go.callbackUrl).trim();
     }
     return window.location.origin + (window.location.pathname || '/');
+  }
+
+  private getFechaCompraMotorPagos(): string {
+    const producto = (this.seleccionData && this.seleccionData.productoSeleccionado) || {};
+    const medio = (this.seleccionData && this.seleccionData.metodoSeleccionada) || {};
+    if (producto.fechaCompra) {
+      return String(producto.fechaCompra);
+    }
+    if (medio.fechaCompra) {
+      return String(medio.fechaCompra);
+    }
+    const now = new Date();
+    const month = ('0' + (now.getMonth() + 1)).slice(-2);
+    const day = ('0' + now.getDate()).slice(-2);
+    return now.getFullYear() + '-' + month + '-' + day + ' 00:00:00.0';
+  }
+
+  private completarDatosExitoMotorPagos(motorOrden: string) {
+    const producto = (this.seleccionData && this.seleccionData.productoSeleccionado) || {};
+    const categoria = (this.seleccionData && this.seleccionData.categoriaSeleccionada) || {};
+    const medio = (this.seleccionData && this.seleccionData.metodoSeleccionada) || {};
+    const exito = this.servicioCompartidoExito;
+
+    if (!exito.nombreProd) {
+      exito.nombreProd = producto.nombreProducto || producto.lblNombre || Constantes.EMPTY_STRING;
+    }
+    if (!exito.nombreCat) {
+      exito.nombreCat = categoria.titulo || categoria.catvTitulo || producto.catvTitulo || Constantes.EMPTY_STRING;
+    }
+    if (!exito.emailNotificacion) {
+      exito.emailNotificacion = this.servicioCompartido.emailNotificacion || Constantes.EMPTY_STRING;
+    }
+    if (!exito.numeroOperacion) {
+      exito.numeroOperacion = motorOrden;
+    }
+    if (!exito.fechaCompra) {
+      exito.fechaCompra = this.getFechaCompraMotorPagos();
+    }
+    if (!exito.fecVigProd) {
+      exito.fecVigProd = producto.fechaVigencia || Constantes.EMPTY_STRING;
+    }
+    if (!exito.metodoPago) {
+      exito.metodoPago = medio.nombre || Constantes.EMPTY_STRING;
+    }
+    if (!exito.valorVenta && producto.precioMoneda != null && producto.precioMoneda !== '') {
+      const total = parseFloat(String(producto.precioMoneda).replace(',', '.'));
+      if (!isNaN(total)) {
+        const valorVenta = Math.round((total / 1.18) * 100) / 100;
+        exito.valorVenta = valorVenta.toFixed(2);
+        exito.igv = (Math.round((total - valorVenta) * 100) / 100).toFixed(2);
+      }
+    }
   }
 
   getMotorPagosOperacion(PortalComprasCategoryCode?: any): string {
