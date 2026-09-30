@@ -45,4 +45,28 @@ export class MotorPagosGatewayService {
       responseType: 'text'
     });
   }
+
+  /**
+   * Consulta el resultado del pago en el callback del API Gateway.
+   * El body es el mismo request de cierre guardado antes de abrir el iframe
+   * (registrarFinTXMotorPagos). En el host del portal la ruta relativa
+   * resuelve a http://<host>:8082/api/motorpagos/callback/pago.
+   */
+  callbackPago(request: any): Observable<any> {
+    if (!environment.production) {
+      return this.http.get<any>(environment.motorPagosCallbackUrl);
+    }
+
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'Accept': 'application/json',
+      'idTransaccion': uuidv4(),
+      'msgId': 'DPS01-' + uuidv4(),
+      'timestamp': new Date().toISOString().split('.')[0],
+      'userId': sessionStorage.getItem('canal') || '1',
+      'canal': sessionStorage.getItem('canal') || '1'
+    });
+    const body = 'jsonBody=' + encodeURIComponent(JSON.stringify(request));
+    return this.http.post(environment.motorPagosCallbackUrl, body, { headers });
+  }
 }

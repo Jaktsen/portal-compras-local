@@ -19,7 +19,7 @@
         </div>
 
         <div class="top-box" *ngIf="!esPrestamo">
-            <ng-container *ngIf="servicioCompartidoExito.tipoMetodoPago == 3; else nonroop">
+            <ng-container *ngIf="esConstanciaTarjeta(); else nonroop">
                 <div class="columnaizq">
                     <p class="minititulos">Número de operación</p>
                     <p class="miniinfo">{{numeroOperacion}}</p>
@@ -122,7 +122,7 @@
                 <app-infobox [data]="infoBoxPairs"></app-infobox>
             </div>
             <div *ngIf="servicioCompartidoExito.idCategoria != 4">
-                <div class="paquete-vigencia primera-fila" *ngIf="servicioCompartidoExito.tipoMetodoPago != 3">      
+                <div class="paquete-vigencia primera-fila" *ngIf="!esConstanciaTarjeta()">      
                     <div class="paquetesel">
                         <p class="minititulos">Método de pago</p>
                         <p class="miniinfo" *ngIf="!esPrestamo">{{paqueteMetodo}}</p>
@@ -146,19 +146,19 @@
                     </div>
                 </div>
 
-                <div class="paquete-vigencia primera-fila box-border" *ngIf="servicioCompartidoExito.tipoMetodoPago == 3">      
+                <div class="paquete-vigencia primera-fila box-border" *ngIf="esConstanciaTarjeta()">      
                     <div class="paquetesel" style="width: 45%;">
                         <p class="minititulos">Método de pago</p>
                         <p class="miniinfo" *ngIf="!esPrestamo">{{paqueteMetodo}}</p>
                         <p class="miniinfo" *ngIf="esPrestamo">Se cobrará en tu próxima recarga</p>
                      </div>
                     <div class="vigencia" style="width: 55%;">
-                        <p class="minititulos" *ngIf="servicioCompartidoExito.tipoMetodoPago == 3">Nro documento autorizado</p>
+                        <p class="minititulos" *ngIf="esConstanciaTarjeta()">Nro documento autorizado</p>
                         <p class="miniinfo" *ngIf="servicioCompartidoExito.codigo!=1">{{servicioCompartidoExito.nroDocumentoAutorizado}}</p>
                     </div>
                 </div>
 
-                <div class="paquete-vigencia primera-fila espacio-fila" *ngIf="servicioCompartidoExito.tipoMetodoPago == 3">      
+                <div class="paquete-vigencia primera-fila espacio-fila" *ngIf="esConstanciaTarjeta()">      
                     <div class="paquetesel">
                         <p class="minititulos">{{tipoCosto.replace(":","")}}</p>
                         <p class="miniinfo">{{servicioCompartidoExito.simboloMoneda}} {{fnSumarTotal(servicioCompartidoExito.valorVenta , servicioCompartidoExito.igv ) | number:'1.2-2'}}</p>
@@ -169,7 +169,7 @@
                      </div>
                 </div>
 
-                <div class="paquete-vigencia primera-fila espacio-fila" *ngIf="servicioCompartidoExito.tipoMetodoPago == 3">
+                <div class="paquete-vigencia primera-fila espacio-fila" *ngIf="esConstanciaTarjeta()">
                     <div class="paquetesel">
                         <p class="minititulos">Valor venta</p>
                         <p class="miniinfo">S/ {{servicioCompartidoExito.valorVenta}}</p>
@@ -183,7 +183,7 @@
             </div>
         </div>
 
-        <div class="info-box" *ngIf="servicioCompartidoExito.tipoMetodoPago == 3">
+        <div class="info-box" *ngIf="esConstanciaTarjeta()">
             <div>
                 <div class="paquete-vigencia primera-fila">
                     <div class="paquetesel" style="width: 35%;">

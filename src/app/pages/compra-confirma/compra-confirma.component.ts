@@ -115,7 +115,6 @@ export class CompraConfirmaComponent implements OnInit {
     //console.log(this.servicioCompartidoExito.esExito);
     //console.log(this.servicioCompartidoExito.esExitoMP);
 
-    this.servicioCompartidoExito.tipoMetodoPago == 3;
     this.mostrarLoading = true;
 
     if (
@@ -179,8 +178,6 @@ export class CompraConfirmaComponent implements OnInit {
     if (idTransaccion && !this.servicioCompartidoExito.idTransaccionCompra) {
       this.servicioCompartidoExito.idTransaccionCompra = idTransaccion;
     }
-    this.servicioCompartidoExito.ruc = Constantes.MOTOR_PAGOS_RUC;
-    this.servicioCompartidoExito.razonSocial = Constantes.MOTOR_PAGOS_RAZON_SOCIAL;
     if (this.esCodigoErrorMotorPagos(codigo)) {
       this.servicioCompartidoExito.esExitoMP = false;
       this.servicioCompartidoExito.esExito = false;
@@ -193,7 +190,13 @@ export class CompraConfirmaComponent implements OnInit {
     }
 
     this.aplicarRespuestaCallbackMotorPagos(this.leerRespuestaCallbackMotorPagos());
+    this.aplicarDatosFiscalesFijos();
     this.inicioConfirma();
+  }
+
+  private aplicarDatosFiscalesFijos() {
+    this.servicioCompartidoExito.ruc = Constantes.MOTOR_PAGOS_RUC;
+    this.servicioCompartidoExito.razonSocial = Constantes.MOTOR_PAGOS_RAZON_SOCIAL;
   }
 
   aplicarRespuestaCallbackMotorPagos(response: any) {
@@ -211,6 +214,7 @@ export class CompraConfirmaComponent implements OnInit {
     }
 
     const audit = payload.responseAudit || {};
+    const sinDatos = payload.responseData == null;
     const data = payload.responseData || {};
     const pasarela = data.respuestaPasarela || {};
     const notificacion = this.parseJsonSeguro(data.respuestaNotificacion) || {};
@@ -222,7 +226,7 @@ export class CompraConfirmaComponent implements OnInit {
     const okAudit = this.esCodigoExitoMotorPagos(codigoAudit);
     const okPasarela = this.esCodigoExitoMotorPagos(codigoPasarela);
     const okNotif = this.esCodigoExitoMotorPagos(codigoNotif);
-    this.servicioCompartidoExito.esExito = okAudit && okPasarela && okNotif;
+    this.servicioCompartidoExito.esExito = !sinDatos && okAudit && okPasarela && okNotif;
     this.servicioCompartidoExito.esExitoMP = this.servicioCompartidoExito.esExito;
     this.servicioCompartidoExito.esCompraMP = true;
 
@@ -233,8 +237,19 @@ export class CompraConfirmaComponent implements OnInit {
     if (notificacion.numeroOperacion) {
       this.servicioCompartidoExito.numeroOperacion = String(notificacion.numeroOperacion);
     }
-    if (audit.idTransaccion) {
+    if (notificacion.idTransaccionCompra) {
+      this.servicioCompartidoExito.idTransaccionCompra = String(notificacion.idTransaccionCompra);
+    } else if (audit.idTransaccion) {
       this.servicioCompartidoExito.idTransaccionCompra = String(audit.idTransaccion);
+    }
+    if (notificacion.emailNotificacion) {
+      this.servicioCompartidoExito.emailNotificacion = String(notificacion.emailNotificacion);
+    }
+    if (notificacion.ruc) {
+      this.servicioCompartidoExito.ruc = String(notificacion.ruc);
+    }
+    if (notificacion.razonSocial) {
+      this.servicioCompartidoExito.razonSocial = this.htmlEntities(String(notificacion.razonSocial));
     }
 
     const mensaje = pasarela.message || audit.mensajeRespuesta || defaultResp.mensaje
@@ -255,6 +270,12 @@ export class CompraConfirmaComponent implements OnInit {
     }
     if (notificacion.importePagado != null && notificacion.importePagado !== '') {
       this.aplicarImporteMotorPagos(notificacion.importePagado);
+    }
+    if (notificacion.valorVenta != null && notificacion.valorVenta !== '') {
+      this.servicioCompartidoExito.valorVenta = Number(notificacion.valorVenta).toFixed(2);
+    }
+    if (notificacion.igv != null && notificacion.igv !== '') {
+      this.servicioCompartidoExito.igv = Number(notificacion.igv).toFixed(2);
     }
     if (notificacion.nroDocumentoAutorizado) {
       this.servicioCompartidoExito.nroDocumentoAutorizado = String(notificacion.nroDocumentoAutorizado);
@@ -454,10 +475,7 @@ export class CompraConfirmaComponent implements OnInit {
       itemsFirstBox.push(
         new ConfirmationItem(
           'Fecha de Vigencia',
-          this.datePipe.transform(
-            this.servicioCompartidoExito.fecVigProd.substring(0, 10),
-            'dd \'de\' MMMM yyyy'
-          ),
+          this.formatearFechaRecibo(this.servicioCompartidoExito.fecVigProd),
           ''
         )
       );
@@ -469,88 +487,122 @@ export class CompraConfirmaComponent implements OnInit {
 
 
       const itemsSecondBox = [];
-      if (this.servicioCompartidoExito.numeroCompra) {
-        itemsSecondBox.push(
-          new ConfirmationItem(
-            'Código de usuario',
-            this.servicioCompartidoExito.numeroCompra,
-            ''
-          )
-        );
-      }
-      if (this.servicioCompartidoExito.razonSocial) {
-        itemsSecondBox.push(
-          new ConfirmationItem(
-            ' ',
-            this.servicioCompartidoExito.razonSocial,
-            ''
-          )
-        );
-      }
-      if (this.servicioCompartidoExito.ruc) {
-        itemsSecondBox.push(
-          new ConfirmationItem('RUC', this.servicioCompartidoExito.ruc, '')
-        );
-      }
-      if (this.servicioCompartidoExito.nroDocumentoAutorizado) {
-        itemsSecondBox.push(
-          new ConfirmationItem(
-            'Nro documento autorizado',
-            this.servicioCompartidoExito.nroDocumentoAutorizado,
-            ''
-          )
-        );
-      }
-      if (this.servicioCompartidoExito.valorVenta) {
-        itemsSecondBox.push(
-          new ConfirmationItem(
-            'Valor venta',
-            this.servicioCompartidoExito.simboloMoneda +
-            ' ' +
-            this.decimalPipe.transform(
-              this.servicioCompartidoExito.valorVenta,
-              '0.2'
-            ),
-            ''
-          )
-        );
+      if (this.servicioCompartidoExito.esCompraMP) {
+        const codigoUsuario = this.servicioCompartidoExito.numeroCompra || this.servCompartido.msisdn || '';
+        const simbolo = this.servicioCompartidoExito.simboloMoneda || 'S/';
+        const monto = (valor: any) => simbolo + ' ' + this.decimalPipe.transform(valor || 0, '1.2-2');
+        const total = parseFloat(this.servicioCompartidoExito.valorVenta || 0)
+          + parseFloat(this.servicioCompartidoExito.igv || 0);
+        itemsSecondBox.push(new ConfirmationItem('Código de usuario', codigoUsuario, ''));
+        itemsSecondBox.push(new ConfirmationItem(' ', Constantes.MOTOR_PAGOS_RAZON_SOCIAL, ''));
+        itemsSecondBox.push(new ConfirmationItem('RUC', Constantes.MOTOR_PAGOS_RUC, ''));
+        itemsSecondBox.push(new ConfirmationItem(
+          'Nro documento autorizado',
+          this.servicioCompartidoExito.nroDocumentoAutorizado || '',
+          ''
+        ));
+        itemsSecondBox.push(new ConfirmationItem('Valor venta', monto(this.servicioCompartidoExito.valorVenta), ''));
         itemsSecondBox.push(new ConfirmationItem('Descuento', 'S/ 0.00', ''));
-      }
-      if (this.servicioCompartidoExito.igv) {
-        itemsSecondBox.push(
-          new ConfirmationItem(
-            'I.G.V.',
-            this.servicioCompartidoExito.simboloMoneda +
-            ' ' +
-            this.decimalPipe.transform(
-              this.servicioCompartidoExito.igv,
-              '0.2'
-            ),
-            ''
-          )
-        );
-      }
-      if (
-        this.servicioCompartidoExito.valorVenta &&
-        this.servicioCompartidoExito.igv
-      ) {
-        itemsSecondBox.push(
-          new ConfirmationItem(
-            'Total',
-            this.servicioCompartidoExito.simboloMoneda +
-            ' ' +
-            this.decimalPipe.transform(
-              parseFloat(this.servicioCompartidoExito.igv) +
-              parseFloat(this.servicioCompartidoExito.valorVenta),
-              '0.2'
-            ),
-            ''
-          )
-        );
+        itemsSecondBox.push(new ConfirmationItem('I.G.V.', monto(this.servicioCompartidoExito.igv), ''));
+        itemsSecondBox.push(new ConfirmationItem('Total', monto(total), ''));
+      } else {
+        if (this.servicioCompartidoExito.numeroCompra) {
+          itemsSecondBox.push(
+            new ConfirmationItem(
+              'Código de usuario',
+              this.servicioCompartidoExito.numeroCompra,
+              ''
+            )
+          );
+        }
+        if (this.servicioCompartidoExito.razonSocial) {
+          itemsSecondBox.push(
+            new ConfirmationItem(
+              ' ',
+              this.servicioCompartidoExito.razonSocial,
+              ''
+            )
+          );
+        }
+        if (this.servicioCompartidoExito.ruc) {
+          itemsSecondBox.push(
+            new ConfirmationItem('RUC', this.servicioCompartidoExito.ruc, '')
+          );
+        }
+        if (this.servicioCompartidoExito.nroDocumentoAutorizado) {
+          itemsSecondBox.push(
+            new ConfirmationItem(
+              'Nro documento autorizado',
+              this.servicioCompartidoExito.nroDocumentoAutorizado,
+              ''
+            )
+          );
+        }
+        if (this.servicioCompartidoExito.valorVenta) {
+          itemsSecondBox.push(
+            new ConfirmationItem(
+              'Valor venta',
+              this.servicioCompartidoExito.simboloMoneda +
+              ' ' +
+              this.decimalPipe.transform(
+                this.servicioCompartidoExito.valorVenta,
+                '0.2'
+              ),
+              ''
+            )
+          );
+          itemsSecondBox.push(new ConfirmationItem('Descuento', 'S/ 0.00', ''));
+        }
+        if (this.servicioCompartidoExito.igv) {
+          itemsSecondBox.push(
+            new ConfirmationItem(
+              'I.G.V.',
+              this.servicioCompartidoExito.simboloMoneda +
+              ' ' +
+              this.decimalPipe.transform(
+                this.servicioCompartidoExito.igv,
+                '0.2'
+              ),
+              ''
+            )
+          );
+        }
+        if (
+          this.servicioCompartidoExito.valorVenta &&
+          this.servicioCompartidoExito.igv
+        ) {
+          itemsSecondBox.push(
+            new ConfirmationItem(
+              'Total',
+              this.servicioCompartidoExito.simboloMoneda +
+              ' ' +
+              this.decimalPipe.transform(
+                parseFloat(this.servicioCompartidoExito.igv) +
+                parseFloat(this.servicioCompartidoExito.valorVenta),
+                '0.2'
+              ),
+              ''
+            )
+          );
+        }
       }
       this.infoBoxPairs = itemsSecondBox;
 
     }
+  }
+
+  esConstanciaTarjeta(): boolean {
+    const tipo = this.servicioCompartidoExito && this.servicioCompartidoExito.tipoMetodoPago;
+    return tipo == 3 || this.servicioCompartidoExito.esCompraMP === true;
+  }
+
+  private formatearFechaRecibo(fecha: any): string {
+    if (fecha == null || fecha === '') {
+      return '';
+    }
+    const base = String(fecha).substring(0, 10);
+    const formatted = this.datePipe.transform(base, 'dd \'de\' MMMM yyyy');
+    return formatted || base;
   }
 
   htmlEntities(str: string) {

@@ -399,6 +399,139 @@ describe('CompraConfirmaComponent', () => {
     expect(component.inicioConfirma).toHaveBeenCalled();
   });
 
+  it('debe usar igv, valor de venta e id de compra del callback nuevo', () => {
+    const notificacion = {
+      numeroOperacion: '9019449',
+      importePagado: 118.0,
+      simboloMoneda: 'S/',
+      horaCompra: '2026-08-31T15:57:30.556+0000',
+      emailNotificacion: 'csar@example.com',
+      idTransaccionCompra: 'MjAyMQ==',
+      razonSocial: 'Am&eacute;rica M&oacute;vil Per&uacute; S.A.C',
+      ruc: '20467534026',
+      igv: 0.76,
+      valorVenta: 4.24,
+      vigenciaProducto: '365',
+      defaultServiceResponse: { idRespuesta: '0', mensaje: 'ProcesoExitoso.' }
+    };
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, JSON.stringify({
+      respuestaMotor: {
+        responseAudit: {
+          idTransaccion: '503028321940',
+          codigoRespuesta: '0',
+          mensajeRespuesta: 'OperacionExitosa'
+        },
+        responseData: {
+          respuestaPasarela: {
+            code: '000',
+            codeAuthorization: '142237',
+            message: 'Aprobadoycompletadoconexito',
+            fechaTransaccion: '260831105726'
+          },
+          respuestaNotificacion: JSON.stringify(notificacion)
+        }
+      }
+    }));
+    createComponent();
+    spyOn(component, 'extraerQueryString').and.returnValue(null);
+    spyOn(component, 'inicioConfirma');
+
+    component.ngOnInit();
+
+    expect(component.servicioCompartidoExito.esExitoMP).toBe(true);
+    expect(component.servicioCompartidoExito.numeroOperacion).toBe('9019449');
+    expect(component.servicioCompartidoExito.idTransaccionCompra).toBe('MjAyMQ==');
+    expect(component.servicioCompartidoExito.emailNotificacion).toBe('csar@example.com');
+    expect(component.servicioCompartidoExito.precioMoneda).toBe('118.00');
+    expect(component.servicioCompartidoExito.valorVenta).toBe('4.24');
+    expect(component.servicioCompartidoExito.igv).toBe('0.76');
+    expect(component.servicioCompartidoExito.ruc).toBe('20467534026');
+    expect(component.servicioCompartidoExito.razonSocial).toBe('América Móvil Perú S.A.C');
+    expect(component.servicioCompartidoExito.vigencia).toBe('365 días');
+    expect(component.servicioCompartidoExito.fechaCompra).toBe('2026-08-31 15:57:30.0');
+  });
+
+  it('debe armar la constancia de recarga como el recibo de tarjeta', () => {
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, JSON.stringify({
+      respuestaMotor: {
+        responseAudit: {
+          idTransaccion: '503028321940',
+          codigoRespuesta: '0',
+          mensajeRespuesta: 'OperacionExitosa'
+        },
+        responseData: {
+          respuestaPasarela: { code: '000', message: 'Aprobado y completado con exito' },
+          respuestaNotificacion: JSON.stringify({
+            numeroOperacion: '72376799',
+            importePagado: 3.0,
+            simboloMoneda: 'S/',
+            horaCompra: '2026-03-27T15:57:30.556-05:00',
+            emailNotificacion: 'esg@gmail.com',
+            nroDocumentoAutorizado: '8052494945',
+            razonSocial: 'Am&eacute;rica M&oacute;vil Per&uacute; S.A.C',
+            ruc: '20467534026',
+            igv: 0.46,
+            valorVenta: 2.54,
+            vigenciaProducto: '30',
+            defaultServiceResponse: { idRespuesta: '0', mensaje: 'Proceso Exitoso.' }
+          })
+        }
+      }
+    }));
+    createComponent();
+    component.servicioCompartidoExito.idCategoria = '4';
+    component.servicioCompartidoExito.nombreProd = 'Recarga de S/3';
+    component.servicioCompartidoExito.metodoPago = 'Tarjeta de Crédito/Débito o Yape';
+    component.servicioCompartidoExito.numeroCompra = '953162411';
+    component.servicioCompartidoExito.tipoMetodoPago = '23';
+
+    component.ngOnInit();
+
+    expect(component.esConstanciaTarjeta()).toBeTrue();
+    expect(component.numeroOperacion).toBe('72376799');
+    expect(component.numeroLinea).toBe('953162411');
+    expect(component.productoSeleccionado).toBe('Recarga de S/3');
+    expect(component.paqueteMetodo).toBe('Tarjeta de Crédito/Débito o Yape');
+    expect(component.correroUsuario).toBe('esg@gmail.com');
+    expect(component.servicioCompartidoExito.nroDocumentoAutorizado).toBe('8052494945');
+    expect(component.servicioCompartidoExito.valorVenta).toBe('2.54');
+    expect(component.servicioCompartidoExito.igv).toBe('0.46');
+    expect(component.servicioCompartidoExito.ruc).toBe('20467534026');
+    expect(component.razonSocial).toBe('América Móvil Perú S.A.C');
+    const segundo = component.infoBoxPairs.map((item) => item.label + ':' + item.value);
+    expect(segundo).toContain('Código de usuario:953162411');
+    expect(segundo).toContain('RUC:20467534026');
+    expect(segundo).toContain('Nro documento autorizado:8052494945');
+    expect(segundo).toContain('Valor venta:S/ 2.54');
+    expect(segundo).toContain('Descuento:S/ 0.00');
+    expect(segundo).toContain('I.G.V.:S/ 0.46');
+    expect(segundo).toContain('Total:S/ 3.00');
+  });
+
+  it('debe tratar responseData null y codigo 6 como pago fallido', () => {
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, JSON.stringify({
+      respuestaMotor: {
+        responseAudit: {
+          idTransaccion: '59aa5262-d023-4fc3-a5dd-8f2b21d46dbf',
+          codigoRespuesta: '6',
+          mensajeRespuesta: 'Error en el proceso de pago 10052384 - 6. Anular Pago.'
+        },
+        responseData: null
+      }
+    }));
+    createComponent();
+    spyOn(component, 'extraerQueryString').and.returnValue(null);
+    spyOn(component, 'inicioConfirma');
+
+    component.ngOnInit();
+
+    expect(component.servicioCompartidoExito.esExito).toBe(false);
+    expect(component.servicioCompartidoExito.esExitoMP).toBe(false);
+    expect(component.servicioCompartidoExito.idRespuesta).toBe('6');
+    expect(component.servicioCompartidoExito.mensajeBackend).toBe('Error en el proceso de pago 10052384 - 6. Anular Pago.');
+    expect(component.inicioConfirma).toHaveBeenCalled();
+  });
+
   it('inicioConfirma debe disparar dataLayer de compra normal y poblar datos base', () => {
     createComponent();
     spyOn(component, 'tipoFechaFunc');

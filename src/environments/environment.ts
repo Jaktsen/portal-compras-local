@@ -12,6 +12,7 @@ export const environment = {
   roamingConfig: 'assets/wcm/mocks/',
   motorPagosUrl: 'assets/wcm/mocks/bypassMotor.js',
   motorPagosApiUrl: 'assets/mocks/motorpagos/iniciar.json',
+  motorPagosCallbackUrl: 'assets/mocks/motorpagos/callback-pago.json',
   urlComprasyPAgosWef: {
     enviarTokenxSMS: 'assets/mocks/enviarTokenSMS.json',
 

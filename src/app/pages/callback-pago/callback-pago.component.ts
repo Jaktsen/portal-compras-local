@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Constantes } from 'src/app/services/constants';
+import { MotorPagosGatewayService } from 'src/app/services/motor-pagos-gateway.service';
 import { environment } from 'src/environments/environment';
 
 @Component({
@@ -20,11 +21,26 @@ export class CallbackPagoComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private motorPagosGateway: MotorPagosGatewayService
   ) { }
 
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
+      const isIframe = window.parent && window.parent !== window;
+      const requestFin = this.leerRequestFin();
+      if (!isIframe && requestFin) {
+        this.motorPagosGateway.callbackPago(requestFin).subscribe(
+          (response) => this.cerrarFlujo(params, response),
+          () => this.cerrarFlujo(params, null)
+        );
+        return;
+      }
+      this.cerrarFlujo(params, null);
+    });
+  }
+
+  private cerrarFlujo(params: any, apiResponse: any) {
       const merged = this.mezclarParametros(params);
       this.nroOrden = merged.nroOrden;
       this.idTransaccion = merged.idTransaccion;
@@ -32,7 +48,7 @@ export class CallbackPagoComponent implements OnInit {
       this.mensaje = merged.mensaje;
       this.token = merged.token || this.recuperarTokenSesion();
 
-      const respuestaMotor = this.extraerRespuestaMotorPagos(params);
+      const respuestaMotor = this.normalizarRespuestaApi(apiResponse) || this.extraerRespuestaMotorPagos(params);
       if (respuestaMotor) {
         const audit = respuestaMotor.responseAudit || {};
         const notificacion = this.parseJsonSeguro(
@@ -81,7 +97,31 @@ export class CallbackPagoComponent implements OnInit {
       }
 
       this.irAConfirma();
-    });
+  }
+
+  private normalizarRespuestaApi(apiResponse: any): any {
+    const parsed = this.parseJsonSeguro(apiResponse) || (apiResponse && typeof apiResponse === 'object' ? apiResponse : null);
+    if (!parsed) {
+      return null;
+    }
+    const body = parsed.respuestaMotor || parsed;
+    if (body && (body.responseAudit || body.responseData)) {
+      return body;
+    }
+    return null;
+  }
+
+  private leerRequestFin(): any {
+    try {
+      const raw = window.sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION);
+      if (!raw) {
+        return null;
+      }
+      const request = JSON.parse(raw);
+      return request && typeof request === 'object' ? request : null;
+    } catch (e) {
+      return null;
+    }
   }
 
   private irAConfirma() {

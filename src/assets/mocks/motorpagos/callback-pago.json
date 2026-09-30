@@ -1,0 +1,21 @@
+{
+  "responseAudit": {
+    "idTransaccion": "503028321940",
+    "codigoRespuesta": "0",
+    "mensajeRespuesta": "OperacionExitosa"
+  },
+  "responseData": {
+    "respuestaPasarela": {
+      "code": "000",
+      "codeAuthorization": "142237",
+      "firma": "2ae10c31-42b1-4325-b070-d4579b347927",
+      "idUnico": "",
+      "message": "Aprobadoycompletadoconexito",
+      "nroReferencia": "",
+      "fechaTransaccion": "260831105726"
+    },
+    "respuestaNotificacion": "{\"codigoResultadoOperacion\":\"\",\"descripcionResultadoOperacion\":\"\",\"numeroOperacion\":\"9019449\",\"codigoAutorizacion\":\"142237\",\"importePagado\":118.0,\"simboloMoneda\":\"S/\",\"tiempoActualizacion\":\"\",\"horaCompra\":\"2026-08-31T15:57:30.556+0000\",\"numeroTC\":\"4551708059\",\"marcaTC\":\"visa\",\"binTC\":\"4551708059\",\"apellidoTC\":\"\",\"nombreTC\":\"\",\"emisorTC\":\"\",\"paisTC\":\"\",\"defaultServiceResponse\":{\"idRespuesta\":\"0\",\"mensaje\":\"ProcesoExitoso.\",\"idTransaccional\":\"503028321940\"},\"flagCopiaComprador\":\"0\",\"emailNotificacion\":\"csar@example.com\",\"idTransaccionCompra\":\"MjAyMQ==\",\"flagActivacion\":true,\"nroDocumentoAutorizado\":\"\",\"razonSocial\":\"Am&eacute;rica M&oacute;vil Per&uacute; S.A.C\",\"ruc\":\"20467534026\",\"igv\":0.76,\"valorVenta\":4.24,\"vigenciaProducto\":\"365\",\"traceSwitch\":\"174478\"}",
+    "detalleErrorAdicional": [],
+    "listaOpcional": []
+  }
+}
