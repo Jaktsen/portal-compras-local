@@ -681,6 +681,29 @@ describe('ConfirmacionComponent', () => {
     component.ngOnDestroy();
   });
 
+  it('debe destruir el webview cuando el motor envia MP_CLOSE', () => {
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA, '{"ok":true}');
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, '{"orden":"1"}');
+    component.mostrarIframeMotorPagos = true;
+    component.iframeMotorPagosUrl = 'https://motor.test/pago';
+    (component as any).escucharCierreModalMotorPagos();
+
+    window.dispatchEvent(new MessageEvent('message', {
+      data: { tipo: 'MP_CLOSE', motivo: 'usuario' }
+    }));
+
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(component.iframeMotorPagosUrl).toBe('');
+    expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION)).toBeNull();
+
+    component.mostrarIframeMotorPagos = true;
+    window.dispatchEvent(new MessageEvent('message', {
+      data: JSON.stringify({ tipo: 'MP_CLOSE', motivo: 'timeout' })
+    }));
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    component.ngOnDestroy();
+  });
+
   it('escucharResultadoMotorPagos debe navegar a callback-pago cuando el usuario no abortó', () => {
     component.escucharResultadoMotorPagos();
 

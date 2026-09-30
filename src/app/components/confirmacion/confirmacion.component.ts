@@ -675,12 +675,45 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
 
   private escucharCierreModalMotorPagos() {
     this.motorPagosMessageListener = (event: MessageEvent) => {
-      if (!event.data || event.data.type !== 'MOTOR_PAGOS_CLOSE_MODAL') {
+      const payload = this.leerEventoMotor(event);
+      if (!payload) {
         return;
       }
-      this.ocultarIframeMotorPagos();
+      if (payload.tipo === 'MP_CLOSE') {
+        console.log('[Portal] Evento recibido del Motor de Pagos', payload);
+        console.log('[Portal] Cerrando pasarela. Motivo:', payload.motivo);
+        this.cerrarIframeMotorPagos();
+        return;
+      }
+      if (payload.type === 'MOTOR_PAGOS_CLOSE_MODAL') {
+        this.ocultarIframeMotorPagos();
+      }
     };
     window.addEventListener('message', this.motorPagosMessageListener);
+  }
+
+  private leerEventoMotor(event: MessageEvent): any {
+    let data = event && event.data;
+    if (data == null || data === '') {
+      return null;
+    }
+    if (typeof data === 'string') {
+      try {
+        data = JSON.parse(data);
+      } catch (e) {
+        return null;
+      }
+    }
+    if (typeof data !== 'object') {
+      return null;
+    }
+    if (data.tipo || data.type) {
+      return data;
+    }
+    if (data.data && typeof data.data === 'object' && (data.data.tipo || data.data.type)) {
+      return data.data;
+    }
+    return null;
   }
 
   ngOnDestroy() {
