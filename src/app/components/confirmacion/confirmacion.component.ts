@@ -623,6 +623,115 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     this.iframeMotorPagosUrl = '';
   }
 
+  /**
+   * The payment frame sometimes navigates to the callback JSON and Chrome
+   * paints that document instead of the receipt. When the frame is same
+   * origin and its body is the motor response, close it and open the receipt.
+   */
+  alCargarIframeMotorPagos(event: Event) {
+    if (this.motorPagosAbandonado || !this.mostrarIframeMotorPagos) {
+      return;
+    }
+    const iframe = event && event.target as HTMLIFrameElement;
+    const contenido = this.leerContenidoIframeMotor(iframe);
+    if (!contenido) {
+      return;
+    }
+    const respuesta = this.extraerRespuestaMotorDesdeTexto(contenido.text);
+    if (respuesta) {
+      this.mostrarReciboDesdeRespuestaMotor(respuesta);
+      return;
+    }
+    if (contenido.href.indexOf('callback/pago') !== -1) {
+      this.ocultarIframeMotorPagos();
+      this.router.navigate(['/callback-pago'], { replaceUrl: true });
+    }
+  }
+
+  private leerContenidoIframeMotor(iframe: HTMLIFrameElement): { href: string, text: string } | null {
+    if (!iframe) {
+      return null;
+    }
+    try {
+      const win = iframe.contentWindow;
+      const doc = iframe.contentDocument || (win && win.document);
+      if (!doc) {
+        return null;
+      }
+      const href = (win && win.location && win.location.href) || '';
+      const text = (doc.body && (doc.body.innerText || doc.body.textContent)) || '';
+      return { href: String(href), text: String(text) };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  private extraerRespuestaMotorDesdeTexto(text: string): any {
+    const raw = String(text || '').trim();
+    if (!raw || raw.charAt(0) !== '{') {
+      const start = raw.indexOf('{');
+      const end = raw.lastIndexOf('}');
+      if (start === -1 || end <= start) {
+        return null;
+      }
+      return this.parsearRespuestaMotor(raw.substring(start, end + 1));
+    }
+    return this.parsearRespuestaMotor(raw);
+  }
+
+  private parsearRespuestaMotor(raw: string): any {
+    try {
+      const parsed = JSON.parse(raw);
+      const body = parsed && (parsed.respuestaMotor || parsed);
+      if (body && (body.responseAudit || body.responseData)) {
+        return body;
+      }
+    } catch (e) { }
+    return null;
+  }
+
+  private mostrarReciboDesdeRespuestaMotor(respuestaMotor: any) {
+    const audit = respuestaMotor.responseAudit || {};
+    const data = respuestaMotor.responseData || {};
+    let notificacion: any = {};
+    try {
+      if (typeof data.respuestaNotificacion === 'string') {
+        notificacion = JSON.parse(data.respuestaNotificacion);
+      } else if (data.respuestaNotificacion) {
+        notificacion = data.respuestaNotificacion;
+      }
+    } catch (e) { }
+    const codigo = audit.codigoRespuesta != null ? String(audit.codigoRespuesta) : '';
+    const codigoNormalizado = codigo.trim().toUpperCase();
+    const esError = !!codigoNormalizado
+      && codigoNormalizado !== '0'
+      && codigoNormalizado !== '00'
+      && codigoNormalizado !== '000'
+      && codigoNormalizado !== 'OK';
+    const resultado = {
+      status: esError ? 'error' : 'ok',
+      nroOrden: notificacion.numeroOperacion ? String(notificacion.numeroOperacion) : '',
+      idTransaccion: audit.idTransaccion ? String(audit.idTransaccion) : '',
+      codigo: codigo,
+      mensaje: audit.mensajeRespuesta ? String(audit.mensajeRespuesta) : '',
+      respuestaMotor: respuestaMotor
+    };
+    const serialized = JSON.stringify(resultado);
+    try {
+      window.sessionStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, serialized);
+    } catch (e) { }
+    try {
+      localStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, serialized);
+    } catch (e) { }
+    this.ocultarIframeMotorPagos();
+    const queryParams: any = {};
+    if (resultado.nroOrden) { queryParams.nroOrden = resultado.nroOrden; }
+    if (resultado.idTransaccion) { queryParams.idTransaccion = resultado.idTransaccion; }
+    if (resultado.codigo) { queryParams.codigo = resultado.codigo; }
+    if (resultado.mensaje) { queryParams.mensaje = resultado.mensaje; }
+    this.router.navigate(['/confirma'], { queryParams: queryParams, replaceUrl: true });
+  }
+
   private limpiarEstadoPendienteMotorPagos() {
     window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA);
     window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION);

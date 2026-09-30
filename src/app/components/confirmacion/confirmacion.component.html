@@ -239,14 +239,16 @@
             class="motor-pagos-iframe"
             frameborder="0"
             allowtransparency="true"
-            allowfullscreen>
+            allowfullscreen
+            (load)="alCargarIframeMotorPagos($event)">
         </iframe>
         <ng-template #htmlContentBlock>
             <iframe [attr.srcdoc]="iframeMotorPagosHtml"
                 class="motor-pagos-iframe"
                 frameborder="0"
                 allowtransparency="true"
-                allowfullscreen>
+                allowfullscreen
+                (load)="alCargarIframeMotorPagos($event)">
             </iframe>
         </ng-template>
     </div>

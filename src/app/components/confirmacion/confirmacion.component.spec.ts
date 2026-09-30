@@ -681,6 +681,36 @@ describe('ConfirmacionComponent', () => {
     component.ngOnDestroy();
   });
 
+  it('debe abrir el recibo cuando el iframe muestra el JSON del callback', () => {
+    component.mostrarIframeMotorPagos = true;
+    const iframe = document.createElement('iframe');
+    document.body.appendChild(iframe);
+    iframe.contentDocument.body.textContent = JSON.stringify({
+      responseAudit: { idTransaccion: 'TX-1', codigoRespuesta: '0', mensajeRespuesta: 'Operacion exitosa' },
+      responseData: {
+        respuestaPasarela: { code: '000' },
+        respuestaNotificacion: JSON.stringify({ numeroOperacion: '9019670' })
+      }
+    });
+
+    component.alCargarIframeMotorPagos({ target: iframe } as any);
+
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(component.iframeMotorPagosUrl).toBe('');
+    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
+    expect(stored.respuestaMotor.responseAudit.codigoRespuesta).toBe('0');
+    expect(stored.nroOrden).toBe('9019670');
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], jasmine.objectContaining({
+      queryParams: jasmine.objectContaining({
+        nroOrden: '9019670',
+        codigo: '0',
+        idTransaccion: 'TX-1'
+      }),
+      replaceUrl: true
+    }));
+    document.body.removeChild(iframe);
+  });
+
   it('debe destruir el webview cuando el motor envia MP_CLOSE', () => {
     sessionStorage.setItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA, '{"ok":true}');
     sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, '{"orden":"1"}');
