@@ -100,21 +100,25 @@ describe('CallbackPagoComponent', () => {
     });
   });
 
-  it('codigo vacio de Motor Pagos va a confirma como exito', () => {
+  it('codigo distinto de 0 va a confirma como error', () => {
     routeMock.queryParams = of({
       nroOrden: '10051737',
       idTransaccion: 'cb63-test',
-      codigo: '',
-      mensaje: 'OK'
+      codigo: '-3',
+      mensaje: 'Error inesperado: null'
     });
 
     component.ngOnInit();
 
+    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
+    expect(stored.status).toBe('error');
+    expect(stored.codigo).toBe('-3');
     expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
       queryParams: {
         nroOrden: '10051737',
         idTransaccion: 'cb63-test',
-        mensaje: 'OK'
+        codigo: '-3',
+        mensaje: 'Error inesperado: null'
       },
       replaceUrl: true
     });

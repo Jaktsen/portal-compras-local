@@ -308,11 +308,11 @@ export class CallbackPagoComponent implements OnInit {
   }
 
   private esCodigoError(codigo: string): boolean {
-    if (!codigo) {
-      return false;
+    if (codigo == null || String(codigo).trim() === '') {
+      return true;
     }
-    const value = String(codigo).trim().toUpperCase();
-    return value !== '0' && value !== '00' && value !== '000' && value !== 'OK';
+    const value = Number(String(codigo).trim());
+    return isNaN(value) || value !== 0;
   }
 
   private buildParentCallbackUrl() {

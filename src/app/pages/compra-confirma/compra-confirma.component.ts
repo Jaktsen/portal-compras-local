@@ -214,7 +214,6 @@ export class CompraConfirmaComponent implements OnInit {
     }
 
     const audit = payload.responseAudit || {};
-    const sinDatos = payload.responseData == null;
     const data = payload.responseData || {};
     const pasarela = data.respuestaPasarela || {};
     const notificacion = this.parseJsonSeguro(data.respuestaNotificacion) || {};
@@ -223,15 +222,12 @@ export class CompraConfirmaComponent implements OnInit {
     const codigoAudit = audit.codigoRespuesta != null ? String(audit.codigoRespuesta) : '';
     const codigoPasarela = pasarela.code != null ? String(pasarela.code) : '';
     const codigoNotif = defaultResp.idRespuesta != null ? String(defaultResp.idRespuesta) : '';
-    const okAudit = this.esCodigoExitoMotorPagos(codigoAudit);
-    const okPasarela = this.esCodigoExitoMotorPagos(codigoPasarela);
-    const okNotif = this.esCodigoExitoMotorPagos(codigoNotif);
-    this.servicioCompartidoExito.esExito = !sinDatos && okAudit && okPasarela && okNotif;
+    this.servicioCompartidoExito.esExito = this.esCodigoCero(codigoAudit);
     this.servicioCompartidoExito.esExitoMP = this.servicioCompartidoExito.esExito;
     this.servicioCompartidoExito.esCompraMP = true;
 
     if (!this.servicioCompartidoExito.esExito) {
-      this.servicioCompartidoExito.idRespuesta = codigoNotif || codigoAudit || codigoPasarela;
+      this.servicioCompartidoExito.idRespuesta = codigoAudit || codigoNotif || codigoPasarela;
     }
 
     if (notificacion.numeroOperacion) {
@@ -311,12 +307,12 @@ export class CompraConfirmaComponent implements OnInit {
     }
   }
 
-  private esCodigoExitoMotorPagos(codigo: string): boolean {
-    if (!codigo) {
-      return true;
+  private esCodigoCero(codigo: string): boolean {
+    if (codigo == null || String(codigo).trim() === '') {
+      return false;
     }
-    const value = String(codigo).trim().toUpperCase();
-    return value === '0' || value === '00' || value === '000' || value === 'OK';
+    const value = Number(String(codigo).trim());
+    return !isNaN(value) && value === 0;
   }
 
   private aplicarImporteMotorPagos(importe: any) {
@@ -379,11 +375,7 @@ export class CompraConfirmaComponent implements OnInit {
   }
 
   esCodigoErrorMotorPagos(codigo: string): boolean {
-    if (!codigo) {
-      return false;
-    }
-    const value = String(codigo).trim().toUpperCase();
-    return value !== '0' && value !== '00' && value !== '000' && value !== 'OK';
+    return !this.esCodigoCero(codigo);
   }
 
   esRetornoMotorPagos(): boolean {

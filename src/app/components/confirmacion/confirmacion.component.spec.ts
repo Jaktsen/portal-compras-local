@@ -711,6 +711,38 @@ describe('ConfirmacionComponent', () => {
     document.body.removeChild(iframe);
   });
 
+  it('debe abrir la vista de error cuando el iframe muestra un callback fallido', () => {
+    component.mostrarIframeMotorPagos = true;
+    const iframe = document.createElement('iframe');
+    document.body.appendChild(iframe);
+    iframe.contentDocument.body.textContent = JSON.stringify({
+      responseAudit: {
+        idTransaccion: '58ff8c29-1fd1-4153-a9a4-b6ebf080b079',
+        codigoRespuesta: '-3',
+        mensajeRespuesta: 'Error inesperado: null'
+      },
+      responseData: {
+        respuestaPasarela: null,
+        respuestaNotificacion: null
+      }
+    });
+
+    component.alCargarIframeMotorPagos({ target: iframe } as any);
+
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
+    expect(stored.status).toBe('error');
+    expect(stored.codigo).toBe('-3');
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], jasmine.objectContaining({
+      queryParams: jasmine.objectContaining({
+        codigo: '-3',
+        mensaje: 'Error inesperado: null'
+      }),
+      replaceUrl: true
+    }));
+    document.body.removeChild(iframe);
+  });
+
   it('debe destruir el webview cuando el motor envia MP_CLOSE', () => {
     sessionStorage.setItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA, '{"ok":true}');
     sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, '{"orden":"1"}');

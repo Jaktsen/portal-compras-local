@@ -702,12 +702,8 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       }
     } catch (e) { }
     const codigo = audit.codigoRespuesta != null ? String(audit.codigoRespuesta) : '';
-    const codigoNormalizado = codigo.trim().toUpperCase();
-    const esError = !!codigoNormalizado
-      && codigoNormalizado !== '0'
-      && codigoNormalizado !== '00'
-      && codigoNormalizado !== '000'
-      && codigoNormalizado !== 'OK';
+    const valorCodigo = Number(String(codigo).trim());
+    const esError = String(codigo).trim() === '' || isNaN(valorCodigo) || valorCodigo !== 0;
     const resultado = {
       status: esError ? 'error' : 'ok',
       nroOrden: notificacion.numeroOperacion ? String(notificacion.numeroOperacion) : '',

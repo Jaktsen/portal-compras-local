@@ -254,7 +254,7 @@ describe('CompraConfirmaComponent', () => {
     expect(component.servicioCorreoActualizado).toBe(true);
   });
 
-  it('no debe llamar pagarDocumento; codigo vacio es compra exitosa', () => {
+  it('codigo distinto de 0 no muestra la compra exitosa', () => {
     createComponent();
     sessionStorage.setItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA, JSON.stringify({
       idCategoria: '4',
@@ -277,7 +277,7 @@ describe('CompraConfirmaComponent', () => {
 
     expect(serviciosPagosMock.regFinTransaccionPagoTC).not.toHaveBeenCalled();
     expect(component.servicioCompartidoExito.esCompraMP).toBe(true);
-    expect(component.servicioCompartidoExito.esExitoMP).toBe(true);
+    expect(component.servicioCompartidoExito.esExitoMP).toBe(false);
     expect(component.servicioCompartidoExito.nombreProd).toBe('Recarga de S/3');
     expect(component.servicioCompartidoExito.numeroOperacion).toBe('10051737');
     expect(component.servicioCompartidoExito.ruc).toBe('20467534026');
@@ -334,6 +334,48 @@ describe('CompraConfirmaComponent', () => {
 
     expect(component.servicioCompartidoExito.esExitoMP).toBe(false);
     expect(component.servicioCompartidoExito.mensajeBackend).toBe('Fondos insuficientes');
+  });
+
+  it('debe abrir el popup de error cuando el callback trae codigo -3 y datos nulos', () => {
+    createComponent();
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, JSON.stringify({
+      status: 'error',
+      codigo: '-3',
+      mensaje: 'Error inesperado: null',
+      idTransaccion: '58ff8c29-1fd1-4153-a9a4-b6ebf080b079',
+      respuestaMotor: {
+        responseAudit: {
+          idTransaccion: '58ff8c29-1fd1-4153-a9a4-b6ebf080b079',
+          codigoRespuesta: '-3',
+          mensajeRespuesta: 'Error inesperado: null'
+        },
+        responseData: {
+          respuestaPasarela: null,
+          respuestaNotificacion: null
+        }
+      }
+    }));
+    spyOn(component, 'extraerQueryString').and.callFake((name: string) => {
+      if (name === 'codigo') {
+        return '-3';
+      }
+      if (name === 'mensaje') {
+        return 'Error inesperado: null';
+      }
+      if (name === 'idTransaccion') {
+        return '58ff8c29-1fd1-4153-a9a4-b6ebf080b079';
+      }
+      return null;
+    });
+    spyOn(component, 'inicioConfirma');
+
+    component.ngOnInit();
+
+    expect(component.servicioCompartidoExito.esExito).toBe(false);
+    expect(component.servicioCompartidoExito.esExitoMP).toBe(false);
+    expect(component.servicioCompartidoExito.idRespuesta).toBe('-3');
+    component.inicioExito();
+    expect(uiServiceMock.openPopup).toHaveBeenCalled();
   });
 
   it('debe extraer respuestaNotificacion del callback y mostrarla en confirma', () => {

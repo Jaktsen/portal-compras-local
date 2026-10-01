@@ -1,0 +1,55 @@
+</script>
+<script>
+(function () {
+  var node = document.getElementById('mp-callback');
+  var raw = node ? node.textContent : '';
+  var body = null;
+  try {
+    body = JSON.parse(raw);
+  } catch (e) {
+    body = null;
+  }
+  if (body && body.respuestaMotor) {
+    body = body.respuestaMotor;
+  }
+  var audit = (body && body.responseAudit) || {};
+  var codigo = audit.codigoRespuesta != null ? String(audit.codigoRespuesta) : '';
+  var mensaje = audit.mensajeRespuesta ? String(audit.mensajeRespuesta) : '';
+  var idTransaccion = audit.idTransaccion ? String(audit.idTransaccion) : '';
+  var notificacion = {};
+  try {
+    var data = body && body.responseData;
+    if (data && typeof data.respuestaNotificacion === 'string') {
+      notificacion = JSON.parse(data.respuestaNotificacion);
+    } else if (data && data.respuestaNotificacion) {
+      notificacion = data.respuestaNotificacion;
+    }
+  } catch (e) {}
+  var nroOrden = notificacion && notificacion.numeroOperacion ? String(notificacion.numeroOperacion) : '';
+  var normalizado = String(codigo).trim();
+  var valorCodigo = Number(normalizado);
+  var esError = normalizado === '' || isNaN(valorCodigo) || valorCodigo !== 0;
+  var resultado = {
+    status: esError ? 'error' : 'ok',
+    nroOrden: nroOrden,
+    idTransaccion: idTransaccion,
+    codigo: codigo,
+    mensaje: mensaje,
+    respuestaMotor: body
+  };
+  try {
+    sessionStorage.setItem('MOTOR_PAGOS_CALLBACK_RESULT', JSON.stringify(resultado));
+  } catch (e) {}
+  try {
+    localStorage.setItem('MOTOR_PAGOS_CALLBACK_RESULT', JSON.stringify(resultado));
+  } catch (e) {}
+  var query = [];
+  if (nroOrden) { query.push('nroOrden=' + encodeURIComponent(nroOrden)); }
+  if (idTransaccion) { query.push('idTransaccion=' + encodeURIComponent(idTransaccion)); }
+  if (codigo) { query.push('codigo=' + encodeURIComponent(codigo)); }
+  if (mensaje) { query.push('mensaje=' + encodeURIComponent(mensaje)); }
+  window.location.replace('/comprasclaro/#/confirma' + (query.length ? '?' + query.join('&') : ''));
+})();
+</script>
+</body>
+</html>
