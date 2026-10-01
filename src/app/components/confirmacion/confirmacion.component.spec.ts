@@ -1,6 +1,6 @@
 import { FormBuilder } from '@angular/forms';
 import { DatePipe, DecimalPipe, SlicePipe } from '@angular/common';
-import { fakeAsync, tick } from '@angular/core/testing';
+import { fakeAsync, tick, discardPeriodicTasks } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { ConfirmacionComponent } from './confirmacion.component';
@@ -185,7 +185,8 @@ describe('ConfirmacionComponent', () => {
     };
 
     sanitizerMock = {
-      bypassSecurityTrustHtml: jasmine.createSpy('bypassSecurityTrustHtml').and.callFake((v: string) => v)
+      bypassSecurityTrustHtml: jasmine.createSpy('bypassSecurityTrustHtml').and.callFake((v: string) => v),
+      bypassSecurityTrustResourceUrl: jasmine.createSpy('bypassSecurityTrustResourceUrl').and.callFake((v: string) => v)
     };
 
     sessionStorage.clear();
@@ -258,6 +259,12 @@ describe('ConfirmacionComponent', () => {
     component.isDeepLink = false;
     component.isExpress = false;
     component.isRecarga = false;
+  });
+
+  afterEach(() => {
+    if (component) {
+      component.ngOnDestroy();
+    }
   });
 
   it('debe inicializar valores base en ngOnInit', () => {
@@ -619,7 +626,35 @@ describe('ConfirmacionComponent', () => {
     expect(adicionales.notificacionBeneficiario.nombreBeneficiario).toBe('[nombres]');
     expect(adicionales.notificacionBeneficiario.correoBeneficiario).toBe('[email]');
     expect(component.mostrarIframeMotorPagos).toBeTrue();
+    expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_IFRAME_HTML)).toBe('<html>mock</html>');
+    expect(sanitizerMock.bypassSecurityTrustResourceUrl).toHaveBeenCalled();
+    expect(String(component.iframeMotorPagosUrl)).toContain('assets/motorpagos/form-frame.html');
+    component.ngOnDestroy();
+    discardPeriodicTasks();
   }));
+
+  it('mostrarIframeMotorPagosFromResponse no debe usar srcdoc; HTML va a form-frame.html', () => {
+    component.mostrarIframeMotorPagosFromResponse('<html><body>Izipay</body></html>');
+
+    expect(component.mostrarIframeMotorPagos).toBeTrue();
+    expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_IFRAME_HTML)).toBe('<html><body>Izipay</body></html>');
+    expect(sanitizerMock.bypassSecurityTrustHtml).not.toHaveBeenCalled();
+    expect(sanitizerMock.bypassSecurityTrustResourceUrl).toHaveBeenCalled();
+    expect(String(component.iframeMotorPagosUrl)).toContain('assets/motorpagos/form-frame.html');
+    expect(component.iframeMotorPagosHtml).toBe('');
+  });
+
+  it('mostrarIframeMotorPagosFromResponse debe usar src cuando el motor envia url', () => {
+    component.mostrarIframeMotorPagosFromResponse(JSON.stringify({
+      url: 'https://motordepagos.claro.com.pe/checkout'
+    }));
+
+    expect(component.mostrarIframeMotorPagos).toBeTrue();
+    expect(sanitizerMock.bypassSecurityTrustResourceUrl).toHaveBeenCalledWith(
+      'https://motordepagos.claro.com.pe/checkout'
+    );
+    expect(component.iframeMotorPagosUrl).toBe('https://motordepagos.claro.com.pe/checkout');
+  });
 
   it('buildIniciarRequest debe usar tipoDocumentoEnc y numeroDocumentoEnc de session', () => {
     servicioCompartidoMock.tipoDocumentoEnc = '';
@@ -733,13 +768,12 @@ describe('ConfirmacionComponent', () => {
     const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
     expect(stored.status).toBe('error');
     expect(stored.codigo).toBe('-3');
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], jasmine.objectContaining({
-      queryParams: jasmine.objectContaining({
-        codigo: '-3',
-        mensaje: 'Error inesperado: null'
-      }),
-      replaceUrl: true
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(uiServiceMock.openPopup).toHaveBeenCalledWith(jasmine.objectContaining({
+      buttonMessage: 'Entendido',
+      title: Constantes.WPSMensajeError.value.MOTOR_PAGOS_FALLA_DEFAULT_TITLE
     }));
+    expect(routerMock.navigate).not.toHaveBeenCalled();
     document.body.removeChild(iframe);
   });
 
@@ -780,10 +814,35 @@ describe('ConfirmacionComponent', () => {
     }));
 
     expect(routerMock.navigate).toHaveBeenCalledWith(
-      ['/callback-pago'],
-      { queryParams: { nroOrden: 'ORD9', idTransaccion: 'TX9', token: 'TOK-OK' } }
+      ['/confirma'],
+      jasmine.objectContaining({
+        queryParams: { nroOrden: 'ORD9', idTransaccion: 'TX9', token: 'TOK-OK' },
+        replaceUrl: true
+      })
     );
     expect(JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT)).nroOrden).toBe('ORD9');
+    component.ngOnDestroy();
+  });
+
+  it('debe cerrar el webview y mostrar error cuando el iframe reporta MOTOR_PAGOS_CALLBACK fallido', () => {
+    component.mostrarIframeMotorPagos = true;
+    (component as any).escucharCierreModalMotorPagos();
+
+    window.dispatchEvent(new MessageEvent('message', {
+      data: {
+        type: 'MOTOR_PAGOS_CALLBACK',
+        resultado: {
+          status: 'error',
+          codigo: '-3',
+          mensaje: 'Error inesperado: null',
+          idTransaccion: 'eb7b7ccc-ae49-4120-a47a-82bb9be8a2e7'
+        }
+      }
+    }));
+
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(uiServiceMock.openPopup).toHaveBeenCalled();
+    expect(routerMock.navigate).not.toHaveBeenCalled();
     component.ngOnDestroy();
   });
 

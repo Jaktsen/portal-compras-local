@@ -37,18 +37,55 @@
     mensaje: mensaje,
     respuestaMotor: body
   };
+  var serialized = JSON.stringify(resultado);
   try {
-    sessionStorage.setItem('MOTOR_PAGOS_CALLBACK_RESULT', JSON.stringify(resultado));
+    sessionStorage.setItem('MOTOR_PAGOS_CALLBACK_RESULT', serialized);
   } catch (e) {}
   try {
-    localStorage.setItem('MOTOR_PAGOS_CALLBACK_RESULT', JSON.stringify(resultado));
+    localStorage.setItem('MOTOR_PAGOS_CALLBACK_RESULT', serialized);
   } catch (e) {}
+
   var query = [];
   if (nroOrden) { query.push('nroOrden=' + encodeURIComponent(nroOrden)); }
   if (idTransaccion) { query.push('idTransaccion=' + encodeURIComponent(idTransaccion)); }
   if (codigo) { query.push('codigo=' + encodeURIComponent(codigo)); }
   if (mensaje) { query.push('mensaje=' + encodeURIComponent(mensaje)); }
-  window.location.replace('/comprasclaro/#/confirma' + (query.length ? '?' + query.join('&') : ''));
+  var qs = query.length ? '?' + query.join('&') : '';
+
+  function portalBase(loc) {
+    var origin = (loc && loc.origin) || window.location.origin || '';
+    var path = (loc && loc.pathname) || window.location.pathname || '/';
+    path = String(path).replace(/\/index\.html$/i, '/');
+    var idx = path.indexOf('/comprasclaro');
+    if (idx !== -1) {
+      path = path.substring(0, idx) + '/comprasclaro/';
+    } else {
+      path = '/comprasclaro/';
+    }
+    if (path.charAt(path.length - 1) !== '/') {
+      path = path + '/';
+    }
+    return origin + path;
+  }
+
+  var isIframe = false;
+  try {
+    isIframe = window.parent && window.parent !== window;
+  } catch (e) {
+    isIframe = true;
+  }
+
+  if (isIframe) {
+    try {
+      window.parent.postMessage({ type: 'MOTOR_PAGOS_CALLBACK', resultado: resultado }, '*');
+      return;
+    } catch (e) {
+      window.location.replace(portalBase(window.location) + '#/callback-pago' + qs);
+      return;
+    }
+  }
+
+  window.location.replace(portalBase(window.location) + '#/callback-pago' + qs);
 })();
 </script>
 </body>

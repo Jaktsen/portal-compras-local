@@ -24,7 +24,7 @@ import { SessionService } from 'src/app/services/session';
 import { uuidv4 } from 'src/app/shared/utils/uuid';
 import { environment } from 'src/environments/environment.prod';
 import { MotorPagosGatewayService } from 'src/app/services/motor-pagos-gateway.service';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-confirmacion',
@@ -86,13 +86,15 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   // === Motor de Pagos Gateway (iframe) ===
   mostrarIframeMotorPagos = false;
   iframeMotorPagosHtml: SafeHtml = '';
-  iframeMotorPagosUrl = '';
+  iframeMotorPagosUrl: SafeResourceUrl | string = '';
   // true when the user closed the modal without finishing the payment
   private motorPagosAbandonado = false;
 
   // Listener para recibir el resultado del pago desde el webview/iframe
   private motorPagosStorageListener: any;
   private motorPagosMessageListener: any;
+  private motorPagosIframePoll: any;
+  private motorPagosCallbackProcesado = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -566,45 +568,84 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
 
   /**
    * Procesa la respuesta del endpoint /iniciar y muestra el contenido
-   * (HTML o URL) en un iframe embebido.
+   * en un iframe con src https (nunca srcdoc).
+   * Izipay LoadForm lee window.location.origin; en srcdoc eso es "null"
+   * y onCancel queda "about:srcdoc".
    * Soporta:
-   *  - String HTML directo → srcdoc del iframe
-   *  - JSON con campo { url: "..." } → src del iframe
-   *  - JSON con campo { html: "..." } → srcdoc del iframe
-   *  - JSON con campo { redirectUrl: "..." } → redirección del navegador
+   *  - JSON { url } → src directo (checkout hosted)
+   *  - JSON { html } o HTML crudo → src a assets/motorpagos/form-frame.html
+   *  - JSON { redirectUrl } → redirección del navegador
    */
   mostrarIframeMotorPagosFromResponse(response: string) {
-    // Intentar parsear como JSON; si falla, asumir que es HTML directo
     let parsed: any = null;
     try {
       parsed = JSON.parse(response);
-    } catch (e) {
-      // No es JSON — tratar como HTML
-    }
+    } catch (e) { }
 
     if (parsed && parsed.redirectUrl) {
-      // El gateway indica una redirección del navegador
       this.logSP.registrarLogSP('redirectUrl from gateway:', parsed.redirectUrl);
       window.location.href = parsed.redirectUrl;
       return;
     }
 
-    if (parsed && parsed.url) {
-      // El gateway devuelve una URL para el iframe
-      this.iframeMotorPagosUrl = parsed.url;
-      this.iframeMotorPagosHtml = '';
-    } else if (parsed && parsed.html) {
-      // El gateway devuelve HTML para el iframe
-      this.iframeMotorPagosHtml = this.sanitizer.bypassSecurityTrustHtml(parsed.html);
-      this.iframeMotorPagosUrl = '';
-    } else {
-      // Respuesta es HTML directo
-      this.iframeMotorPagosHtml = this.sanitizer.bypassSecurityTrustHtml(response);
-      this.iframeMotorPagosUrl = '';
+    const hostedUrl = parsed && (parsed.url || parsed.iframeUrl || parsed.formUrl || parsed.checkoutUrl);
+    if (hostedUrl) {
+      this.asignarUrlIframeMotorPagos(String(hostedUrl));
+      this.motorPagosAbandonado = false;
+      this.motorPagosCallbackProcesado = false;
+      this.mostrarIframeMotorPagos = true;
+      this.iniciarPollIframeMotorPagos();
+      return;
     }
 
+    const html = parsed && parsed.html ? parsed.html : response;
+    this.abrirIframeMotorPagosConHtml(String(html || ''));
+  }
+
+  private abrirIframeMotorPagosConHtml(html: string) {
+    try {
+      window.sessionStorage.setItem(Constantes.MOTOR_PAGOS_IFRAME_HTML, html);
+    } catch (e) {
+      try {
+        localStorage.setItem(Constantes.MOTOR_PAGOS_IFRAME_HTML, html);
+      } catch (ignored) { }
+    }
+    this.asignarUrlIframeMotorPagos(this.buildMotorPagosFrameUrl());
     this.motorPagosAbandonado = false;
+    this.motorPagosCallbackProcesado = false;
     this.mostrarIframeMotorPagos = true;
+    this.iniciarPollIframeMotorPagos();
+  }
+
+  private asignarUrlIframeMotorPagos(url: string) {
+    this.iframeMotorPagosHtml = '';
+    this.iframeMotorPagosUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  private buildMotorPagosFrameUrl(): string {
+    const origin = window.location.origin || '';
+    let path = window.location.pathname || '/';
+    path = path.replace(/\/index\.html$/i, '/');
+    const comprasClaro = path.indexOf('/comprasclaro');
+    if (comprasClaro !== -1) {
+      path = path.substring(0, comprasClaro) + '/comprasclaro/';
+    } else {
+      const lastSlash = path.lastIndexOf('/');
+      path = lastSlash <= 0 ? '/' : path.substring(0, lastSlash + 1);
+    }
+    if (path.charAt(path.length - 1) !== '/') {
+      path = path + '/';
+    }
+    return origin + path + 'assets/motorpagos/form-frame.html';
+  }
+
+  private limpiarHtmlIframeMotorPagos() {
+    try {
+      window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_IFRAME_HTML);
+    } catch (e) { }
+    try {
+      localStorage.removeItem(Constantes.MOTOR_PAGOS_IFRAME_HTML);
+    } catch (e) { }
   }
 
   /**
@@ -621,18 +662,39 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     this.mostrarIframeMotorPagos = false;
     this.iframeMotorPagosHtml = '';
     this.iframeMotorPagosUrl = '';
+    this.detenerPollIframeMotorPagos();
+    this.limpiarHtmlIframeMotorPagos();
   }
 
   /**
-   * The payment frame sometimes navigates to the callback JSON and Chrome
-   * paints that document instead of the receipt. When the frame is same
-   * origin and its body is the motor response, close it and open the receipt.
+   * Izipay and Niubiz redirect the iframe (or the top window) to
+   * /api/motorpagos/callback/pago. Read that document, close the webview
+   * and either open Compra exitosa or restore this confirmation step.
    */
   alCargarIframeMotorPagos(event: Event) {
     if (this.motorPagosAbandonado || !this.mostrarIframeMotorPagos) {
       return;
     }
     const iframe = event && event.target as HTMLIFrameElement;
+    this.intentarInterceptarCallbackIframe(iframe);
+  }
+
+  private iniciarPollIframeMotorPagos() {
+    this.detenerPollIframeMotorPagos();
+    this.motorPagosIframePoll = setInterval(() => {
+      const iframe = document.querySelector('.motor-pagos-iframe') as HTMLIFrameElement;
+      this.intentarInterceptarCallbackIframe(iframe);
+    }, 400);
+  }
+
+  private detenerPollIframeMotorPagos() {
+    if (this.motorPagosIframePoll) {
+      clearInterval(this.motorPagosIframePoll);
+      this.motorPagosIframePoll = null;
+    }
+  }
+
+  private intentarInterceptarCallbackIframe(iframe: HTMLIFrameElement) {
     const contenido = this.leerContenidoIframeMotor(iframe);
     if (!contenido) {
       return;
@@ -640,11 +702,6 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     const respuesta = this.extraerRespuestaMotorDesdeTexto(contenido.text);
     if (respuesta) {
       this.mostrarReciboDesdeRespuestaMotor(respuesta);
-      return;
-    }
-    if (contenido.href.indexOf('callback/pago') !== -1) {
-      this.ocultarIframeMotorPagos();
-      this.router.navigate(['/callback-pago'], { replaceUrl: true });
     }
   }
 
@@ -659,8 +716,11 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
         return null;
       }
       const href = (win && win.location && win.location.href) || '';
-      const text = (doc.body && (doc.body.innerText || doc.body.textContent)) || '';
-      return { href: String(href), text: String(text) };
+      const scriptNode = doc.getElementById('mp-callback');
+      const scriptText = scriptNode && (scriptNode.textContent || scriptNode.innerHTML);
+      const bodyText = (doc.body && (doc.body.innerText || doc.body.textContent)) || '';
+      const text = String(scriptText || bodyText || '');
+      return { href: String(href), text: text };
     } catch (e) {
       return null;
     }
@@ -691,6 +751,9 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   }
 
   private mostrarReciboDesdeRespuestaMotor(respuestaMotor: any) {
+    if (this.motorPagosCallbackProcesado) {
+      return;
+    }
     const audit = respuestaMotor.responseAudit || {};
     const data = respuestaMotor.responseData || {};
     let notificacion: any = {};
@@ -712,6 +775,14 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       mensaje: audit.mensajeRespuesta ? String(audit.mensajeRespuesta) : '',
       respuestaMotor: respuestaMotor
     };
+    this.aplicarResultadoCallbackMotor(resultado);
+  }
+
+  private aplicarResultadoCallbackMotor(resultado: any) {
+    if (this.motorPagosAbandonado || this.motorPagosCallbackProcesado || !resultado) {
+      return;
+    }
+    this.motorPagosCallbackProcesado = true;
     const serialized = JSON.stringify(resultado);
     try {
       window.sessionStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, serialized);
@@ -719,19 +790,53 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     try {
       localStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, serialized);
     } catch (e) { }
+
     this.ocultarIframeMotorPagos();
+
+    const esError = resultado.status === 'error'
+      || (resultado.status !== 'ok' && this.esErrorCodigoMotor(resultado.codigo));
+    if (esError) {
+      this.mostrarPopupErrorMotorPagos(resultado.mensaje);
+      return;
+    }
+
     const queryParams: any = {};
     if (resultado.nroOrden) { queryParams.nroOrden = resultado.nroOrden; }
     if (resultado.idTransaccion) { queryParams.idTransaccion = resultado.idTransaccion; }
     if (resultado.codigo) { queryParams.codigo = resultado.codigo; }
     if (resultado.mensaje) { queryParams.mensaje = resultado.mensaje; }
+    if (resultado.token) { queryParams.token = resultado.token; }
     this.router.navigate(['/confirma'], { queryParams: queryParams, replaceUrl: true });
+  }
+
+  private esErrorCodigoMotor(codigo: any): boolean {
+    if (codigo == null || String(codigo).trim() === '') {
+      return true;
+    }
+    const value = Number(String(codigo).trim());
+    return isNaN(value) || value !== 0;
+  }
+
+  private mostrarPopupErrorMotorPagos(mensaje: string) {
+    const content = mensaje && String(mensaje).trim() && String(mensaje).indexOf('null') === -1
+      ? String(mensaje)
+      : Constantes.WPSMensajeError.value.MOTOR_PAGOS_GENERICO;
+    this.uiService.openPopup({
+      content: content,
+      mainButtonBehavior: ButtonBehavior.SimplyClose,
+      title: Constantes.WPSMensajeError.value.MOTOR_PAGOS_FALLA_DEFAULT_TITLE,
+      buttonMessage: 'Entendido',
+      isInvertedButton: false,
+      imagen: null
+    });
+    this.mostrarLoading = false;
   }
 
   private limpiarEstadoPendienteMotorPagos() {
     window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA);
     window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION);
     window.sessionStorage.removeItem('SERVICIO_COMPARTIDO_DATA');
+    this.limpiarHtmlIframeMotorPagos();
     try {
       localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
       window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
@@ -763,16 +868,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.ocultarIframeMotorPagos();
-
-      const queryParams: any = {};
-      if (resultado.nroOrden) { queryParams.nroOrden = resultado.nroOrden; }
-      if (resultado.idTransaccion) { queryParams.idTransaccion = resultado.idTransaccion; }
-      if (resultado.codigo) { queryParams.codigo = resultado.codigo; }
-      if (resultado.mensaje) { queryParams.mensaje = resultado.mensaje; }
-      if (resultado.token) { queryParams.token = resultado.token; }
-
-      this.router.navigate(['/callback-pago'], { queryParams });
+      this.aplicarResultadoCallbackMotor(resultado);
     };
 
     window.addEventListener('storage', this.motorPagosStorageListener);
@@ -788,6 +884,10 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
         console.log('[Portal] Evento recibido del Motor de Pagos', payload);
         console.log('[Portal] Cerrando pasarela. Motivo:', payload.motivo);
         this.cerrarIframeMotorPagos();
+        return;
+      }
+      if (payload.type === 'MOTOR_PAGOS_CALLBACK' && payload.resultado) {
+        this.aplicarResultadoCallbackMotor(payload.resultado);
         return;
       }
       if (payload.type === 'MOTOR_PAGOS_CLOSE_MODAL') {
@@ -822,6 +922,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.detenerPollIframeMotorPagos();
     if (this.motorPagosStorageListener) {
       window.removeEventListener('storage', this.motorPagosStorageListener);
     }

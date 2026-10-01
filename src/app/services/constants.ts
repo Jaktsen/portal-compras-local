@@ -16,6 +16,7 @@ MensajeGenerico:'Hemos tenido problemas en procesar tu solicitud. Por favor, int
   MOTOR_PAGOS_COMPRA_COMPARTIDA: 'compraCompartidaMP',
   MOTOR_PAGOS_REG_FIN_TRANSACCION: 'registrarFinTXMotorPagos',
   MOTOR_PAGOS_CALLBACK_RESULT: 'MOTOR_PAGOS_CALLBACK_RESULT',
+  MOTOR_PAGOS_IFRAME_HTML: 'MOTOR_PAGOS_IFRAME_HTML',
   MOTOR_PAGOS_RUC: '20467534026',
   MOTOR_PAGOS_RAZON_SOCIAL: 'América Móvil Perú S.A.C',
   TIPO_DOCUMENTO_ENC: 'tipoDocumentoEnc',

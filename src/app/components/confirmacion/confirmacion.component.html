@@ -234,23 +234,15 @@
 <!-- Iframe del Motor de Pagos Gateway -->
 <div class="modal-generico modal-motor-pagos-iframe" *ngIf="mostrarIframeMotorPagos">
     <div class="modal-white iframe-container">
-        <iframe *ngIf="iframeMotorPagosUrl; else htmlContentBlock"
+        <iframe *ngIf="iframeMotorPagosUrl"
             [src]="iframeMotorPagosUrl"
             class="motor-pagos-iframe"
             frameborder="0"
             allowtransparency="true"
             allowfullscreen
+            allow="payment"
             (load)="alCargarIframeMotorPagos($event)">
         </iframe>
-        <ng-template #htmlContentBlock>
-            <iframe [attr.srcdoc]="iframeMotorPagosHtml"
-                class="motor-pagos-iframe"
-                frameborder="0"
-                allowtransparency="true"
-                allowfullscreen
-                (load)="alCargarIframeMotorPagos($event)">
-            </iframe>
-        </ng-template>
     </div>
 </div>
 

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Pago</title>
+</head>
+<body>
+<script>
+(function () {
+  var KEY = 'MOTOR_PAGOS_IFRAME_HTML';
+  var html = null;
+  try {
+    html = sessionStorage.getItem(KEY);
+  } catch (e) {}
+  if (!html) {
+    try {
+      html = localStorage.getItem(KEY);
+    } catch (e2) {}
+  }
+  if (!html) {
+    document.body.textContent = 'No se pudo cargar el formulario de pago.';
+    return;
+  }
+  document.open();
+  document.write(html);
+  document.close();
+})();
+</script>
+</body>
+</html>
