@@ -218,7 +218,43 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     console.log(this.seleccionData.productoSeleccionado);
 
     this._dataLayer.gtm_add_payment_info(this.seleccionData.metodoSeleccionada, this.seleccionData.productoSeleccionado);
+    this.mostrarErrorPendienteMotorPagos();
+  }
 
+  private guardarContextoRetornoMotorPagos() {
+    try {
+      const portalUrl = String(window.location.href || '').split('#')[0];
+      window.sessionStorage.setItem(Constantes.MOTOR_PAGOS_PORTAL_URL, portalUrl);
+      window.sessionStorage.setItem(Constantes.MOTOR_PAGOS_SELECCION, JSON.stringify({
+        seleccionData: this.seleccionData,
+        primerPago: this.primerPago,
+        tipoSeccion: this.tipoSeccion,
+        isDeepLink: this.isDeepLink,
+        isExpress: this.isExpress,
+        isRecarga: this.isRecarga,
+        creditoSaldo: this.creditoSaldo
+      }));
+      window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_VOLVER_CONFIRMA);
+    } catch (e) { }
+  }
+
+  private mostrarErrorPendienteMotorPagos() {
+    let raw = null;
+    try {
+      raw = window.sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
+    } catch (e) {
+      return;
+    }
+    let resultado: any = null;
+    try {
+      resultado = raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return;
+    }
+    if (!resultado || resultado.status !== 'error') {
+      return;
+    }
+    this.mostrarPopupErrorMotorPagos(resultado.mensaje);
   }
 
   private getCostoConIGVValue() {
@@ -481,7 +517,8 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
           this.completarDatosExitoMotorPagos(motorOrden);
           window.sessionStorage.setItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA, JSON.stringify(this.servicioCompartidoExito));
 
-          window.sessionStorage.setItem('SERVICIO_COMPARTIDO_DATA', JSON.stringify(this.servicioCompartido))
+          window.sessionStorage.setItem('SERVICIO_COMPARTIDO_DATA', JSON.stringify(this.servicioCompartido));
+          this.guardarContextoRetornoMotorPagos();
 
           // campo adicional
           const numeroOrden = inicioTransaccionTCResponse.numeroOrden;
@@ -765,14 +802,14 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       }
     } catch (e) { }
     const codigo = audit.codigoRespuesta != null ? String(audit.codigoRespuesta) : '';
-    const valorCodigo = Number(String(codigo).trim());
-    const esError = String(codigo).trim() === '' || isNaN(valorCodigo) || valorCodigo !== 0;
+    const mensaje = audit.mensajeRespuesta ? String(audit.mensajeRespuesta) : '';
+    const esError = this.esFalloRespuestaMotor(codigo, mensaje, respuestaMotor.responseData);
     const resultado = {
       status: esError ? 'error' : 'ok',
       nroOrden: notificacion.numeroOperacion ? String(notificacion.numeroOperacion) : '',
       idTransaccion: audit.idTransaccion ? String(audit.idTransaccion) : '',
       codigo: codigo,
-      mensaje: audit.mensajeRespuesta ? String(audit.mensajeRespuesta) : '',
+      mensaje: mensaje,
       respuestaMotor: respuestaMotor
     };
     this.aplicarResultadoCallbackMotor(resultado);
@@ -809,6 +846,17 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     this.router.navigate(['/confirma'], { queryParams: queryParams, replaceUrl: true });
   }
 
+  private esFalloRespuestaMotor(codigo: any, mensaje: any, responseData: any): boolean {
+    const normalizado = String(codigo == null ? '' : codigo).trim();
+    const valor = Number(normalizado);
+    const codigoMal = normalizado === '' || isNaN(valor) || valor !== 0;
+    const msg = String(mensaje || '').toLowerCase();
+    const mensajeError = msg.indexOf('error') !== -1 || msg.indexOf('anular') !== -1 || msg.indexOf('rechaz') !== -1;
+    const sinDatos = responseData == null
+      || (responseData.respuestaPasarela == null && responseData.respuestaNotificacion == null);
+    return codigoMal || mensajeError || sinDatos;
+  }
+
   private esErrorCodigoMotor(codigo: any): boolean {
     if (codigo == null || String(codigo).trim() === '') {
       return true;
@@ -830,6 +878,10 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       imagen: null
     });
     this.mostrarLoading = false;
+    try {
+      localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
+      window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
+    } catch (e) { }
   }
 
   private limpiarEstadoPendienteMotorPagos() {

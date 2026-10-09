@@ -254,6 +254,12 @@ export class CompraConfirmaComponent implements OnInit {
       this.servicioCompartidoExito.descripcion = mensaje;
       this.servicioCompartidoExito.mensajeBackend = mensaje;
     }
+    if (this.esFalloDeCompraMotor(codigoAudit, mensaje, payload.responseData)) {
+      this.servicioCompartidoExito.esExito = false;
+      this.servicioCompartidoExito.esExitoMP = false;
+      this.servicioCompartidoExito.idRespuesta = codigoAudit || codigoNotif || codigoPasarela
+        || this.servicioCompartidoExito.idRespuesta;
+    }
 
     if (notificacion.horaCompra) {
       this.servicioCompartidoExito.fechaCompra = this.normalizarFechaMotorPagos(notificacion.horaCompra);
@@ -305,6 +311,17 @@ export class CompraConfirmaComponent implements OnInit {
     } catch (e) {
       return null;
     }
+  }
+
+  private esFalloDeCompraMotor(codigo: string, mensaje: any, responseData: any): boolean {
+    const normalizado = String(codigo == null ? '' : codigo).trim();
+    const valor = Number(normalizado);
+    const codigoMal = normalizado !== '' && (isNaN(valor) || valor !== 0);
+    const msg = String(mensaje || '').toLowerCase();
+    const mensajeError = msg.indexOf('error') !== -1 || msg.indexOf('anular') !== -1 || msg.indexOf('rechaz') !== -1;
+    const sinDatos = responseData == null
+      || (responseData.respuestaPasarela == null && responseData.respuestaNotificacion == null);
+    return codigoMal || mensajeError || sinDatos;
   }
 
   private esCodigoCero(codigo: string): boolean {

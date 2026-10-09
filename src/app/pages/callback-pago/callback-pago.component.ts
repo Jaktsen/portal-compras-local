@@ -69,14 +69,16 @@ export class CallbackPagoComponent implements OnInit {
         }
       }
 
+      const respuestaGuardada = respuestaMotor || this.leerRespuestaMotorGuardada();
+      const fallo = this.esFalloExplicito(this.codigo, this.mensaje, respuestaGuardada);
       const resultado = {
-        status: this.esCodigoError(this.codigo) ? 'error' : 'ok',
+        status: fallo ? 'error' : 'ok',
         nroOrden: this.nroOrden,
         idTransaccion: this.idTransaccion,
         codigo: this.codigo,
         mensaje: this.mensaje,
         token: this.token,
-        respuestaMotor: respuestaMotor || this.leerRespuestaMotorGuardada()
+        respuestaMotor: respuestaGuardada
       };
       this.guardarResultadoCallback(resultado);
 
@@ -96,7 +98,43 @@ export class CallbackPagoComponent implements OnInit {
         }
       }
 
+      if (fallo) {
+        this.volverAConfirmarCompra();
+        return;
+      }
+
       this.irAConfirma();
+  }
+
+  private esFalloExplicito(codigo: string, mensaje: string, respuestaMotor: any): boolean {
+    const normalizado = String(codigo == null ? '' : codigo).trim();
+    const valor = Number(normalizado);
+    if (normalizado !== '' && (isNaN(valor) || valor !== 0)) {
+      return true;
+    }
+    if (!respuestaMotor || (!respuestaMotor.responseAudit && !respuestaMotor.responseData)) {
+      return false;
+    }
+    const msg = String(mensaje || (respuestaMotor.responseAudit && respuestaMotor.responseAudit.mensajeRespuesta) || '').toLowerCase();
+    const mensajeError = msg.indexOf('error') !== -1 || msg.indexOf('anular') !== -1 || msg.indexOf('rechaz') !== -1;
+    const data = respuestaMotor.responseData;
+    const sinDatos = data == null || (data.respuestaPasarela == null && data.respuestaNotificacion == null);
+    return mensajeError || sinDatos;
+  }
+
+  private volverAConfirmarCompra() {
+    try {
+      window.sessionStorage.setItem(Constantes.MOTOR_PAGOS_VOLVER_CONFIRMA, '1');
+    } catch (e) { }
+    let portal = '';
+    try {
+      portal = window.sessionStorage.getItem(Constantes.MOTOR_PAGOS_PORTAL_URL) || '';
+    } catch (e) { }
+    if (portal) {
+      window.location.replace(portal);
+      return;
+    }
+    this.router.navigate(['/inicio'], { replaceUrl: true });
   }
 
   private normalizarRespuestaApi(apiResponse: any): any {

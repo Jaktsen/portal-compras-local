@@ -765,15 +765,40 @@ describe('ConfirmacionComponent', () => {
     component.alCargarIframeMotorPagos({ target: iframe } as any);
 
     expect(component.mostrarIframeMotorPagos).toBeFalse();
-    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
-    expect(stored.status).toBe('error');
-    expect(stored.codigo).toBe('-3');
+    expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT)).toBeNull();
     expect(component.mostrarIframeMotorPagos).toBeFalse();
     expect(uiServiceMock.openPopup).toHaveBeenCalledWith(jasmine.objectContaining({
       buttonMessage: 'Entendido',
       title: Constantes.WPSMensajeError.value.MOTOR_PAGOS_FALLA_DEFAULT_TITLE
     }));
     expect(routerMock.navigate).not.toHaveBeenCalled();
+    document.body.removeChild(iframe);
+  });
+
+  it('debe quedarse en confirmar compra cuando el callback dice codigo 0 pero anula el pago', () => {
+    component.mostrarIframeMotorPagos = true;
+    const iframe = document.createElement('iframe');
+    document.body.appendChild(iframe);
+    iframe.contentDocument.body.textContent = JSON.stringify({
+      responseAudit: {
+        idTransaccion: '9da7dd31-df9d-45f7-b666-469f2213dc69',
+        codigoRespuesta: '0',
+        mensajeRespuesta: 'Error en el proceso de pago 100526936 - Anular Pago.'
+      },
+      responseData: {
+        respuestaPasarela: null,
+        respuestaNotificacion: null
+      }
+    });
+
+    component.alCargarIframeMotorPagos({ target: iframe } as any);
+
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(uiServiceMock.openPopup).toHaveBeenCalledWith(jasmine.objectContaining({
+      content: 'Error en el proceso de pago 100526936 - Anular Pago.',
+      buttonMessage: 'Entendido'
+    }));
     document.body.removeChild(iframe);
   });
 

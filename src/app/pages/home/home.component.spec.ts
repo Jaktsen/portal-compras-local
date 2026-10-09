@@ -284,6 +284,29 @@ describe('HomeComponent', () => {
     sessionStorage.clear();
   });
 
+  it('restaurarConfirmacionSiPagoFallo debe reabrir confirmar compra', () => {
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_VOLVER_CONFIRMA, '1');
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_SELECCION, JSON.stringify({
+      seleccionData: {
+        productoSeleccionado: { nombreProducto: 'Paquetes Chéveres' },
+        categoriaSeleccionada: { titulo: 'Redes' },
+        metodoSeleccionada: { nombre: 'Tarjeta' }
+      },
+      primerPago: '3',
+      tipoSeccion: 'favoritos',
+      isRecarga: false
+    }));
+    spyOn(document, 'getElementById').and.returnValue(null);
+
+    component.restaurarConfirmacionSiPagoFallo();
+
+    expect(component.mostrarConfirma).toBeTrue();
+    expect(component.seleccionData.productoSeleccionado.nombreProducto).toBe('Paquetes Chéveres');
+    expect(component.flujoCarousel).toBe('favoritos');
+    expect(component.primerPago).toBe('3');
+    expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_VOLVER_CONFIRMA)).toBeNull();
+  });
+
   it('debe crearse correctamente y cargar config inicial desde constructor', () => {
     expect(component).toBeTruthy();
     expect(goMock.getObject).toHaveBeenCalledWith('configBloqueos');

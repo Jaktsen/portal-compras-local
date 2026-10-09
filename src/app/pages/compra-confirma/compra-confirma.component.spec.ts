@@ -550,6 +550,36 @@ describe('CompraConfirmaComponent', () => {
     expect(segundo).toContain('Total:S/ 3.00');
   });
 
+  it('debe tratar codigo 0 con anulación y datos nulos como pago fallido', () => {
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, JSON.stringify({
+      respuestaMotor: {
+        responseAudit: {
+          idTransaccion: '9da7dd31-df9d-45f7-b666-469f2213dc69',
+          codigoRespuesta: '0',
+          mensajeRespuesta: 'Error en el proceso de pago 100526936 - Anular Pago.'
+        },
+        responseData: {
+          respuestaPasarela: null,
+          respuestaNotificacion: null
+        }
+      }
+    }));
+    createComponent();
+    spyOn(component, 'extraerQueryString').and.callFake((name: string) => {
+      if (name === 'codigo') {
+        return '0';
+      }
+      return null;
+    });
+    spyOn(component, 'inicioConfirma');
+
+    component.ngOnInit();
+
+    expect(component.servicioCompartidoExito.esExito).toBe(false);
+    expect(component.servicioCompartidoExito.esExitoMP).toBe(false);
+    expect(component.servicioCompartidoExito.mensajeBackend).toBe('Error en el proceso de pago 100526936 - Anular Pago.');
+  });
+
   it('debe tratar responseData null y codigo 6 como pago fallido', () => {
     sessionStorage.setItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT, JSON.stringify({
       respuestaMotor: {

@@ -79,7 +79,7 @@ describe('CallbackPagoComponent', () => {
     expect(component.token).toBe('TOK-OK');
   });
 
-  it('en top-level debe ir a confirma cuando el pago falla', () => {
+  it('en top-level debe volver a confirmar compra cuando el pago falla', () => {
     routeMock.queryParams = of({
       token: 'TOK-ERR',
       nroOrden: 'ORD8',
@@ -89,18 +89,14 @@ describe('CallbackPagoComponent', () => {
 
     component.ngOnInit();
 
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
-      queryParams: {
-        nroOrden: 'ORD8',
-        codigo: '11',
-        mensaje: 'Fondos insuficientes',
-        token: 'TOK-ERR'
-      },
-      replaceUrl: true
-    });
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/inicio'], { replaceUrl: true });
+    expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_VOLVER_CONFIRMA)).toBe('1');
+    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
+    expect(stored.status).toBe('error');
+    expect(stored.codigo).toBe('11');
   });
 
-  it('codigo distinto de 0 va a confirma como error', () => {
+  it('codigo distinto de 0 vuelve a confirmar compra', () => {
     routeMock.queryParams = of({
       nroOrden: '10051737',
       idTransaccion: 'cb63-test',
@@ -113,15 +109,7 @@ describe('CallbackPagoComponent', () => {
     const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
     expect(stored.status).toBe('error');
     expect(stored.codigo).toBe('-3');
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
-      queryParams: {
-        nroOrden: '10051737',
-        idTransaccion: 'cb63-test',
-        codigo: '-3',
-        mensaje: 'Error inesperado: null'
-      },
-      replaceUrl: true
-    });
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/inicio'], { replaceUrl: true });
   });
 
   it('debe completar token desde sessionStorage si no viene en query', () => {
@@ -224,16 +212,34 @@ describe('CallbackPagoComponent', () => {
 
     component.ngOnInit();
 
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], jasmine.objectContaining({
-      queryParams: jasmine.objectContaining({
-        codigo: '6',
-        mensaje: 'Error en el proceso de pago 10052384 - 6. Anular Pago.',
-        idTransaccion: '59aa5262-d023-4fc3-a5dd-8f2b21d46dbf'
-      })
-    }));
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/inicio'], { replaceUrl: true });
     const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
     expect(stored.status).toBe('error');
+    expect(stored.codigo).toBe('6');
     expect(stored.respuestaMotor.responseData).toBeNull();
+  });
+
+  it('codigo 0 con mensaje de anulación y sin datos vuelve a confirmar compra', () => {
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, JSON.stringify({ numeroOrden: '1' }));
+    motorPagosMock.callbackPago.and.returnValue(of({
+      responseAudit: {
+        idTransaccion: '9da7dd31-df9d-45f7-b666-469f2213dc69',
+        codigoRespuesta: '0',
+        mensajeRespuesta: 'Error en el proceso de pago 100526936 - Anular Pago.'
+      },
+      responseData: {
+        respuestaPasarela: null,
+        respuestaNotificacion: null
+      }
+    }));
+    routeMock.queryParams = of({});
+
+    component.ngOnInit();
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/inicio'], { replaceUrl: true });
+    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
+    expect(stored.status).toBe('error');
+    expect(stored.mensaje).toContain('Anular Pago');
   });
 
   it('debe seguir con el query si el callback del motor falla', () => {

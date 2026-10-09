@@ -216,6 +216,7 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   ngOnInit() {
+    this.restaurarConfirmacionSiPagoFallo();
     this.metodopago = this.qss.getQueryString('mp');
     // console.log(this.metodopago);
     // console.log('metodo pagooo queryyy');
@@ -1261,6 +1262,36 @@ export class HomeComponent implements OnInit, OnChanges, AfterViewInit {
   deshabilitarConfirmacion(est: boolean) {
     this.mostrarConfirma = est;
     this.methods.scroll(document.getElementById('metodosDiv'));
+  }
+
+  restaurarConfirmacionSiPagoFallo() {
+    let flag = null;
+    try {
+      flag = window.sessionStorage.getItem(Constantes.MOTOR_PAGOS_VOLVER_CONFIRMA);
+    } catch (e) {
+      return;
+    }
+    if (flag !== '1') {
+      return;
+    }
+    try {
+      window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_VOLVER_CONFIRMA);
+      const raw = window.sessionStorage.getItem(Constantes.MOTOR_PAGOS_SELECCION);
+      if (!raw) {
+        return;
+      }
+      const saved = JSON.parse(raw);
+      if (saved.seleccionData) {
+        this.seleccionData = saved.seleccionData;
+      }
+      if (saved.primerPago != null) { this.primerPago = saved.primerPago; }
+      if (saved.tipoSeccion != null) { this.flujoCarousel = saved.tipoSeccion; }
+      this.isDeepLink = !!saved.isDeepLink;
+      this.isExpress = !!saved.isExpress;
+      this.isRecarga = !!saved.isRecarga;
+      if (saved.creditoSaldo != null) { this.creditoSaldo = saved.creditoSaldo; }
+      this.habilitarConfirmacion(true);
+    } catch (e) { }
   }
 
   habilitarConfirmacion(estado: boolean) {

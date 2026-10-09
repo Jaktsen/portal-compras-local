@@ -28,7 +28,17 @@
   var nroOrden = notificacion && notificacion.numeroOperacion ? String(notificacion.numeroOperacion) : '';
   var normalizado = String(codigo).trim();
   var valorCodigo = Number(normalizado);
-  var esError = normalizado === '' || isNaN(valorCodigo) || valorCodigo !== 0;
+  var msg = String(mensaje).toLowerCase();
+  var mensajeError = msg.indexOf('error') !== -1 || msg.indexOf('anular') !== -1 || msg.indexOf('rechaz') !== -1;
+  var data = body && body.responseData;
+  var sinDatos = !data || (data.respuestaPasarela == null && data.respuestaNotificacion == null);
+  var esError = mensajeError || sinDatos || normalizado === '' || isNaN(valorCodigo) || valorCodigo !== 0;
+  if (esError && (normalizado === '' || normalizado === '0')) {
+    var inner = String(mensaje).match(/\s[-–]\s(-?\d+)\s*[,.]/);
+    if (inner) {
+      codigo = inner[1];
+    }
+  }
   var resultado = {
     status: esError ? 'error' : 'ok',
     nroOrden: nroOrden,
@@ -75,17 +85,27 @@
     isIframe = true;
   }
 
+  var portalUrl = '';
+  try {
+    portalUrl = sessionStorage.getItem('MOTOR_PAGOS_PORTAL_URL') || '';
+  } catch (e) {}
+
   if (isIframe) {
     try {
       window.parent.postMessage({ type: 'MOTOR_PAGOS_CALLBACK', resultado: resultado }, '*');
       return;
-    } catch (e) {
-      window.location.replace(portalBase(window.location) + '#/callback-pago' + qs);
-      return;
-    }
+    } catch (e) {}
   }
 
-  window.location.replace(portalBase(window.location) + '#/callback-pago' + qs);
+  if (esError) {
+    try {
+      sessionStorage.setItem('MOTOR_PAGOS_VOLVER_CONFIRMA', '1');
+    } catch (e) {}
+    window.location.replace(portalUrl || portalBase(window.location));
+    return;
+  }
+
+  window.location.replace(portalBase(window.location) + '#/confirma' + qs);
 })();
 </script>
 </body>
