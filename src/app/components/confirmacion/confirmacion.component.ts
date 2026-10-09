@@ -95,6 +95,8 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   private motorPagosMessageListener: any;
   private motorPagosIframePoll: any;
   private motorPagosCallbackProcesado = false;
+  private motorPagosConsultaEnCurso = false;
+  private motorPagosConsultaEn = 0;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -731,15 +733,108 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     }
   }
 
-  private intentarInterceptarCallbackIframe(iframe: HTMLIFrameElement) {
+  private intentarInterceptarCallbackIframe(iframe: HTMLIFrameElement, depth = 0) {
     const contenido = this.leerContenidoIframeMotor(iframe);
     if (!contenido) {
+      if (depth < 3) {
+        this.revisarIframesHijos(iframe, depth);
+      }
       return;
     }
     const respuesta = this.extraerRespuestaMotorDesdeTexto(contenido.text);
     if (respuesta) {
       this.mostrarReciboDesdeRespuestaMotor(respuesta);
+      return;
     }
+    if (this.textoIndicaPasarelaLista(contenido.text) || this.urlEsCallback(contenido.href)) {
+      this.consultarResultadoMotorPagos();
+    }
+    if (depth < 3) {
+      this.revisarIframesHijos(iframe, depth);
+    }
+  }
+
+  private revisarIframesHijos(iframe: HTMLIFrameElement, depth: number) {
+    try {
+      const doc = iframe && (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document));
+      if (!doc) {
+        return;
+      }
+      const hijos = doc.querySelectorAll('iframe');
+      for (let i = 0; i < hijos.length; i++) {
+        this.intentarInterceptarCallbackIframe(hijos[i] as HTMLIFrameElement, depth + 1);
+      }
+    } catch (e) { }
+  }
+
+  private textoIndicaPasarelaLista(text: string): boolean {
+    const value = String(text || '').toLowerCase();
+    return value.indexOf('operación exitosa') !== -1
+      || value.indexOf('operacion exitosa') !== -1
+      || value.indexOf('pago exitoso') !== -1
+      || value.indexOf('transacción exitosa') !== -1
+      || value.indexOf('transaccion exitosa') !== -1;
+  }
+
+  private urlEsCallback(href: string): boolean {
+    return String(href || '').indexOf('callback/pago') !== -1;
+  }
+
+  private consultarResultadoMotorPagos() {
+    if (this.motorPagosAbandonado || this.motorPagosCallbackProcesado || this.motorPagosConsultaEnCurso) {
+      return;
+    }
+    const ahora = Date.now();
+    if (ahora - this.motorPagosConsultaEn < 2000) {
+      return;
+    }
+    this.motorPagosConsultaEn = ahora;
+    let request = null;
+    try {
+      const raw = window.sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION);
+      request = raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      request = null;
+    }
+    if (!request) {
+      return;
+    }
+    this.motorPagosConsultaEnCurso = true;
+    this.motorPagosGateway.callbackPago(request).subscribe((response) => {
+      this.motorPagosConsultaEnCurso = false;
+      const body = this.normalizarCuerpoCallback(response);
+      if (!body || !this.respuestaListaParaCerrar(body)) {
+        return;
+      }
+      this.mostrarReciboDesdeRespuestaMotor(body);
+    }, () => {
+      this.motorPagosConsultaEnCurso = false;
+    });
+  }
+
+  private normalizarCuerpoCallback(response: any): any {
+    if (response == null || response === '') {
+      return null;
+    }
+    if (typeof response === 'string') {
+      return this.parsearRespuestaMotor(response);
+    }
+    const body = response.respuestaMotor || response;
+    if (body && (body.responseAudit || body.responseData)) {
+      return body;
+    }
+    return null;
+  }
+
+  private respuestaListaParaCerrar(body: any): boolean {
+    const audit = (body && body.responseAudit) || {};
+    const data = body && body.responseData;
+    const tieneDatos = !!(data && (data.respuestaPasarela != null || data.respuestaNotificacion != null));
+    if (tieneDatos) {
+      return true;
+    }
+    const msg = String(audit.mensajeRespuesta || '').toLowerCase();
+    return msg.indexOf('anular') !== -1 || msg.indexOf('error') !== -1 || msg.indexOf('rechaz') !== -1;
   }
 
   private leerContenidoIframeMotor(iframe: HTMLIFrameElement): { href: string, text: string } | null {
@@ -928,6 +1023,11 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
 
   private escucharCierreModalMotorPagos() {
     this.motorPagosMessageListener = (event: MessageEvent) => {
+      const crudo = event && event.data;
+      const texto = typeof crudo === 'string' ? crudo : JSON.stringify(crudo || '');
+      if (this.textoIndicaPasarelaLista(texto)) {
+        this.consultarResultadoMotorPagos();
+      }
       const payload = this.leerEventoMotor(event);
       if (!payload) {
         return;

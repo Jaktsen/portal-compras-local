@@ -181,7 +181,8 @@ describe('ConfirmacionComponent', () => {
     (window as any).pago = pagoMock;
 
     motorPagosGatewayMock = {
-      iniciar: jasmine.createSpy('iniciar').and.returnValue(of('<html>mock</html>'))
+      iniciar: jasmine.createSpy('iniciar').and.returnValue(of('<html>mock</html>')),
+      callbackPago: jasmine.createSpy('callbackPago').and.returnValue(of(null))
     };
 
     sanitizerMock = {
@@ -798,6 +799,59 @@ describe('ConfirmacionComponent', () => {
     expect(uiServiceMock.openPopup).toHaveBeenCalledWith(jasmine.objectContaining({
       content: 'Error en el proceso de pago 100526936 - Anular Pago.',
       buttonMessage: 'Entendido'
+    }));
+    document.body.removeChild(iframe);
+  });
+
+  it('debe cerrar la pasarela y quedarse en confirmar compra cuando Izipay dice exitosa y el motor anula', () => {
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, JSON.stringify({ numeroOrden: '1' }));
+    motorPagosGatewayMock.callbackPago.and.returnValue(of({
+      responseAudit: {
+        idTransaccion: '236f1616-42a8-4205-bba1-c1f2795cdc0b',
+        codigoRespuesta: '0',
+        mensajeRespuesta: 'Error en el proceso de pago 10052722 - 6. Anular Pago.'
+      },
+      responseData: { respuestaPasarela: null, respuestaNotificacion: null }
+    }));
+    component.mostrarIframeMotorPagos = true;
+    const iframe = document.createElement('iframe');
+    document.body.appendChild(iframe);
+    iframe.contentDocument.body.textContent = 'Procesando pago... Operación exitosa';
+
+    component.alCargarIframeMotorPagos({ target: iframe } as any);
+
+    expect(motorPagosGatewayMock.callbackPago).toHaveBeenCalled();
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(uiServiceMock.openPopup).toHaveBeenCalledWith(jasmine.objectContaining({
+      content: 'Error en el proceso de pago 10052722 - 6. Anular Pago.'
+    }));
+    document.body.removeChild(iframe);
+  });
+
+  it('debe abrir el resumen cuando Izipay dice exitosa y el motor confirma la compra', () => {
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, JSON.stringify({ numeroOrden: '1' }));
+    motorPagosGatewayMock.callbackPago.and.returnValue(of({
+      responseAudit: {
+        idTransaccion: 'TX-OK',
+        codigoRespuesta: '0',
+        mensajeRespuesta: 'Operacion Exitosa'
+      },
+      responseData: {
+        respuestaPasarela: { code: '000', message: 'Aprobado' },
+        respuestaNotificacion: JSON.stringify({ numeroOperacion: '9019001' })
+      }
+    }));
+    component.mostrarIframeMotorPagos = true;
+    const iframe = document.createElement('iframe');
+    document.body.appendChild(iframe);
+    iframe.contentDocument.body.textContent = 'Procesando pago... Operación exitosa';
+
+    component.alCargarIframeMotorPagos({ target: iframe } as any);
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], jasmine.objectContaining({
+      queryParams: jasmine.objectContaining({ nroOrden: '9019001', codigo: '0' }),
+      replaceUrl: true
     }));
     document.body.removeChild(iframe);
   });

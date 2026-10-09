@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8">
   <title>Pago</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    iframe { border: 0; width: 100%; height: 100%; }
+  </style>
 </head>
 <body>
 <script>
@@ -21,9 +25,26 @@
     document.body.textContent = 'No se pudo cargar el formulario de pago.';
     return;
   }
-  document.open();
-  document.write(html);
-  document.close();
+
+  var guard = '<scr' + 'ipt>(function(){' +
+    'function selfTarget(form){if(!form||!form.target){return;}var t=String(form.target).toLowerCase();if(t==="_top"||t==="_parent"){form.target="_self";}}' +
+    'document.addEventListener("submit",function(e){selfTarget(e.target);},true);' +
+    'var submit=HTMLFormElement.prototype.submit;' +
+    'HTMLFormElement.prototype.submit=function(){selfTarget(this);return submit.apply(this,arguments);};' +
+    'document.addEventListener("click",function(e){var n=e.target;while(n&&n.tagName!=="A"){n=n.parentNode;}if(!n){return;}var t=String(n.target||"").toLowerCase();if(t==="_top"||t==="_parent"){n.target="_self";}},true);' +
+    '})();</scr' + 'ipt>';
+
+  var frame = document.createElement('iframe');
+  frame.setAttribute('allow', 'payment');
+  document.body.appendChild(frame);
+  var doc = frame.contentWindow && frame.contentWindow.document;
+  if (!doc) {
+    document.body.textContent = 'No se pudo cargar el formulario de pago.';
+    return;
+  }
+  doc.open();
+  doc.write(guard + html);
+  doc.close();
 })();
 </script>
 </body>
