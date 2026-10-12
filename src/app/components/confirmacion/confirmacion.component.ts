@@ -617,17 +617,36 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
    */
   mostrarIframeMotorPagosFromResponse(response: string) {
     let parsed: any = null;
+
     try {
       parsed = JSON.parse(response);
-    } catch (e) { }
+    } catch (e) {
+      parsed = null;
+    }
+
+    // Si /iniciar devuelve un JSON con error funcional,
+    // no se debe interpretar la respuesta como HTML ni abrir el iframe.
+    if (this.esRespuestaErrorIniciarMotorPagos(parsed)) {
+      this.manejarErrorIniciarMotorPagos(parsed);
+      return;
+    }
 
     if (parsed && parsed.redirectUrl) {
       this.logSP.registrarLogSP('redirectUrl from gateway:', parsed.redirectUrl);
+
       window.location.href = parsed.redirectUrl;
       return;
     }
 
-    const hostedUrl = parsed && (parsed.url || parsed.iframeUrl || parsed.formUrl || parsed.checkoutUrl);
+    const hostedUrl =
+      parsed &&
+      (
+        parsed.url ||
+        parsed.iframeUrl ||
+        parsed.formUrl ||
+        parsed.checkoutUrl
+      );
+
     if (hostedUrl) {
       this.asignarUrlIframeMotorPagos(String(hostedUrl));
       this.motorPagosAbandonado = false;
@@ -638,7 +657,57 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     }
 
     const html = parsed && parsed.html ? parsed.html : response;
+
     this.abrirIframeMotorPagosConHtml(String(html || ''));
+  }
+
+  private esRespuestaErrorIniciarMotorPagos(response: any): boolean {
+    if (!response || !response.responseAudit) {
+      return false;
+    }
+
+    const codigoRespuesta = response.responseAudit.codigoRespuesta;
+
+    if (codigoRespuesta == null || String(codigoRespuesta).trim() === '') {
+      return true;
+    }
+
+    const codigo = Number(String(codigoRespuesta).trim());
+
+    return isNaN(codigo) || codigo !== 0;
+  }
+
+  private manejarErrorIniciarMotorPagos(response: any) {
+    const audit = response && response.responseAudit ? response.responseAudit : {};
+
+    const data = response && response.responseData ? response.responseData : {};
+
+    this.logSP.registrarLogSP(
+      'Error funcional al iniciar Motor de Pagos:',
+      {
+        idTransaccion: audit.idTransaccion || '',
+        codigoRespuesta: audit.codigoRespuesta || '',
+        mensajeRespuesta: audit.mensajeRespuesta || '',
+        portalNroOrden: data.portalNroOrden || '',
+        codigoPasarela: data.codigoPasarela || '',
+        flujo: data.flujo || '',
+        pasoFallido: data.pasoFallido || ''
+      }
+    );
+
+    // Garantiza que no quede un iframe anterior abierto.
+    this.ocultarIframeMotorPagos();
+
+    this.mostrarLoading = false;
+
+    this.uiService.openPopup({
+      content: 'Ocurrió un error inesperado. Por favor, inténtalo nuevamente.',
+      mainButtonBehavior: ButtonBehavior.SimplyClose,
+      title: Constantes.WPSMensajeError.value.MOTOR_PAGOS_FALLA_DEFAULT_TITLE,
+      buttonMessage: 'Entendido',
+      isInvertedButton: false,
+      imagen: null
+    });
   }
 
   private abrirIframeMotorPagosConHtml(html: string) {
