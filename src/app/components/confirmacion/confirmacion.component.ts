@@ -256,7 +256,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     if (!resultado || resultado.status !== 'error') {
       return;
     }
-    this.mostrarPopupErrorMotorPagos(resultado.mensaje);
+    this.mostrarPopupErrorMotorPagos(resultado.mensaje, resultado.codigo);
   }
 
   private getCostoConIGVValue() {
@@ -928,7 +928,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     const esError = resultado.status === 'error'
       || (resultado.status !== 'ok' && this.esErrorCodigoMotor(resultado.codigo));
     if (esError) {
-      this.mostrarPopupErrorMotorPagos(resultado.mensaje);
+      this.mostrarPopupErrorMotorPagos(resultado.mensaje, resultado.codigo);
       return;
     }
 
@@ -960,10 +960,23 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     return isNaN(value) || value !== 0;
   }
 
-  private mostrarPopupErrorMotorPagos(mensaje: string) {
-    const content = mensaje && String(mensaje).trim() && String(mensaje).indexOf('null') === -1
-      ? String(mensaje)
-      : Constantes.WPSMensajeError.value.MOTOR_PAGOS_GENERICO;
+  private mostrarPopupErrorMotorPagos(mensaje: string, codigo?: any) {
+    const mensajeTexto = String(mensaje || '').trim();
+    const mensajeNormalizado = mensajeTexto.toLowerCase();
+
+    const ocultarDetalleErrorParametro =
+      String(codigo == null ? '' : codigo).trim() === '1'
+      && mensajeNormalizado.indexOf('error en parametro de entrada') !== -1;
+
+    const content = ocultarDetalleErrorParametro
+      ? ''
+      : (
+        mensajeTexto
+        && mensajeTexto.indexOf('null') === -1
+          ? mensajeTexto
+          : Constantes.WPSMensajeError.value.MOTOR_PAGOS_GENERICO
+      );
+
     this.uiService.openPopup({
       content: content,
       mainButtonBehavior: ButtonBehavior.SimplyClose,
@@ -972,7 +985,9 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       isInvertedButton: false,
       imagen: null
     });
+
     this.mostrarLoading = false;
+
     try {
       localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
       window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
