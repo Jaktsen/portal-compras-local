@@ -4,8 +4,32 @@
   <meta charset="utf-8">
   <title>Pago</title>
   <style>
-    html, body { height: 100%; margin: 0; }
-    iframe { border: 0; width: 100%; height: 100%; }
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    iframe {
+      position: fixed;
+      inset: 0;
+
+      display: block;
+
+      width: 100%;
+      height: 100%;
+
+      margin: 0;
+      padding: 0;
+      border: 0;
+
+      background: transparent;
+      overflow: hidden;
+    }
   </style>
 </head>
 <body>
@@ -36,6 +60,9 @@
 
   var frame = document.createElement('iframe');
   frame.setAttribute('allow', 'payment');
+  frame.setAttribute('scrolling', 'no');
+  frame.setAttribute('frameborder', '0');
+  frame.setAttribute('allowtransparency', 'true');
   document.body.appendChild(frame);
   var doc = frame.contentWindow && frame.contentWindow.document;
   if (!doc) {
