@@ -862,26 +862,58 @@ describe('ConfirmacionComponent', () => {
     document.body.removeChild(iframe);
   });
 
-  it('debe destruir el webview cuando el motor envia MP_CLOSE', () => {
+  it('debe destruir el webview cuando el motor envia MP_CLOSE directo o anidado', () => {
     sessionStorage.setItem(Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA, '{"ok":true}');
+
     sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, '{"orden":"1"}');
+
     component.mostrarIframeMotorPagos = true;
     component.iframeMotorPagosUrl = 'https://motor.test/pago';
+
     (component as any).escucharCierreModalMotorPagos();
 
-    window.dispatchEvent(new MessageEvent('message', {
-      data: { tipo: 'MP_CLOSE', motivo: 'usuario' }
-    }));
+    // Formato directo
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data: {
+          tipo: 'MP_CLOSE',
+          motivo: 'usuario'
+        }
+      })
+    );
 
     expect(component.mostrarIframeMotorPagos).toBeFalse();
     expect(component.iframeMotorPagosUrl).toBe('');
     expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION)).toBeNull();
 
+    // Restablecer el estado para probar el formato real del backend
+    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, '{"orden":"2"}');
+
     component.mostrarIframeMotorPagos = true;
-    window.dispatchEvent(new MessageEvent('message', {
-      data: JSON.stringify({ tipo: 'MP_CLOSE', motivo: 'timeout' })
-    }));
+    component.iframeMotorPagosUrl = 'https://motor.test/pago';
+
+    // Formato anidado enviado por el nuevo Motor
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data: {
+          evento: {
+            origin: 'MOTOR_PAGOS',
+            tipo: 'MP_CLOSE',
+            motivo: 'CANCEL',
+            pasarela: 'IZIPAY',
+            nroOrden: '10052890'
+          },
+          notificadoAlContenedor: true,
+          redirigira:
+            'https://172.20.208.40/comprasclaro/'
+        }
+      })
+    );
+
     expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(component.iframeMotorPagosUrl).toBe('');
+    expect(sessionStorage.getItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION)).toBeNull();
+
     component.ngOnDestroy();
   });
 

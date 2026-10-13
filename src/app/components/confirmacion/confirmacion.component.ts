@@ -1120,9 +1120,11 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
 
   private leerEventoMotor(event: MessageEvent): any {
     let data = event && event.data;
+
     if (data == null || data === '') {
       return null;
     }
+
     if (typeof data === 'string') {
       try {
         data = JSON.parse(data);
@@ -1130,15 +1132,29 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
         return null;
       }
     }
+
     if (typeof data !== 'object') {
       return null;
     }
+
+    // Evento directo:
+    // { tipo: 'MP_CLOSE', motivo: 'CANCEL' }
     if (data.tipo || data.type) {
       return data;
     }
+
+    // Evento dentro de "data":
+    // { data: { tipo: 'MP_CLOSE' } }
     if (data.data && typeof data.data === 'object' && (data.data.tipo || data.data.type)) {
       return data.data;
     }
+
+    // Evento enviado por el nuevo Motor:
+    // { evento: { tipo: 'MP_CLOSE', motivo: 'CANCEL' } }
+    if (data.evento && typeof data.evento === 'object' && (data.evento.tipo || data.evento.type)) {
+      return data.evento;
+    }
+
     return null;
   }
 
