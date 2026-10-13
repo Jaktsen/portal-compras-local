@@ -1029,25 +1029,9 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     return isNaN(value) || value !== 0;
   }
 
-  private mostrarPopupErrorMotorPagos(mensaje: string, codigo?: any) {
-    const mensajeTexto = String(mensaje || '').trim();
-    const mensajeNormalizado = mensajeTexto.toLowerCase();
-
-    const ocultarDetalleErrorParametro =
-      String(codigo == null ? '' : codigo).trim() === '1'
-      && mensajeNormalizado.indexOf('error en parametro de entrada') !== -1;
-
-    const content = ocultarDetalleErrorParametro
-      ? ''
-      : (
-        mensajeTexto
-        && mensajeTexto.indexOf('null') === -1
-          ? mensajeTexto
-          : Constantes.WPSMensajeError.value.MOTOR_PAGOS_GENERICO
-      );
-
+  private mostrarPopupErrorMotorPagos(_mensaje?: string, _codigo?: any) {
     this.uiService.openPopup({
-      content: content,
+      content: '',
       mainButtonBehavior: ButtonBehavior.SimplyClose,
       title: Constantes.WPSMensajeError.value.MOTOR_PAGOS_FALLA_DEFAULT_TITLE,
       buttonMessage: 'Entendido',
@@ -1059,6 +1043,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
 
     try {
       localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
+
       window.sessionStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
     } catch (e) { }
   }
