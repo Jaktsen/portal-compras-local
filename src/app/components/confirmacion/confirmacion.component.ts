@@ -1287,6 +1287,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     request.idAplicacionSolicitante = null;
     //request.codigoCanal = this.servicioCompartido.canal;
     request.codigoCanal = '3';
+    
 
     request.productoServicioPagador = this.servicioCompartido.idProductoServicio;
     request.tmCode = this.servicioCompartido.codigoPlanTarifario;
@@ -1575,7 +1576,8 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       ? '/gestionrecargasrs/resources/recargas/tcpagos'
       : '/claro-post-pagoPaquete/resources/pagos/pagarDocumento';
     const channelCode = isRecargas ? '23' : '1';
-    const codigoCanal = isRecargas ? '3' : this.servicioCompartido.canal;
+    const codigoCanal = '3';
+    //const codigoCanal = isRecargas ? '3' : this.servicioCompartido.canal;
 
     return {
       idTransaccion: motorOrden,
