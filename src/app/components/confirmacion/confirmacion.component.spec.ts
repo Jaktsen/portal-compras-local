@@ -612,6 +612,7 @@ describe('ConfirmacionComponent', () => {
     expect(iniciarArg.detalleOrden[0].prodDesc).toBe('Producto Test');
     expect(iniciarArg.detalleOrden[0].codServicio).toBe('966789703');
     const adicionales = JSON.parse(iniciarArg.ordenAdicionalesPago);
+    expect(adicionales.codigoCanal).toBe('3');
     expect(adicionales.correo).toBe('[email]');
     expect(adicionales.emailNotificacion).toBe('[email]');
     expect(adicionales.identificadorUsuarioRequest).toEqual({
@@ -797,8 +798,10 @@ describe('ConfirmacionComponent', () => {
     expect(component.mostrarIframeMotorPagos).toBeFalse();
     expect(routerMock.navigate).not.toHaveBeenCalled();
     expect(uiServiceMock.openPopup).toHaveBeenCalledWith(jasmine.objectContaining({
-      content: 'Error en el proceso de pago 100526936 - Anular Pago.',
-      buttonMessage: 'Entendido'
+      content: '',
+      title: Constantes.WPSMensajeError.value.MOTOR_PAGOS_FALLA_DEFAULT_TITLE,
+      buttonMessage: 'Entendido',
+      mainButtonBehavior: ButtonBehavior.SimplyClose
     }));
     document.body.removeChild(iframe);
   });
@@ -824,7 +827,10 @@ describe('ConfirmacionComponent', () => {
     expect(component.mostrarIframeMotorPagos).toBeFalse();
     expect(routerMock.navigate).not.toHaveBeenCalled();
     expect(uiServiceMock.openPopup).toHaveBeenCalledWith(jasmine.objectContaining({
-      content: 'Error en el proceso de pago 10052722 - 6. Anular Pago.'
+      content: '',
+      title: Constantes.WPSMensajeError.value.MOTOR_PAGOS_FALLA_DEFAULT_TITLE,
+      buttonMessage: 'Entendido',
+      mainButtonBehavior: ButtonBehavior.SimplyClose
     }));
     document.body.removeChild(iframe);
   });
