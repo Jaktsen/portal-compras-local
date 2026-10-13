@@ -2,7 +2,7 @@
     <div class="claro-logo"></div>
 </nav>
 
-<div class="confirma" *ngIf="(servicioCompartidoExito.esExito || servicioCompartidoExito.esExitoMP) && !mostrarLoading">
+<div class="confirma" [class.portal-recargas]="servicioCompartidoExito.idCategoria == 4" *ngIf="(servicioCompartidoExito.esExito || servicioCompartidoExito.esExitoMP) && !mostrarLoading">
     <div class="confirmacion-box">
         <div class="exito-box">
             <div class="imagen-exito"></div>

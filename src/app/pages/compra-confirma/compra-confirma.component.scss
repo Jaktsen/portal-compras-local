@@ -728,3 +728,7 @@
     }
   }
 }
+
+:host ::ng-deep .confirma.portal-recargas #recaptcha-badge-custom {
+  display: none !important;
+}
