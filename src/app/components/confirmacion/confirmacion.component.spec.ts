@@ -1152,4 +1152,404 @@ describe('ConfirmacionComponent', () => {
     component.validarTokenxSMS();
     expect(component.textoForm.controls.telephone.errors).toEqual({ incorrect: true });
   });
+
+  it('mostrarIframeMotorPagosFromResponse debe manejar error funcional con codigo distinto de cero', () => {
+    component.mostrarLoading = true;
+    component.mostrarIframeMotorPagos = true;
+    component.iframeMotorPagosUrl = 'https://motor.test/anterior';
+
+    component.mostrarIframeMotorPagosFromResponse(JSON.stringify({
+      responseAudit: {
+        idTransaccion: 'TX-ERROR-1',
+        codigoRespuesta: '6',
+        mensajeRespuesta: 'Error al registrar orden'
+      },
+      responseData: {
+        portalNroOrden: 'ORD-ERROR-1',
+        codigoPasarela: '1',
+        flujo: 'Compra de Paquetes y Recargas',
+        pasoFallido: 'INICIAR_PAGO_ORQ'
+      }
+    }));
+
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(component.iframeMotorPagosUrl).toBe('');
+    expect(component.mostrarLoading).toBeFalse();
+    expect(uiServiceMock.openPopup).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        content: 'Ocurrió un error inesperado. Por favor, inténtalo nuevamente.',
+        title: Constantes.WPSMensajeError.value.MOTOR_PAGOS_FALLA_DEFAULT_TITLE,
+        buttonMessage: 'Entendido',
+        mainButtonBehavior: ButtonBehavior.SimplyClose
+      })
+    );
+    expect(logSPMock.registrarLogSP).toHaveBeenCalled();
+  });
+
+  it('mostrarIframeMotorPagosFromResponse debe tratar codigo vacio como error funcional', () => {
+    component.mostrarIframeMotorPagosFromResponse(JSON.stringify({
+      responseAudit: {
+        codigoRespuesta: '   ',
+        mensajeRespuesta: 'Respuesta sin código'
+      },
+      responseData: null
+    }));
+
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(uiServiceMock.openPopup).toHaveBeenCalled();
+    expect(sanitizerMock.bypassSecurityTrustResourceUrl).not.toHaveBeenCalled();
+  });
+
+  it('mostrarIframeMotorPagosFromResponse debe tratar codigo no numerico como error funcional', () => {
+    component.mostrarIframeMotorPagosFromResponse(JSON.stringify({
+      responseAudit: {
+        codigoRespuesta: 'ERROR',
+        mensajeRespuesta: 'Código no numérico'
+      }
+    }));
+
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(uiServiceMock.openPopup).toHaveBeenCalled();
+  });
+
+  it('mostrarIframeMotorPagosFromResponse debe abrir HTML cuando codigo de auditoria es cero', () => {
+    component.mostrarIframeMotorPagosFromResponse(JSON.stringify({
+      responseAudit: {
+        codigoRespuesta: '0'
+      },
+      html: '<html><body>Checkout válido</body></html>'
+    }));
+
+    expect(component.mostrarIframeMotorPagos).toBeTrue();
+    expect(
+      sessionStorage.getItem(Constantes.MOTOR_PAGOS_IFRAME_HTML)
+    ).toBe('<html><body>Checkout válido</body></html>');
+    expect(sanitizerMock.bypassSecurityTrustResourceUrl).toHaveBeenCalled();
+  });
+
+  it('mostrarIframeMotorPagosFromResponse debe aceptar iframeUrl, formUrl y checkoutUrl', () => {
+    const casos = [
+      { iframeUrl: 'https://motor.test/iframe' },
+      { formUrl: 'https://motor.test/form' },
+      { checkoutUrl: 'https://motor.test/checkout' }
+    ];
+
+    casos.forEach((caso: any) => {
+      sanitizerMock.bypassSecurityTrustResourceUrl.calls.reset();
+      component.mostrarIframeMotorPagosFromResponse(JSON.stringify(caso));
+
+      expect(component.mostrarIframeMotorPagos).toBeTrue();
+      expect(
+        sanitizerMock.bypassSecurityTrustResourceUrl
+      ).toHaveBeenCalledWith(
+        caso.iframeUrl || caso.formUrl || caso.checkoutUrl
+      );
+
+      component.cerrarIframeMotorPagos();
+    });
+  });
+
+  it('normalizarCuerpoCallback debe aceptar string, wrapper y rechazar estructura desconocida', () => {
+    const respuesta = {
+      responseAudit: {
+        codigoRespuesta: '0'
+      },
+      responseData: {
+        respuestaPasarela: { code: '000' }
+      }
+    };
+
+    expect(
+      (component as any).normalizarCuerpoCallback(JSON.stringify(respuesta))
+    ).toEqual(respuesta);
+
+    expect(
+      (component as any).normalizarCuerpoCallback({ respuestaMotor: respuesta })
+    ).toEqual(respuesta);
+
+    expect(
+      (component as any).normalizarCuerpoCallback({ valor: 'desconocido' })
+    ).toBeNull();
+
+    expect(
+      (component as any).normalizarCuerpoCallback('')
+    ).toBeNull();
+  });
+
+  it('respuestaListaParaCerrar debe aceptar datos o mensajes de error y rechazar respuesta pendiente', () => {
+    expect(
+      (component as any).respuestaListaParaCerrar({
+        responseAudit: { mensajeRespuesta: 'Procesando' },
+        responseData: {
+          respuestaPasarela: { code: '000' },
+          respuestaNotificacion: null
+        }
+      })
+    ).toBeTrue();
+
+    expect(
+      (component as any).respuestaListaParaCerrar({
+        responseAudit: { mensajeRespuesta: 'Pago rechazado' },
+        responseData: null
+      })
+    ).toBeTrue();
+
+    expect(
+      (component as any).respuestaListaParaCerrar({
+        responseAudit: { mensajeRespuesta: 'Procesando' },
+        responseData: {
+          respuestaPasarela: null,
+          respuestaNotificacion: null
+        }
+      })
+    ).toBeFalse();
+  });
+
+  it('extraerRespuestaMotorDesdeTexto debe extraer JSON rodeado de texto y rechazar texto sin JSON', () => {
+    const respuesta = {
+      responseAudit: {
+        codigoRespuesta: '0'
+      },
+      responseData: {
+        respuestaPasarela: { code: '000' }
+      }
+    };
+
+    expect(
+      (component as any).extraerRespuestaMotorDesdeTexto(
+        'Inicio ' + JSON.stringify(respuesta) + ' Fin'
+      )
+    ).toEqual(respuesta);
+
+    expect(
+      (component as any).extraerRespuestaMotorDesdeTexto('sin respuesta JSON')
+    ).toBeNull();
+  });
+
+  it('parsearRespuestaMotor debe aceptar wrapper y rechazar JSON invalido', () => {
+    const respuesta = {
+      responseAudit: {
+        codigoRespuesta: '0'
+      }
+    };
+
+    expect(
+      (component as any).parsearRespuestaMotor(JSON.stringify({
+        respuestaMotor: respuesta
+      }))
+    ).toEqual(respuesta);
+
+    expect(
+      (component as any).parsearRespuestaMotor('{json-invalido')
+    ).toBeNull();
+
+    expect(
+      (component as any).parsearRespuestaMotor(JSON.stringify({ valor: 'x' }))
+    ).toBeNull();
+  });
+
+  it('esFalloRespuestaMotor debe identificar codigo, mensaje y ausencia de datos', () => {
+    const datos = {
+      respuestaPasarela: { code: '000' },
+      respuestaNotificacion: '{}'
+    };
+
+    expect(
+      (component as any).esFalloRespuestaMotor('0', 'Operacion exitosa', datos)
+    ).toBeFalse();
+
+    expect(
+      (component as any).esFalloRespuestaMotor('', 'Operacion exitosa', datos)
+    ).toBeTrue();
+
+    expect(
+      (component as any).esFalloRespuestaMotor('0', 'Error procesando pago', datos)
+    ).toBeTrue();
+
+    expect(
+      (component as any).esFalloRespuestaMotor('0', 'Operacion exitosa', null)
+    ).toBeTrue();
+  });
+
+  it('esErrorCodigoMotor debe identificar valores vacios, no numericos y exitosos', () => {
+    expect((component as any).esErrorCodigoMotor(null)).toBeTrue();
+    expect((component as any).esErrorCodigoMotor('')).toBeTrue();
+    expect((component as any).esErrorCodigoMotor('ERROR')).toBeTrue();
+    expect((component as any).esErrorCodigoMotor('6')).toBeTrue();
+    expect((component as any).esErrorCodigoMotor('0')).toBeFalse();
+  });
+
+  it('leerEventoMotor debe reconocer evento directo, data, evento y rechazar valores invalidos', () => {
+    expect(
+      (component as any).leerEventoMotor({
+        data: { tipo: 'MP_CLOSE' }
+      } as MessageEvent)
+    ).toEqual({ tipo: 'MP_CLOSE' });
+
+    expect(
+      (component as any).leerEventoMotor({
+        data: { data: { type: 'MOTOR_PAGOS_CLOSE_MODAL' } }
+      } as MessageEvent)
+    ).toEqual({ type: 'MOTOR_PAGOS_CLOSE_MODAL' });
+
+    expect(
+      (component as any).leerEventoMotor({
+        data: JSON.stringify({ evento: { tipo: 'MP_CLOSE', motivo: 'CANCEL' } })
+      } as MessageEvent)
+    ).toEqual({ tipo: 'MP_CLOSE', motivo: 'CANCEL' });
+
+    expect(
+      (component as any).leerEventoMotor({ data: '{invalido' } as MessageEvent)
+    ).toBeNull();
+
+    expect(
+      (component as any).leerEventoMotor({ data: 123 } as MessageEvent)
+    ).toBeNull();
+
+    expect(
+      (component as any).leerEventoMotor({ data: {} } as MessageEvent)
+    ).toBeNull();
+  });
+
+  it('listener de mensajes debe ocultar iframe con MOTOR_PAGOS_CLOSE_MODAL', () => {
+    component.mostrarIframeMotorPagos = true;
+    component.iframeMotorPagosUrl = 'https://motor.test/pago';
+    (component as any).escucharCierreModalMotorPagos();
+
+    window.dispatchEvent(new MessageEvent('message', {
+      data: {
+        type: 'MOTOR_PAGOS_CLOSE_MODAL'
+      }
+    }));
+
+    expect(component.mostrarIframeMotorPagos).toBeFalse();
+    expect(component.iframeMotorPagosUrl).toBe('');
+  });
+
+  it('storage listener debe ignorar otra clave, valor vacio y JSON invalido', () => {
+    component.escucharResultadoMotorPagos();
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'OTRA_CLAVE',
+      newValue: JSON.stringify({ status: 'ok' })
+    }));
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: Constantes.MOTOR_PAGOS_CALLBACK_RESULT,
+      newValue: null
+    }));
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: Constantes.MOTOR_PAGOS_CALLBACK_RESULT,
+      newValue: '{json-invalido'
+    }));
+
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+  });
+
+  it('aplicarResultadoCallbackMotor debe ignorar resultado nulo y resultado duplicado', () => {
+    (component as any).aplicarResultadoCallbackMotor(null);
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+
+    (component as any).aplicarResultadoCallbackMotor({
+      status: 'ok',
+      nroOrden: 'ORD-PRIMERO'
+    });
+
+    (component as any).aplicarResultadoCallbackMotor({
+      status: 'ok',
+      nroOrden: 'ORD-SEGUNDO'
+    });
+
+    expect(routerMock.navigate).toHaveBeenCalledTimes(1);
+    expect(routerMock.navigate).toHaveBeenCalledWith(
+      ['/confirma'],
+      jasmine.objectContaining({
+        queryParams: { nroOrden: 'ORD-PRIMERO' },
+        replaceUrl: true
+      })
+    );
+  });
+
+  it('consultarResultadoMotorPagos debe ignorar ausencia de request y JSON invalido', () => {
+    (component as any).consultarResultadoMotorPagos();
+    expect(motorPagosGatewayMock.callbackPago).not.toHaveBeenCalled();
+
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+      '{json-invalido'
+    );
+
+    (component as any).motorPagosConsultaEn = 0;
+    (component as any).consultarResultadoMotorPagos();
+    expect(motorPagosGatewayMock.callbackPago).not.toHaveBeenCalled();
+  });
+
+  it('buildMotorPagosFrameUrl debe normalizar index.html y conservar comprasclaro', () => {
+    const url = (component as any).buildMotorPagosFrameUrl();
+
+    expect(url).toContain('assets/motorpagos/form-frame.html');
+    expect(url.indexOf('index.html')).toBe(-1);
+  });
+
+  it('buildDetalleOrden debe usar fallbacks y valores vacios', () => {
+    component.seleccionData.productoSeleccionado = {
+      lblNombre: 'Producto por label',
+      precioMoneda: null
+    };
+    servicioCompartidoMock.msisdn = '';
+
+    const detalle = (component as any).buildDetalleOrden();
+
+    expect(detalle.length).toBe(1);
+    expect(detalle[0].prodCodigo).toBe('');
+    expect(detalle[0].prodDesc).toBe('Producto por label');
+    expect(detalle[0].monto).toBe('');
+    expect(detalle[0].codServicio).toBe('');
+  });
+
+  it('getMotorPagosReturnUrl debe usar callback existente y recalcular cuando esta vacio', () => {
+    goMock.callbackUrl = '  https://callback.test/existente  ';
+    expect((component as any).getMotorPagosReturnUrl()).toBe(
+      'https://callback.test/existente'
+    );
+
+    goMock.callbackUrl = '';
+    goMock.savePortalComprasMotorPagosCallbackUrl.calls.reset();
+    expect((component as any).getMotorPagosReturnUrl()).toBe(
+      'https://callback.test/portal'
+    );
+    expect(goMock.savePortalComprasMotorPagosCallbackUrl).toHaveBeenCalled();
+  });
+
+  it('getFechaCompraMotorPagos debe priorizar producto y luego medio', () => {
+    component.seleccionData.productoSeleccionado.fechaCompra = '2026-10-14 10:00:00.0';
+    component.seleccionData.metodoSeleccionada.fechaCompra = '2026-10-13 10:00:00.0';
+
+    expect((component as any).getFechaCompraMotorPagos()).toBe(
+      '2026-10-14 10:00:00.0'
+    );
+
+    delete component.seleccionData.productoSeleccionado.fechaCompra;
+    expect((component as any).getFechaCompraMotorPagos()).toBe(
+      '2026-10-13 10:00:00.0'
+    );
+  });
+
+  it('completarDatosExitoMotorPagos debe conservar datos existentes', () => {
+    servicioCompartidoExitoMock.nombreProd = 'Nombre existente';
+    servicioCompartidoExitoMock.nombreCat = 'Categoria existente';
+    servicioCompartidoExitoMock.emailNotificacion = 'existente@correo.com';
+    servicioCompartidoExitoMock.numeroOperacion = 'ORD-EXISTENTE';
+    servicioCompartidoExitoMock.fechaCompra = '2026-10-01';
+    servicioCompartidoExitoMock.fecVigProd = '2026-10-31';
+    servicioCompartidoExitoMock.metodoPago = 'Metodo existente';
+    servicioCompartidoExitoMock.valorVenta = '9.00';
+
+    (component as any).completarDatosExitoMotorPagos('ORD-NUEVO');
+
+    expect(servicioCompartidoExitoMock.nombreProd).toBe('Nombre existente');
+    expect(servicioCompartidoExitoMock.numeroOperacion).toBe('ORD-EXISTENTE');
+    expect(servicioCompartidoExitoMock.valorVenta).toBe('9.00');
+  });
 });
