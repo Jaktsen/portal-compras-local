@@ -1139,14 +1139,18 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
 
   private extraerRespuestaMotorDesdeTexto(text: string): any {
     const raw = String(text || '').trim();
-    if (!raw || raw.charAt(0) !== '{') {
+
+    if (!raw || !raw.startsWith('{')) {
       const start = raw.indexOf('{');
       const end = raw.lastIndexOf('}');
+
       if (start === -1 || end <= start) {
         return null;
       }
+
       return this.parsearRespuestaMotor(raw.substring(start, end + 1));
     }
+
     return this.parsearRespuestaMotor(raw);
   }
 
@@ -1221,14 +1225,20 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   }
 
   private esFalloRespuestaMotor(codigo: any, mensaje: any, responseData: any): boolean {
-    const normalizado = String(codigo == null ? '' : codigo).trim();
+    let codigoSeguro = codigo;
+
+    if (codigoSeguro == null) {
+      codigoSeguro = '';
+    }
+
+    const normalizado = String(codigoSeguro).trim();
     const valor = Number(normalizado);
     const codigoMal = normalizado === '' || isNaN(valor) || valor !== 0;
     const msg = String(mensaje || '').toLowerCase();
     const mensajeError = msg.indexOf('error') !== -1 || msg.indexOf('anular') !== -1 || msg.indexOf('rechaz') !== -1;
-    const sinDatos = responseData == null
-      || (responseData.respuestaPasarela == null && responseData.respuestaNotificacion == null);
-    return codigoMal || mensajeError || sinDatos;
+    const sinDatos = responseData == null || (responseData.respuestaPasarela == null && responseData.respuestaNotificacion == null);
+
+    return (codigoMal || mensajeError || sinDatos);
   }
 
   private esErrorCodigoMotor(codigo: any): boolean {
@@ -2005,17 +2015,29 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       exito.metodoPago = medio.nombre || Constantes.EMPTY_STRING;
     }
 
-    if (!exito.valorVenta && producto.precioMoneda != null && producto.precioMoneda !== '') {
-      const total = parseFloat(String(producto.precioMoneda).replace(',', '.'));
+    this.completarImportesExitoMotorPagos(exito, producto);
+  }
 
-      if (!isNaN(total)) {
-        const valorVenta = Math.round((total / 1.18) * 100) / 100;
-
-        exito.valorVenta = valorVenta.toFixed(2);
-
-        exito.igv = (Math.round((total - valorVenta) * 100) / 100).toFixed(2);
-      }
+  private completarImportesExitoMotorPagos(exito: any, producto: any) {
+    if (exito.valorVenta) {
+      return;
     }
+
+    if (producto.precioMoneda == null || producto.precioMoneda === '') {
+      return;
+    }
+
+    const total = parseFloat(String(producto.precioMoneda).replace(',', '.'));
+
+    if (isNaN(total)) {
+      return;
+    }
+
+    const valorVenta = Math.round((total / 1.18) * 100) / 100;
+
+    exito.valorVenta = valorVenta.toFixed(2);
+
+    exito.igv = (Math.round((total - valorVenta) * 100) / 100).toFixed(2);
   }
 
   getMotorPagosOperacion(PortalComprasCategoryCode?: any): string {
