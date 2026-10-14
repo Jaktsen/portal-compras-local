@@ -1552,4 +1552,265 @@ describe('ConfirmacionComponent', () => {
     expect(servicioCompartidoExitoMock.numeroOperacion).toBe('ORD-EXISTENTE');
     expect(servicioCompartidoExitoMock.valorVenta).toBe('9.00');
   });
+
+  it('buildDetalleOrden debe repetir customerId del payload principal', () => {
+    const iniciarRequest = component.buildIniciarRequest('ORD-CUSTOMER', 'TOKEN');
+
+    expect(iniciarRequest.customerId).toBe('COD001');
+    expect(iniciarRequest.detalleOrden.length).toBe(1);
+    expect(iniciarRequest.detalleOrden[0].customerId).toBe('COD001');
+    expect(iniciarRequest.detalleOrden[0].customerId)
+      .toBe(iniciarRequest.customerId);
+  });
+
+  it('buildDetalleOrden debe usar customerId vacio cuando codCliente no existe', () => {
+    servicioCompartidoMock.codCliente = null;
+
+    const detalle = (component as any).buildDetalleOrden();
+
+    expect(detalle[0].customerId).toBe(Constantes.EMPTY_STRING);
+  });
+
+  it('obtenerRespuestaErrorIniciarMotorPagos debe aceptar objeto, texto JSON y valores vacios', () => {
+    const responseError = {
+      responseAudit: {
+        codigoRespuesta: 'IDF1'
+      }
+    };
+
+    expect(
+      (component as any).obtenerRespuestaErrorIniciarMotorPagos({
+        error: responseError
+      })
+    ).toBe(responseError);
+
+    expect(
+      (component as any).obtenerRespuestaErrorIniciarMotorPagos({
+        error: JSON.stringify(responseError)
+      })
+    ).toEqual(responseError);
+
+    expect(
+      (component as any).obtenerRespuestaErrorIniciarMotorPagos(null)
+    ).toBeNull();
+
+    expect(
+      (component as any).obtenerRespuestaErrorIniciarMotorPagos({})
+    ).toBeNull();
+  });
+
+  it('obtenerRespuestaErrorIniciarMotorPagos debe registrar y devolver null para JSON invalido', () => {
+    const resultado =
+      (component as any).obtenerRespuestaErrorIniciarMotorPagos({
+        error: '{json-invalido'
+      });
+
+    expect(resultado).toBeNull();
+    expect(logSPMock.registrarLogSP).toHaveBeenCalledWith(
+      'No se pudo parsear el error de /iniciar:',
+      jasmine.anything()
+    );
+  });
+
+  it('manejarErrorTecnicoIniciarMotorPagos debe procesar 401 con error funcional IDF1', () => {
+    const loaderVisa = document.createElement('div');
+    loaderVisa.id = 'loaderVisa';
+    loaderVisa.style.display = 'block';
+    document.body.appendChild(loaderVisa);
+
+    const popupErrorData = {
+      content: 'Error tecnico',
+      mainButtonBehavior: ButtonBehavior.Reload,
+      title: 'Error',
+      buttonMessage: 'Entendido',
+      isInvertedButton: false,
+      imagen: null
+    };
+
+    (component as any).manejarErrorTecnicoIniciarMotorPagos(
+      {
+        status: 401,
+        error: {
+          responseAudit: {
+            idTransaccion: 'TX-IDF1',
+            codigoRespuesta: 'IDF1',
+            mensajeRespuesta: 'Token invalido o expirado'
+          },
+          responseData: {
+            portalNroOrden: '9019979',
+            pasoFallido: 'VALIDAR_TOKEN'
+          }
+        }
+      },
+      popupErrorData
+    );
+
+    expect(loaderVisa.style.display).toBe('none');
+    expect(component.mostrarLoading).toBeFalse();
+    expect(uiServiceMock.openPopup).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        content: 'Ocurrió un error inesperado. Por favor, inténtalo nuevamente.',
+        mainButtonBehavior: ButtonBehavior.SimplyClose
+      })
+    );
+
+    document.body.removeChild(loaderVisa);
+  });
+
+  it('manejarErrorTecnicoIniciarMotorPagos debe usar popup tecnico sin responseAudit', () => {
+    const popupErrorData = {
+      content: 'Error tecnico',
+      mainButtonBehavior: ButtonBehavior.Reload,
+      title: 'Error',
+      buttonMessage: 'Entendido',
+      isInvertedButton: false,
+      imagen: null
+    };
+
+    (component as any).manejarErrorTecnicoIniciarMotorPagos(
+      { status: 503, error: null },
+      popupErrorData
+    );
+
+    expect(uiServiceMock.openPopup).toHaveBeenCalledWith(popupErrorData);
+    expect(component.mostrarLoading).toBeFalse();
+  });
+
+  it('completarImportesExitoMotorPagos debe calcular valorVenta e igv para importe con coma', () => {
+    const exito: any = {};
+    const producto = {
+      precioMoneda: '11,80'
+    };
+
+    (component as any).completarImportesExitoMotorPagos(
+      exito,
+      producto
+    );
+
+    expect(exito.valorVenta).toBe('10.00');
+    expect(exito.igv).toBe('1.80');
+  });
+
+  it('completarImportesExitoMotorPagos debe conservar importe existente e ignorar valores invalidos', () => {
+    const exitoExistente: any = {
+      valorVenta: '8.47',
+      igv: '1.53'
+    };
+
+    (component as any).completarImportesExitoMotorPagos(
+      exitoExistente,
+      { precioMoneda: '20.00' }
+    );
+
+    expect(exitoExistente.valorVenta).toBe('8.47');
+    expect(exitoExistente.igv).toBe('1.53');
+
+    const exitoSinImporte: any = {};
+
+    (component as any).completarImportesExitoMotorPagos(
+      exitoSinImporte,
+      { precioMoneda: '' }
+    );
+
+    expect(exitoSinImporte.valorVenta).toBeUndefined();
+
+    (component as any).completarImportesExitoMotorPagos(
+      exitoSinImporte,
+      { precioMoneda: 'NO-NUMERICO' }
+    );
+
+    expect(exitoSinImporte.valorVenta).toBeUndefined();
+  });
+
+  it('getFechaCompraMotorPagos debe generar fecha actual cuando no existen fechas configuradas', () => {
+    delete component.seleccionData.productoSeleccionado.fechaCompra;
+    delete component.seleccionData.metodoSeleccionada.fechaCompra;
+
+    const fecha = (component as any).getFechaCompraMotorPagos();
+
+    expect(fecha).toMatch(/^\d{4}-\d{2}-\d{2} 00:00:00\.0$/);
+  });
+
+  it('getCategoriaMotorPagos debe priorizar parametro y usar vacio sin producto o categoria', () => {
+    expect(
+      (component as any).getCategoriaMotorPagos('99')
+    ).toBe('99');
+
+    component.seleccionData = null;
+
+    expect(
+      (component as any).getCategoriaMotorPagos()
+    ).toBe(Constantes.EMPTY_STRING);
+
+    component.seleccionData = {
+      productoSeleccionado: {}
+    };
+
+    expect(
+      (component as any).getCategoriaMotorPagos()
+    ).toBe(Constantes.EMPTY_STRING);
+  });
+
+  it('extraerRespuestaMotorDesdeTexto debe aceptar JSON directo y devolver null para texto vacio', () => {
+    const respuesta = {
+      responseAudit: {
+        codigoRespuesta: '0'
+      }
+    };
+
+    expect(
+      (component as any).extraerRespuestaMotorDesdeTexto(
+        JSON.stringify(respuesta)
+      )
+    ).toEqual(respuesta);
+
+    expect(
+      (component as any).extraerRespuestaMotorDesdeTexto('   ')
+    ).toBeNull();
+  });
+
+  it('leerContenidoIframeMotor debe devolver null sin iframe y leer nodo mp-callback', () => {
+    expect(
+      (component as any).leerContenidoIframeMotor(null)
+    ).toBeNull();
+
+    const iframe = document.createElement('iframe');
+    document.body.appendChild(iframe);
+
+    const script = iframe.contentDocument.createElement('script');
+    script.id = 'mp-callback';
+    script.textContent = JSON.stringify({
+      responseAudit: {
+        codigoRespuesta: '0'
+      }
+    });
+    iframe.contentDocument.body.appendChild(script);
+
+    const contenido =
+      (component as any).leerContenidoIframeMotor(iframe);
+
+    expect(contenido.text).toContain('codigoRespuesta');
+
+    document.body.removeChild(iframe);
+  });
+
+  it('revisarIframesHijos debe ignorar iframe nulo y recorrer iframes hijos', () => {
+    expect(() => {
+      (component as any).revisarIframesHijos(null, 0);
+    }).not.toThrow();
+
+    const padre = document.createElement('iframe');
+    document.body.appendChild(padre);
+    const hijo = padre.contentDocument.createElement('iframe');
+    padre.contentDocument.body.appendChild(hijo);
+    spyOn<any>(component, 'intentarInterceptarCallbackIframe');
+
+    (component as any).revisarIframesHijos(padre, 1);
+
+    expect(
+      (component as any).intentarInterceptarCallbackIframe
+    ).toHaveBeenCalledWith(hijo, 2);
+
+    document.body.removeChild(padre);
+  });
 });
