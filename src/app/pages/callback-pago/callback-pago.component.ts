@@ -42,48 +42,16 @@ export class CallbackPagoComponent implements OnInit {
 
   private cerrarFlujo(params: any, apiResponse: any) {
     const merged = this.mezclarParametros(params);
+
     this.nroOrden = merged.nroOrden;
     this.idTransaccion = merged.idTransaccion;
     this.codigo = merged.codigo;
     this.mensaje = merged.mensaje;
     this.token = merged.token || this.recuperarTokenSesion();
+
     const respuestaMotor = this.normalizarRespuestaApi(apiResponse) || this.extraerRespuestaMotorPagos(params);
 
-    if (respuestaMotor) {
-      const audit = respuestaMotor.responseAudit || {};
-      const responseData = respuestaMotor.responseData || {};
-
-      const notificacion =
-        this.parseJsonSeguro(
-          responseData.respuestaNotificacion
-        ) || {};
-
-      const defaultResp = notificacion.defaultServiceResponse || {};
-
-      if (!this.idTransaccion && audit.idTransaccion) {
-        this.idTransaccion = String(audit.idTransaccion);
-      }
-
-      if (!this.codigo) {
-        let codigoRespuesta = audit.codigoRespuesta;
-
-        if (codigoRespuesta == null) {
-          codigoRespuesta = defaultResp.idRespuesta;
-        }
-
-        if (codigoRespuesta != null) {
-          this.codigo = String(codigoRespuesta);
-        }
-      }
-
-      if (!this.mensaje && (audit.mensajeRespuesta || defaultResp.mensaje)) {
-        this.mensaje = String(audit.mensajeRespuesta || defaultResp.mensaje);
-      }
-
-      if (!this.nroOrden && notificacion.numeroOperacion) {
-        this.nroOrden = String(notificacion.numeroOperacion);
-      }
-    }
+    this.completarDatosDesdeRespuestaMotor(respuestaMotor);
 
     const respuestaGuardada = respuestaMotor || this.leerRespuestaMotorGuardada();
 
@@ -108,22 +76,8 @@ export class CallbackPagoComponent implements OnInit {
 
     this.cerrarModalWebview();
 
-    const isIframe = window.parent && window.parent !== window;
-
-    if (isIframe) {
-      try {
-        const dest = this.buildParentCallbackUrl();
-
-        window.parent.location.replace(dest);
-
-        return;
-      } catch (e) {
-        try {
-          window.parent.location.hash = '#/callback-pago' + this.buildQueryString();
-
-          return;
-        } catch (ignored) { }
-      }
+    if (this.redirigirCallbackEnIframe()) {
+      return;
     }
 
     if (fallo) {
@@ -132,6 +86,71 @@ export class CallbackPagoComponent implements OnInit {
     }
 
     this.irAConfirma();
+  }
+
+  private completarDatosDesdeRespuestaMotor(respuestaMotor: any) {
+    if (!respuestaMotor) {
+      return;
+    }
+
+    const audit = respuestaMotor.responseAudit || {};
+    const responseData = respuestaMotor.responseData || {};
+
+    const notificacion =
+      this.parseJsonSeguro(
+        responseData.respuestaNotificacion
+      ) || {};
+
+    const defaultResp = notificacion.defaultServiceResponse || {};
+
+    if (!this.idTransaccion && audit.idTransaccion) {
+      this.idTransaccion = String(audit.idTransaccion);
+    }
+
+    if (!this.codigo) {
+      let codigoRespuesta = audit.codigoRespuesta;
+
+      if (codigoRespuesta == null) {
+        codigoRespuesta = defaultResp.idRespuesta;
+      }
+
+      if (codigoRespuesta != null) {
+        this.codigo = String(codigoRespuesta);
+      }
+    }
+
+    if (!this.mensaje && (audit.mensajeRespuesta || defaultResp.mensaje)
+    ) {
+      this.mensaje = String(audit.mensajeRespuesta || defaultResp.mensaje);
+    }
+
+    if (!this.nroOrden && notificacion.numeroOperacion) {
+      this.nroOrden = String(notificacion.numeroOperacion);
+    }
+  }
+
+  private redirigirCallbackEnIframe(): boolean {
+    const isIframe = window.parent && window.parent !== window;
+
+    if (!isIframe) {
+      return false;
+    }
+
+    try {
+      const dest = this.buildParentCallbackUrl();
+
+      window.parent.location.replace(dest);
+
+      return true;
+    } catch (errorReplace) {
+      try {
+        window.parent.location.hash = '#/callback-pago' + this.buildQueryString();
+
+        return true;
+      } catch (errorHash) {
+        return false;
+      }
+    }
   }
 
   private esFalloExplicito(codigo: string, mensaje: string, respuestaMotor: any): boolean {
@@ -233,45 +252,29 @@ export class CallbackPagoComponent implements OnInit {
   }
 
   extraerRespuestaMotorPagos(params: any): any {
-    const directo = this.parseJsonSeguro(params && (params.respuestaMotor || params.response || params.payload || params.jsonBody))
-      || this.parseJsonSeguro(this.leerDeUrl('respuestaMotor'))
-      || this.parseJsonSeguro(this.leerDeUrl('response'))
-      || this.parseJsonSeguro(this.leerDeUrl('jsonBody'));
-    if (directo && (directo.responseAudit || directo.responseData)) {
+    const directo = this.obtenerRespuestaMotorDirecta(params);
+
+    if (this.esRespuestaMotorValida(directo)) {
       return directo;
     }
-    if (params && (params.responseAudit || params.responseData)) {
-      return {
-        responseAudit: this.parseJsonSeguro(params.responseAudit) || params.responseAudit,
-        responseData: this.parseJsonSeguro(params.responseData) || params.responseData
-      };
+
+    const respuestaSeparada = this.obtenerRespuestaMotorSeparada(params);
+
+    if (respuestaSeparada) {
+      return respuestaSeparada;
     }
 
-    const respuestaNotificacion = this.leerParametro(params, 'respuestaNotificacion');
-    const respuestaPasarela = this.leerParametro(params, 'respuestaPasarela');
-    const responseAudit = this.leerParametro(params, 'responseAudit');
-    if (respuestaNotificacion || respuestaPasarela || responseAudit) {
-      return {
-        responseAudit: this.parseJsonSeguro(responseAudit) || {
-          idTransaccion: this.leerParametro(params, 'idTransaccion'),
-          codigoRespuesta: this.leerParametro(params, 'codigoRespuesta') || this.leerParametro(params, 'codigo'),
-          mensajeRespuesta: this.leerParametro(params, 'mensajeRespuesta') || this.leerParametro(params, 'mensaje')
-        },
-        responseData: {
-          respuestaPasarela: this.parseJsonSeguro(respuestaPasarela) || this.construirPasarelaDesdeParams(params),
-          respuestaNotificacion: respuestaNotificacion || this.construirNotificacionDesdeParams(params)
-        }
-      };
+    const respuestaEstructurada = this.obtenerRespuestaMotorEstructurada(params);
+
+    if (respuestaEstructurada) {
+      return respuestaEstructurada;
     }
 
     const notificacionPlana = this.construirNotificacionDesdeParams(params);
+
     if (notificacionPlana) {
       return {
-        responseAudit: {
-          idTransaccion: this.leerParametro(params, 'idTransaccion'),
-          codigoRespuesta: this.leerParametro(params, 'codigoRespuesta') || this.leerParametro(params, 'codigo'),
-          mensajeRespuesta: this.leerParametro(params, 'mensajeRespuesta') || this.leerParametro(params, 'mensaje')
-        },
+        responseAudit: this.construirAuditDesdeParams(params),
         responseData: {
           respuestaPasarela: this.construirPasarelaDesdeParams(params),
           respuestaNotificacion: notificacionPlana
@@ -280,6 +283,128 @@ export class CallbackPagoComponent implements OnInit {
     }
 
     return this.leerRespuestaMotorGuardada();
+  }
+
+  private obtenerRespuestaMotorDirecta(params: any): any {
+    const paramsSeguros = params || {};
+
+    const valorDirecto =
+      paramsSeguros.respuestaMotor ||
+      paramsSeguros.response ||
+      paramsSeguros.payload ||
+      paramsSeguros.jsonBody;
+
+    return (
+      this.parseJsonSeguro(
+        valorDirecto
+      ) ||
+      this.parseJsonSeguro(
+        this.leerDeUrl(
+          'respuestaMotor'
+        )
+      ) ||
+      this.parseJsonSeguro(
+        this.leerDeUrl(
+          'response'
+        )
+      ) ||
+      this.parseJsonSeguro(
+        this.leerDeUrl(
+          'jsonBody'
+        )
+      )
+    );
+  }
+
+  private esRespuestaMotorValida(respuesta: any): boolean {
+    if (!respuesta) {
+      return false;
+    }
+
+    return !!(respuesta.responseAudit || respuesta.responseData);
+  }
+
+  private obtenerRespuestaMotorSeparada(params: any): any {
+    if (!params) {
+      return null;
+    }
+
+    if (!params.responseAudit && !params.responseData) {
+      return null;
+    }
+
+    return {
+      responseAudit:
+        this.parseJsonSeguro(
+          params.responseAudit
+        ) ||
+        params.responseAudit,
+      responseData:
+        this.parseJsonSeguro(
+          params.responseData
+        ) ||
+        params.responseData
+    };
+  }
+
+  private obtenerRespuestaMotorEstructurada(params: any): any {
+    const respuestaNotificacion = this.leerParametro(params, 'respuestaNotificacion');
+
+    const respuestaPasarela = this.leerParametro(params, 'respuestaPasarela');
+
+    const responseAudit = this.leerParametro(params, 'responseAudit');
+
+    if (!respuestaNotificacion && !respuestaPasarela && !responseAudit) {
+      return null;
+    }
+
+    return {
+      responseAudit:
+        this.parseJsonSeguro(
+          responseAudit
+        ) ||
+        this.construirAuditDesdeParams(
+          params
+        ),
+      responseData: {
+        respuestaPasarela:
+          this.parseJsonSeguro(
+            respuestaPasarela
+          ) ||
+          this.construirPasarelaDesdeParams(
+            params
+          ),
+        respuestaNotificacion:
+          respuestaNotificacion ||
+          this.construirNotificacionDesdeParams(
+            params
+          )
+      }
+    };
+  }
+
+  private construirAuditDesdeParams(params: any): any {
+    return {
+      idTransaccion: this.leerParametro(params, 'idTransaccion'),
+      codigoRespuesta:
+        this.leerParametro(
+          params,
+          'codigoRespuesta'
+        ) ||
+        this.leerParametro(
+          params,
+          'codigo'
+        ),
+      mensajeRespuesta:
+        this.leerParametro(
+          params,
+          'mensajeRespuesta'
+        ) ||
+        this.leerParametro(
+          params,
+          'mensaje'
+        )
+    };
   }
 
   private construirNotificacionDesdeParams(params: any): any {
