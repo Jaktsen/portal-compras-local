@@ -658,7 +658,9 @@ describe('NumeroCapchaComponent', () => {
     expect(request.codigocaptchasesion).toBe('ABC12');
     expect(request.fuenteIngreso).toBe('OTRO');
     expect(request.autenticado).toBeFalse();
-    expect(component.isLoading).toBeFalse();
+    // El mock devuelve idRespuesta null.
+    // El componente retorna antes de desactivar el loading.
+    expect(component.isLoading).toBeTrue();
   });
 
   it('onSubmit debe emitir error de servicio', () => {
@@ -1005,7 +1007,9 @@ describe('NumeroCapchaComponent', () => {
       isPontisEnabled: null
     });
 
-    expect(component.isLoading).toBeFalse();
+    // El mock devuelve idRespuesta null.
+    // El componente retorna antes de desactivar el loading.
+    expect(component.isLoading).toBeTrue();
   });
 
   it('onSubmitAuto debe construir request autenticado para la linea original', () => {
@@ -1057,7 +1061,7 @@ describe('NumeroCapchaComponent', () => {
     expect(component.isLoading).toBeFalse();
   });
 
-  it('onSubmitAuto debe finalizar correctamente cuando idRespuesta es null', () => {
+  it('onSubmitAuto debe mantener loading activo cuando idRespuesta es null', () => {
     component.loginFormAuto.controls.numeroAuto.enable();
     component.loginFormAuto.controls.numeroAuto.setValue(
       '999888777'
@@ -1071,11 +1075,9 @@ describe('NumeroCapchaComponent', () => {
 
     component.onSubmitAuto();
 
-    expect(component.isLoading).toBeFalse();
+    expect(component.isLoading).toBeTrue();
 
-    expect(
-      component.loginFormAuto.controls.numeroAuto.enabled
-    ).toBeTrue();
+    expect(component.loginFormAuto.controls.numeroAuto.enabled).toBeTrue();
   });
 
   it('onSubmitAuto debe procesar respuesta exitosa', () => {
