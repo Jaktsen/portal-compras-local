@@ -1140,18 +1140,22 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   private extraerRespuestaMotorDesdeTexto(text: string): any {
     const raw = String(text || '').trim();
 
-    if (!raw || !raw.startsWith('{')) {
-      const start = raw.indexOf('{');
-      const end = raw.lastIndexOf('}');
-
-      if (start === -1 || end <= start) {
-        return null;
-      }
-
-      return this.parsearRespuestaMotor(raw.substring(start, end + 1));
+    if (!raw) {
+      return null;
     }
 
-    return this.parsearRespuestaMotor(raw);
+    if (raw.startsWith('{')) {
+      return this.parsearRespuestaMotor(raw);
+    }
+
+    const start = raw.indexOf('{');
+    const end = raw.lastIndexOf('}');
+
+    if (start === -1 || end <= start) {
+      return null;
+    }
+
+    return this.parsearRespuestaMotor(raw.substring(start, end + 1));
   }
 
   private parsearRespuestaMotor(raw: string): any {
