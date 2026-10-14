@@ -874,18 +874,24 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   private buildMotorPagosFrameUrl(): string {
     const origin = window.location.origin || '';
     let path = window.location.pathname || '/';
+
     path = path.replace(/\/index\.html$/i, '/');
+
     const comprasClaro = path.indexOf('/comprasclaro');
+
     if (comprasClaro !== -1) {
       path = path.substring(0, comprasClaro) + '/comprasclaro/';
     } else {
       const lastSlash = path.lastIndexOf('/');
+
       path = lastSlash <= 0 ? '/' : path.substring(0, lastSlash + 1);
     }
-    if (path.charAt(path.length - 1) !== '/') {
+
+    if (!path.endsWith('/')) {
       path = path + '/';
     }
-    return origin + path + 'assets/motorpagos/form-frame.html';
+
+    return (origin + path + 'assets/motorpagos/form-frame.html');
   }
 
   private limpiarHtmlIframeMotorPagos() {
@@ -930,10 +936,13 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
 
   private iniciarPollIframeMotorPagos() {
     this.detenerPollIframeMotorPagos();
-    this.motorPagosIframePoll = setInterval(() => {
-      const iframe = document.querySelector('.motor-pagos-iframe') as HTMLIFrameElement;
-      this.intentarInterceptarCallbackIframe(iframe);
-    }, 400);
+
+    this.motorPagosIframePoll =
+      setInterval(() => {
+        const iframe = document.querySelector<HTMLIFrameElement>('.motor-pagos-iframe');
+
+        this.intentarInterceptarCallbackIframe(iframe);
+      }, 400);
   }
 
   private detenerPollIframeMotorPagos() {
@@ -943,7 +952,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     }
   }
 
-  private intentarInterceptarCallbackIframe(iframe: HTMLIFrameElement, depth = 0) {
+  private intentarInterceptarCallbackIframe(iframe: HTMLIFrameElement | null, depth = 0) {
     const contenido = this.leerContenidoIframeMotor(iframe);
     if (!contenido) {
       if (depth < 3) {
@@ -964,15 +973,30 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     }
   }
 
-  private revisarIframesHijos(iframe: HTMLIFrameElement, depth: number) {
+  private revisarIframesHijos(iframe: HTMLIFrameElement | null, depth: number) {
+    if (!iframe) {
+      return;
+    }
+
     try {
-      const doc = iframe && (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document));
+      const contentWindow = iframe.contentWindow;
+
+      const doc =
+        iframe.contentDocument ||
+        (
+          contentWindow
+            ? contentWindow.document
+            : null
+        );
+
       if (!doc) {
         return;
       }
-      const hijos = doc.querySelectorAll('iframe');
+
+      const hijos = doc.querySelectorAll<HTMLIFrameElement>('iframe');
+
       for (let i = 0; i < hijos.length; i++) {
-        this.intentarInterceptarCallbackIframe(hijos[i] as HTMLIFrameElement, depth + 1);
+        this.intentarInterceptarCallbackIframe(hijos[i], depth + 1);
       }
     } catch (e) { }
   }
@@ -1047,22 +1071,38 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     return msg.indexOf('anular') !== -1 || msg.indexOf('error') !== -1 || msg.indexOf('rechaz') !== -1;
   }
 
-  private leerContenidoIframeMotor(iframe: HTMLIFrameElement): { href: string, text: string } | null {
+  private leerContenidoIframeMotor(iframe: HTMLIFrameElement | null): {href: string; text: string;} | null {
     if (!iframe) {
       return null;
     }
+
     try {
       const win = iframe.contentWindow;
+
       const doc = iframe.contentDocument || (win && win.document);
+
       if (!doc) {
         return null;
       }
+
       const href = (win && win.location && win.location.href) || '';
+
       const scriptNode = doc.getElementById('mp-callback');
+
       const scriptText = scriptNode && (scriptNode.textContent || scriptNode.innerHTML);
-      const bodyText = (doc.body && (doc.body.innerText || doc.body.textContent)) || '';
+
+      const bodyText =
+        (
+          doc.body &&
+          (
+            doc.body.innerText ||
+            doc.body.textContent
+          )
+        ) || '';
+
       const text = String(scriptText || bodyText || '');
-      return { href: String(href), text: text };
+
+      return {href: String(href), text};
     } catch (e) {
       return null;
     }
