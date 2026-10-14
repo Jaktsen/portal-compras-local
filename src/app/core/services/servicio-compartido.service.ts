@@ -89,12 +89,12 @@ export class ServicioCompartidoService {
     this.csIdPub = objDatosCliente.csIdPub;
     this.numeroDocumento = objDatosCliente.numeroDocumento;
     this.tipoDocumento = objDatosCliente.tipoDocumento;
-    this.tipoDocumentoEnc = objDatosCliente.tipoDocumentoEnc != null
-      ? objDatosCliente.tipoDocumentoEnc
-      : this.tipoDocumentoEnc;
-    this.numeroDocumentoEnc = objDatosCliente.numeroDocumentoEnc != null
-      ? objDatosCliente.numeroDocumentoEnc
-      : this.numeroDocumentoEnc;
+    if (objDatosCliente.tipoDocumentoEnc != null) {
+      this.tipoDocumentoEnc = objDatosCliente.tipoDocumentoEnc;
+    }
+    if (objDatosCliente.numeroDocumentoEnc != null) {
+      this.numeroDocumentoEnc = objDatosCliente.numeroDocumentoEnc;
+    }
     this.persistDocumentoEnc();
     this.idCuenta = objDatosCliente.idCuenta;
     this.idRecibo = objDatosCliente.idRecibo;
