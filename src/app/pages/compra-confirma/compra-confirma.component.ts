@@ -713,12 +713,10 @@ export class CompraConfirmaComponent implements OnInit {
   }
 
   esConstanciaTarjeta(): boolean {
-    const exito = this.servicioCompartidoExito || {};
+  const tipo = this.servicioCompartidoExito.tipoMetodoPago;
 
-    const tipo = exito.tipoMetodoPago;
-
-    return (tipo == 3 || exito.esCompraMP === true);
-  }
+  return (tipo == 3 || this.servicioCompartidoExito.esCompraMP === true);
+}
 
   private formatearFechaRecibo(fecha: any): string {
     if (fecha == null || fecha === '') {
