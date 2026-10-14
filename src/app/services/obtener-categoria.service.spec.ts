@@ -388,28 +388,29 @@ describe('ObtenerCategoriaService', () => {
   });
 
   it('debe marcar errorService en true cuando ocurre un error procesando la respuesta', (done) => {
-    wcmService.whitelistConfig = null;
+    spyOn(
+      methodsService,
+      'converToArray'
+    ).and.throwError('Error intencional procesando categorias');
 
-    const respuesta = buildRespuestaExitosa([
-      buildCategoria('1')
-    ]);
+    const respuesta = buildRespuestaExitosa([buildCategoria('1')]);
 
     service.obtenerCategoria(() => {
-      expect(
-        service.obtenerCategoriaResponse.idRespuesta
-      ).toBe('0');
+      expect(service.obtenerCategoriaResponse.idRespuesta).toBe('0');
+
+      expect(service.obtenerCategoriaResponse.errorService).toBeTrue();
 
       expect(
-        service.obtenerCategoriaResponse.errorService
-      ).toBeTrue();
+        service.obtenerCategoriaResponse
+          .listaProductosCompra
+      ).toEqual([]);
 
       done();
     });
 
-    const req = httpMock.expectOne(
-      environment.urlComprasyPAgosWef
-        .obtenerCategoria
-    );
+    const req = httpMock.expectOne(environment.urlComprasyPAgosWef.obtenerCategoria);
+
+    expect(req.request.method).toBe('GET');
 
     req.flush(respuesta);
   });
