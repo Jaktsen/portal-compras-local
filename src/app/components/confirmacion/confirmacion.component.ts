@@ -981,13 +981,11 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     try {
       const contentWindow = iframe.contentWindow;
 
-      const doc =
-        iframe.contentDocument ||
-        (
-          contentWindow
-            ? contentWindow.document
-            : null
-        );
+      let doc = iframe.contentDocument;
+
+      if (!doc && contentWindow) {
+        doc = contentWindow.document;
+      }
 
       if (!doc) {
         return;
@@ -995,9 +993,14 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
 
       const hijos = doc.querySelectorAll<HTMLIFrameElement>('iframe');
 
-      for (let i = 0; i < hijos.length; i++) {
-        this.intentarInterceptarCallbackIframe(hijos[i], depth + 1);
-      }
+      hijos.forEach(
+        (hijo: HTMLIFrameElement) => {
+          this.intentarInterceptarCallbackIframe(
+            hijo,
+            depth + 1
+          );
+        }
+      );
     } catch (e) { }
   }
 
@@ -1061,14 +1064,27 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   }
 
   private respuestaListaParaCerrar(body: any): boolean {
-    const audit = (body && body.responseAudit) || {};
-    const data = body && body.responseData;
-    const tieneDatos = !!(data && (data.respuestaPasarela != null || data.respuestaNotificacion != null));
-    if (tieneDatos) {
-      return true;
+    const bodySeguro = body || {};
+    const audit = bodySeguro.responseAudit || {};
+    const data = bodySeguro.responseData;
+
+    if (data) {
+      const tienePasarela = data.respuestaPasarela != null;
+
+      const tieneNotificacion = data.respuestaNotificacion != null;
+
+      if (tienePasarela || tieneNotificacion) {
+        return true;
+      }
     }
+
     const msg = String(audit.mensajeRespuesta || '').toLowerCase();
-    return msg.indexOf('anular') !== -1 || msg.indexOf('error') !== -1 || msg.indexOf('rechaz') !== -1;
+
+    return (
+      msg.indexOf('anular') !== -1 ||
+      msg.indexOf('error') !== -1 ||
+      msg.indexOf('rechaz') !== -1
+    );
   }
 
   private leerContenidoIframeMotor(iframe: HTMLIFrameElement | null): {href: string; text: string;} | null {
@@ -1079,26 +1095,39 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     try {
       const win = iframe.contentWindow;
 
-      const doc = iframe.contentDocument || (win && win.document);
+      let doc = iframe.contentDocument;
+
+      if (!doc && win) {
+        doc = win.document;
+      }
 
       if (!doc) {
         return null;
       }
 
-      const href = (win && win.location && win.location.href) || '';
+      let href = '';
+
+      if (win) {
+        const location = win.location;
+
+        if (location) {
+          href = location.href || '';
+        }
+      }
 
       const scriptNode = doc.getElementById('mp-callback');
 
-      const scriptText = scriptNode && (scriptNode.textContent || scriptNode.innerHTML);
+      let scriptText = '';
 
-      const bodyText =
-        (
-          doc.body &&
-          (
-            doc.body.innerText ||
-            doc.body.textContent
-          )
-        ) || '';
+      if (scriptNode) {
+        scriptText = scriptNode.textContent || scriptNode.innerHTML || '';
+      }
+
+      let bodyText = '';
+
+      if (doc.body) {
+        bodyText = doc.body.innerText || doc.body.textContent || '';
+      }
 
       const text = String(scriptText || bodyText || '');
 
