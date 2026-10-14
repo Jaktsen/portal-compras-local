@@ -41,10 +41,8 @@ describe('CallbackPagoComponent', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    try {
-      localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
-    } catch (e) { }
-
+    localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
+    
     routerMock = jasmine.createSpyObj('Router', ['navigate']);
     routeMock = {
       queryParams: of({})
@@ -68,9 +66,7 @@ describe('CallbackPagoComponent', () => {
 
   afterEach(() => {
     sessionStorage.clear();
-    try {
-      localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
-    } catch (e) { }
+    localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
   });
 
   it('debe crear el componente', () => {

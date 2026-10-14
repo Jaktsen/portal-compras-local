@@ -162,6 +162,66 @@ describe('ServicioCompartidoService', () => {
     ).toBe('NUMERO_ANTERIOR');
   });
 
+  it('actualizarDatos debe conservar documentos cifrados anteriores cuando recibe undefined', () => {
+    service.tipoDocumentoEnc = 'TIPO_ANTERIOR';
+    service.numeroDocumentoEnc = 'NUMERO_ANTERIOR';
+
+    service.actualizarDatos(buildDatosCliente({
+      tipoDocumentoEnc: undefined,
+      numeroDocumentoEnc: undefined
+    }));
+
+    expect(service.tipoDocumentoEnc).toBe(
+      'TIPO_ANTERIOR'
+    );
+
+    expect(service.numeroDocumentoEnc).toBe(
+      'NUMERO_ANTERIOR'
+    );
+
+    expect(
+      sessionStorage.getItem(
+        Constantes.TIPO_DOCUMENTO_ENC
+      )
+    ).toBe('TIPO_ANTERIOR');
+
+    expect(
+      sessionStorage.getItem(
+        Constantes.NUMERO_DOCUMENTO_ENC
+      )
+    ).toBe('NUMERO_ANTERIOR');
+  });
+
+  it('actualizarDatos debe permitir limpiar documentos cifrados con cadena vacia', () => {
+    service.tipoDocumentoEnc = 'TIPO_ANTERIOR';
+    service.numeroDocumentoEnc = 'NUMERO_ANTERIOR';
+
+    service.actualizarDatos(buildDatosCliente({
+      tipoDocumentoEnc: '',
+      numeroDocumentoEnc: ''
+    }));
+
+    expect(service.tipoDocumentoEnc).toBe(
+      Constantes.EMPTY_STRING
+    );
+
+    expect(service.numeroDocumentoEnc).toBe(
+      Constantes.EMPTY_STRING
+    );
+
+    expect(
+      sessionStorage.getItem(
+        Constantes.TIPO_DOCUMENTO_ENC
+      )
+    ).toBe(Constantes.EMPTY_STRING);
+
+    expect(
+      sessionStorage.getItem(
+        Constantes.NUMERO_DOCUMENTO_ENC
+      )
+    ).toBe(Constantes.EMPTY_STRING);
+  });
+
   it('actualizarDatos debe persistir cadena vacia cuando no existen documentos cifrados', () => {
     service.tipoDocumentoEnc = '';
     service.numeroDocumentoEnc = '';
