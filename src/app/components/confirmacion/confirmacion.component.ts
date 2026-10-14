@@ -720,6 +720,18 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     }
   }
 
+  private obtenerHtmlIniciarMotorPagos(parsed: any, response: string): string {
+    if (!parsed) {
+      return response;
+    }
+
+    if (!parsed.html) {
+      return response;
+    }
+
+    return String(parsed.html);
+  }
+
   /**
    * Procesa la respuesta del endpoint /iniciar y muestra el contenido
    * en un iframe con src https (nunca srcdoc).
@@ -740,9 +752,11 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     }
 
     // Si /iniciar devuelve un JSON con error funcional,
-    // no se debe interpretar la respuesta como HTML ni abrir el iframe.
+    // no se debe interpretar la respuesta como HTML
+    // ni abrir el iframe.
     if (this.esRespuestaErrorIniciarMotorPagos(parsed)) {
       this.manejarErrorIniciarMotorPagos(parsed);
+
       return;
     }
 
@@ -750,6 +764,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       this.logSP.registrarLogSP('redirectUrl from gateway:', parsed.redirectUrl);
 
       window.location.href = parsed.redirectUrl;
+
       return;
     }
 
@@ -764,24 +779,33 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
 
     if (hostedUrl) {
       this.asignarUrlIframeMotorPagos(String(hostedUrl));
+
       this.motorPagosAbandonado = false;
       this.motorPagosCallbackProcesado = false;
       this.mostrarIframeMotorPagos = true;
+
       this.iniciarPollIframeMotorPagos();
+
       return;
     }
 
-    const html = parsed && parsed.html ? parsed.html : response;
+    const html = this.obtenerHtmlIniciarMotorPagos(parsed, response);
 
     this.abrirIframeMotorPagosConHtml(String(html || ''));
   }
 
   private esRespuestaErrorIniciarMotorPagos(response: any): boolean {
-    if (!response || !response.responseAudit) {
+    if (!response) {
       return false;
     }
 
-    const codigoRespuesta = response.responseAudit.codigoRespuesta;
+    const responseAudit = response.responseAudit;
+
+    if (!responseAudit) {
+      return false;
+    }
+
+    const codigoRespuesta = responseAudit.codigoRespuesta;
 
     if (codigoRespuesta == null || String(codigoRespuesta).trim() === '') {
       return true;
@@ -793,9 +817,11 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   }
 
   private manejarErrorIniciarMotorPagos(response: any) {
-    const audit = response && response.responseAudit ? response.responseAudit : {};
+    const responseSeguro = response || {};
 
-    const data = response && response.responseData ? response.responseData : {};
+    const audit = responseSeguro.responseAudit || {};
+
+    const data = responseSeguro.responseData || {};
 
     this.logSP.registrarLogSP(
       'Error funcional al iniciar Motor de Pagos:',
