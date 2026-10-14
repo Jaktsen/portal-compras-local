@@ -355,34 +355,28 @@ describe('ObtenerCategoriaService', () => {
     req.flush(respuesta);
   });
 
-  it('debe asignar idRespuesta null cuando response no contiene defaultServiceResponse', (done) => {
-    const respuesta = {
-      listaCategoriasDeCompra: [
-        buildCategoria('1')
-      ]
-    };
+  it('debe asignar idRespuesta null y procesar categorias cuando response no contiene defaultServiceResponse', (done) => {
+    const respuesta = {listaCategoriasDeCompra: [buildCategoria('1')]};
 
     service.obtenerCategoria(() => {
-      expect(
-        service.obtenerCategoriaResponse.idRespuesta
-      ).toBeNull();
+      expect(service.obtenerCategoriaResponse.idRespuesta).toBeNull();
+
+      expect(service.obtenerCategoriaResponse.listaProductosCompra.length).toBe(1);
 
       expect(
         service.obtenerCategoriaResponse
-          .listaProductosCompra
-      ).toEqual([]);
+          .listaProductosCompra[0]
+          .codCategoria
+      ).toBe('1');
 
-      expect(
-        service.obtenerCategoriaResponse.errorService
-      ).toBeFalse();
+      expect(service.obtenerCategoriaResponse.errorService).toBeFalse();
 
       done();
     });
 
-    const req = httpMock.expectOne(
-      environment.urlComprasyPAgosWef
-        .obtenerCategoria
-    );
+    const req = httpMock.expectOne(environment.urlComprasyPAgosWef.obtenerCategoria);
+
+    expect(req.request.method).toBe('GET');
 
     req.flush(respuesta);
   });
