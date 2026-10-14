@@ -543,14 +543,16 @@ describe('CallbackPagoComponent', () => {
     expect(sessionResult.status).toBe('ok');
   });
 
-  it('debe notificar el cierre del modal a la ventana actual', () => {
-    routeMock.queryParams = of({ nroOrden: 'ORD-CLOSE' });
+  it('debe notificar el cierre del modal a la ventana actual usando su origen', () => {
+    routeMock.queryParams = of({nroOrden: 'ORD-CLOSE'});
 
     component.ngOnInit();
 
     expect(window.postMessage).toHaveBeenCalledWith(
-      { type: 'MOTOR_PAGOS_CLOSE_MODAL' },
-      '*'
+      {
+        type: 'MOTOR_PAGOS_CLOSE_MODAL'
+      },
+      window.location.origin
     );
   });
 
