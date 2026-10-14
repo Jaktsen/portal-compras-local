@@ -587,4 +587,188 @@ describe('HomeComponent', () => {
     expect(component.flagErrorService).toBeTrue();
     expect(component.flagFijaSinPaquetes).toBeFalse();
   });
+
+  it('identificarTipoUsuario no debe consultar backend en Recargas sin msisdn', () => {
+    methodsMock.isFlowPortalRecargas.and.returnValue(true);
+    servicioCompartidoMock.msisdn = '';
+
+    component.identificarTipoUsuario();
+
+    expect(loginServiceMock.getObtenerTipoClienteNoAutenticado).not.toHaveBeenCalled();
+    expect(component.listaCategorias).toEqual([]);
+    expect(component.esRecargas).toBeTrue();
+    expect(component.activarRecargas).toBeFalse();
+  });
+
+  it('identificarTipoUsuario debe usar tipoLinea compartido cuando datosCliente no lo devuelve', () => {
+    loginServiceMock.obtenerClienteNoAutenticadoResponse = {
+      idRespuesta: '8',
+      datosCliente: {
+        tipoCliente: '1'
+      },
+      errorService: false
+    };
+    servicioCompartidoMock.tipoLinea = '2';
+
+    component.identificarTipoUsuario();
+
+    expect(component.flagFijaSinPaquetes).toBeTrue();
+    expect(component.flagErrorService).toBeFalse();
+  });
+
+  it('obtenerRecomendados debe marcar error de servicio', () => {
+    productosRecomendadosServiceMock.obtenerRecomendadosResponse = {
+      idRespuesta: null,
+      errorService: true,
+      listaProductosCompra: []
+    };
+
+    component.obtenerRecomendados();
+
+    expect(component.flagErrorService).toBeTrue();
+    expect(component.cargandoRecomendadoFlag).toBeTrue();
+  });
+
+  it('obtenerRecomendados debe dejar lista vacia para idRespuesta distinto de cero', () => {
+    productosRecomendadosServiceMock.obtenerRecomendadosResponse = {
+      idRespuesta: '9',
+      errorService: false,
+      listaProductosCompra: [
+        { idProductoDeCompra: '1' }
+      ]
+    };
+    spyOn(component, 'obtenerFavoritos');
+
+    component.obtenerRecomendados();
+
+    expect(component.listaRecomendados).toEqual([]);
+    expect(component.cargandoRecomendadoFlag).toBeFalse();
+    expect(component.obtenerFavoritos).toHaveBeenCalled();
+  });
+
+  it('obtenerCategorias debe marcar error de servicio', () => {
+    obtenerCategoriaServiceMock.obtenerCategoriaResponse = {
+      idRespuesta: null,
+      errorService: true,
+      listaProductosCompra: []
+    };
+
+    component.obtenerCategorias();
+
+    expect(component.flagErrorService).toBeTrue();
+    expect(component.cargandoCategoriaFlag).toBeFalse();
+  });
+
+  it('obtenerCategorias debe dejar lista vacia para idRespuesta distinto de cero', () => {
+    obtenerCategoriaServiceMock.obtenerCategoriaResponse = {
+      idRespuesta: '9',
+      errorService: false,
+      listaProductosCompra: [
+        { codCategoria: '4' }
+      ]
+    };
+
+    component.obtenerCategorias();
+
+    expect(component.listaCategorias).toEqual([]);
+    expect(component.cargandoCategoriaFlag).toBeTrue();
+  });
+
+  it('obtenerCreditoSaldo debe marcar error de servicio y completar el request', () => {
+    obtenerSaldoGEServiceMock.obtenerCreditoSaldoResponse = {
+      errorService: true,
+      creditoSaldo: null
+    };
+
+    component.obtenerCreditoSaldo();
+
+    expect(component.flagErrorService).toBeTrue();
+    expect(component.reqObtenerSaldo.numLinea).toBe('999999999');
+    expect(component.reqObtenerSaldo.tipoLinea).toBe('1');
+    expect(component.reqObtenerSaldo.idSesion).toBe('SESSION_TEST');
+    expect(component.reqObtenerSaldo.flagPivot).toBe('1');
+  });
+
+  it('getRequestDatosCliente debe usar valores vacios cuando faltan datos opcionales', () => {
+    servicioCompartidoMock.idSesion = null;
+    servicioCompartidoMock.codigoPlanTarifario = null;
+    servicioCompartidoMock.codigoPlanComercial = null;
+    servicioCompartidoMock.contractNumber = null;
+
+    const request = component.getRequestDatosCliente(1);
+
+    expect(request.msisdn).toBe('999999999');
+    expect(request.idSesion).toBe('');
+    expect(request.codigoPlanTarifario).toBe('');
+    expect(request.codigoPlanComercial).toBe('');
+    expect(request.contractNumber).toBe('');
+  });
+
+  it('getRequestDatosCliente debe anteponer prefijo Peru para recomendados', () => {
+    const request = component.getRequestDatosCliente(2);
+
+    expect(request.msisdn).toBe(
+      Constantes.PREFIJO_PERU + '999999999'
+    );
+    expect(methodsMock.getPontisFlag).toHaveBeenCalled();
+  });
+
+  it('obtenerFavoritos debe marcar error de servicio', () => {
+    productosFavoritosServiceMock.obtenerFavoritosResponse = {
+      idRespuesta: null,
+      errorService: true,
+      listaProductosFavoritos: []
+    };
+
+    component.obtenerFavoritos();
+
+    expect(component.flagErrorService).toBeTrue();
+    expect(component.cargandoFavoritosFlag).toBeTrue();
+  });
+
+  it('obtenerFavoritos debe dejar lista vacia para idRespuesta distinto de cero', () => {
+    productosFavoritosServiceMock.obtenerFavoritosResponse = {
+      idRespuesta: '9',
+      errorService: false,
+      listaProductosFavoritos: [
+        { idProductoDeCompra: '123' }
+      ]
+    };
+    spyOn(component, 'obtenerCategorias');
+
+    component.obtenerFavoritos();
+
+    expect(component.listaFavoritos).toEqual([]);
+    expect(component.cargandoFavoritosFlag).toBeFalse();
+    expect(component.obtenerCategorias).toHaveBeenCalled();
+  });
+
+  it('restaurarConfirmacionSiPagoFallo no debe hacer cambios si la bandera no existe', () => {
+    component.mostrarConfirma = false;
+
+    component.restaurarConfirmacionSiPagoFallo();
+
+    expect(component.mostrarConfirma).toBeFalse();
+  });
+
+  it('restaurarConfirmacionSiPagoFallo debe tolerar seleccion guardada invalida', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_VOLVER_CONFIRMA,
+      '1'
+    );
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_SELECCION,
+      '{json-invalido'
+    );
+
+    expect(() => {
+      component.restaurarConfirmacionSiPagoFallo();
+    }).not.toThrow();
+
+    expect(
+      sessionStorage.getItem(
+        Constantes.MOTOR_PAGOS_VOLVER_CONFIRMA
+      )
+    ).toBeNull();
+  });
 });

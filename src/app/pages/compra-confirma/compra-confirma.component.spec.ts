@@ -721,4 +721,274 @@ describe('CompraConfirmaComponent', () => {
     component.irDeVuelta(true);
     expect(goMock.reloadUrl).toHaveBeenCalled();
   });
+
+  it('aplicarRespuestaCallbackMotorPagos debe ignorar valores vacios, JSON invalido y payload sin estructura', () => {
+    createComponent();
+
+    component.aplicarRespuestaCallbackMotorPagos(null);
+    component.aplicarRespuestaCallbackMotorPagos('{json-invalido');
+    component.aplicarRespuestaCallbackMotorPagos({ valor: 'sin estructura motor' });
+
+    expect(component.servicioCompartidoExito.esCompraMP).toBeFalse();
+  });
+
+  it('aplicarRespuestaCallbackMotorPagos debe aceptar respuesta directa y usar idTransaccion del audit', () => {
+    createComponent();
+
+    component.aplicarRespuestaCallbackMotorPagos({
+      responseAudit: {
+        idTransaccion: 'TX-AUDIT',
+        codigoRespuesta: '0',
+        mensajeRespuesta: 'Operacion exitosa'
+      },
+      responseData: {
+        respuestaPasarela: {
+          code: '000'
+        },
+        respuestaNotificacion: {
+          numeroOperacion: 'ORD-DIRECTA',
+          emailNotificacion: 'directo@correo.com'
+        }
+      }
+    });
+
+    expect(component.servicioCompartidoExito.esCompraMP).toBeTrue();
+    expect(component.servicioCompartidoExito.esExitoMP).toBeTrue();
+    expect(component.servicioCompartidoExito.numeroOperacion).toBe('ORD-DIRECTA');
+    expect(component.servicioCompartidoExito.idTransaccionCompra).toBe('TX-AUDIT');
+    expect(component.servicioCompartidoExito.emailNotificacion).toBe('directo@correo.com');
+  });
+
+  it('aplicarRespuestaCallbackMotorPagos debe usar codigos alternativos cuando audit falla', () => {
+    createComponent();
+    component.servicioCompartidoExito.idRespuesta = '';
+
+    component.aplicarRespuestaCallbackMotorPagos({
+      responseAudit: {
+        codigoRespuesta: '6',
+        mensajeRespuesta: 'Error de pago'
+      },
+      responseData: {
+        respuestaPasarela: {
+          code: '05'
+        },
+        respuestaNotificacion: JSON.stringify({
+          defaultServiceResponse: {
+            idRespuesta: '9',
+            mensaje: 'Error funcional'
+          }
+        })
+      }
+    });
+
+    expect(component.servicioCompartidoExito.esExito).toBeFalse();
+    expect(component.servicioCompartidoExito.esExitoMP).toBeFalse();
+    expect(component.servicioCompartidoExito.idRespuesta).toBe('6');
+    expect(component.servicioCompartidoExito.mensajeBackend).toBe('Error de pago');
+  });
+
+  it('aplicarRespuestaCallbackMotorPagos debe ignorar importe no numerico', () => {
+    createComponent();
+    component.servicioCompartidoExito.precioMoneda = 'VALOR-ANTERIOR';
+
+    component.aplicarRespuestaCallbackMotorPagos({
+      responseAudit: {
+        codigoRespuesta: '0'
+      },
+      responseData: {
+        respuestaPasarela: {
+          code: '000',
+          message: 'Aprobado'
+        },
+        respuestaNotificacion: JSON.stringify({
+          numeroOperacion: 'ORD-IMPORTE',
+          importePagado: 'NO-NUMERICO'
+        })
+      }
+    });
+
+    expect(component.servicioCompartidoExito.precioMoneda).toBe('VALOR-ANTERIOR');
+  });
+
+  it('normalizarFechaMotorPagos debe aceptar fecha ISO, fecha compacta y texto sin formato', () => {
+    createComponent();
+
+    expect(
+      (component as any).normalizarFechaMotorPagos('2026-10-13T18:58:09.841-05:00')
+    ).toBe('2026-10-13 18:58:09.0');
+
+    expect(
+      (component as any).normalizarFechaMotorPagos('261013185804')
+    ).toBe('2026-10-13 18:58:04.0');
+
+    expect(
+      (component as any).normalizarFechaMotorPagos('fecha-libre')
+    ).toBe('fecha-libre');
+  });
+
+  it('sumarDiasFecha debe conservar fecha invalida y sumar fecha valida', () => {
+    createComponent();
+
+    expect(
+      (component as any).sumarDiasFecha('fecha-invalida', 5)
+    ).toBe('fecha-invalida');
+
+    expect(
+      (component as any).sumarDiasFecha('2026-10-13 18:00:00.0', 5)
+    ).toBe('2026-10-18 00:00:00.0');
+  });
+
+  it('esCodigoErrorMotorPagos debe identificar codigo cero, vacio, no numerico y distinto de cero', () => {
+    createComponent();
+
+    expect(component.esCodigoErrorMotorPagos('0')).toBeFalse();
+    expect(component.esCodigoErrorMotorPagos(' 0 ')).toBeFalse();
+    expect(component.esCodigoErrorMotorPagos('')).toBeTrue();
+    expect(component.esCodigoErrorMotorPagos('ERROR')).toBeTrue();
+    expect(component.esCodigoErrorMotorPagos('6')).toBeTrue();
+  });
+
+  it('rehidratarCompraCompartida debe ignorar ausencia y JSON invalido', () => {
+    createComponent();
+    component.servicioCompartidoExito.nombreProd = 'VALOR-INICIAL';
+
+    component.rehidratarCompraCompartida();
+    expect(component.servicioCompartidoExito.nombreProd).toBe('VALOR-INICIAL');
+
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA,
+      '{json-invalido'
+    );
+
+    expect(() => component.rehidratarCompraCompartida()).not.toThrow();
+    expect(component.servicioCompartidoExito.nombreProd).toBe('VALOR-INICIAL');
+  });
+
+  it('leerRespuestaCallbackMotorPagos debe recuperar localStorage cuando sessionStorage esta vacio', () => {
+    localStorage.setItem(
+      Constantes.MOTOR_PAGOS_CALLBACK_RESULT,
+      JSON.stringify({
+        respuestaMotor: {
+          responseAudit: {
+            codigoRespuesta: '0'
+          }
+        }
+      })
+    );
+    createComponent();
+
+    const result = (component as any).leerRespuestaCallbackMotorPagos();
+
+    expect(result.respuestaMotor.responseAudit.codigoRespuesta).toBe('0');
+  });
+
+  it('esRetornoMotorPagos debe responder false sin parametros ni callback', () => {
+    createComponent();
+    spyOn(component, 'extraerQueryString').and.returnValue(null);
+
+    expect(component.esRetornoMotorPagos()).toBeFalse();
+  });
+
+  it('esRetornoMotorPagos debe responder true cuando existe callback guardado', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_CALLBACK_RESULT,
+      JSON.stringify({
+        status: 'ok'
+      })
+    );
+    createComponent();
+    spyOn(component, 'extraerQueryString').and.returnValue(null);
+
+    expect(component.esRetornoMotorPagos()).toBeTrue();
+  });
+
+  it('formatearFechaRecibo debe devolver vacio sin fecha y fecha formateada con valor valido', () => {
+    createComponent();
+
+    expect((component as any).formatearFechaRecibo(null)).toBe('');
+    expect((component as any).formatearFechaRecibo('')).toBe('');
+    expect((component as any).formatearFechaRecibo('2026-10-13 00:00:00.0'))
+      .toContain('13');
+  });
+
+  it('esConstanciaTarjeta debe responder por tipo de metodo o compra Motor de Pagos', () => {
+    createComponent();
+
+    component.servicioCompartidoExito.tipoMetodoPago = '3';
+    component.servicioCompartidoExito.esCompraMP = false;
+    expect(component.esConstanciaTarjeta()).toBeTrue();
+
+    component.servicioCompartidoExito.tipoMetodoPago = '4';
+    component.servicioCompartidoExito.esCompraMP = true;
+    expect(component.esConstanciaTarjeta()).toBeTrue();
+
+    component.servicioCompartidoExito.esCompraMP = false;
+    expect(component.esConstanciaTarjeta()).toBeFalse();
+  });
+
+  it('tipoFechaFunc debe ocultar fechas cuando no existen', () => {
+    createComponent();
+    component.servicioCompartidoExito.fechaCompra = '';
+    component.servicioCompartidoExito.fecVigProd = '';
+
+    component.tipoFechaFunc();
+
+    expect(component.showFecha).toBeFalse();
+    expect(component.showfechaVigencia).toBeFalse();
+  });
+
+  it('puedeCategoriaFavorita debe rechazar recargas, pontis, eventos y gift cards', () => {
+    createComponent();
+
+    component.servicioCompartidoExito.idCategoria = Constantes.WPSCategoriasDeCompra.recargas;
+    expect(component.puedeCategoriaFavorita()).toBeFalse();
+
+    component.servicioCompartidoExito.idCategoria = '999';
+    component.servicioCompartidoExito.flagPontis = '1';
+    expect(component.puedeCategoriaFavorita()).toBeFalse();
+
+    component.servicioCompartidoExito.flagPontis = '0';
+    component.esEventos = true;
+    expect(component.puedeCategoriaFavorita()).toBeFalse();
+
+    component.esEventos = false;
+    component.esGiftCard = true;
+    expect(component.puedeCategoriaFavorita()).toBeFalse();
+  });
+
+  it('esFavorito debe aceptar cupo inicial y cupo disponible', () => {
+    createComponent();
+    spyOn(component, 'puedeCategoriaFavorita').and.returnValue(true);
+    sessionStorage.setItem(Constantes.allowedFavorites, '1');
+    sessionStorage.setItem(Constantes.CANT_ACTUAL_label, '0');
+    sessionStorage.setItem(Constantes.CANT_FAVORITOS_label, '5');
+
+    expect(component.esFavorito()).toBeTrue();
+
+    sessionStorage.setItem(Constantes.CANT_ACTUAL_label, '2');
+    expect(component.esFavorito()).toBeTrue();
+
+    sessionStorage.setItem(Constantes.allowedFavorites, '0');
+    expect(component.esFavorito()).toBeFalse();
+  });
+
+  it('getRequestAuto debe construir datos adicionales para eventos', () => {
+    createComponent();
+    component.esEventos = true;
+    component.emailForm.controls.mail.setValue('evento@correo.com');
+    component.servicioCompartidoExito.canjeEventosNotificacionUrl = 'https://example.com/img';
+    component.servicioCompartidoExito.canjeFechaSorteo = '2026-12-01';
+    component.servicioCompartidoExito.canjeAsuntoCorreo = 'Asunto Evento';
+    component.servicioCompartidoExito.canjeTextoNotificacionCorreo = 'Texto Evento';
+    component.servicioCompartidoExito.linkCondicionesCanje = 'https://example.com/condiciones';
+
+    const request = component.getRequestAuto();
+
+    expect(request.email).toBe('evento@correo.com');
+    expect(request.notificacionURLImage).toBe('https://example.com/img');
+    expect(request.fechaSorteoCanje).toBe('2026-12-01');
+    expect(request.asuntoCorreoCanje).toBe('Asunto Evento');
+    expect(request.textoNotificacionCorreoCanje).toBe('Texto Evento');
+    expect(request.linkCondicionesSorteo).toBe('https://example.com/condiciones');
+  });
 });
