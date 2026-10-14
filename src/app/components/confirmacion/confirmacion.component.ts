@@ -432,25 +432,14 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   }
 
   hacerCompraTC() {
-    const request = this.getrequestComprasyPagos(Constantes.WPSIndicadorRequest.value.indicadorCompraTC, '');
+    const request =
+      this.getrequestComprasyPagos(
+        Constantes.WPSIndicadorRequest.value
+          .indicadorCompraTC,
+        ''
+      );
 
-    // if (this.isExpress) {
-    //   request.flagFavorito = 'E';
-    //   this._dataLayer.gtm_Event_compra(
-    //     'compras_express_pago_exitoso',
-    //     'express'
-    //   );
-    // }
-    //
-    // if (this.isDeepLink) {
-    //   request.flagFavorito = 'D';
-    //   this._dataLayer.gtm_Event_compra(
-    //     'compras_deeplink_pago_exitoso',
-    //     'deeplink'
-    //   );
-    // }
-
-    const popupErrordData = {
+    const popupErrorData = {
       content: Constantes.WPSMensajeError.value.MOTOR_PAGOS_GENERICO_REGISTRO_INICIO,
       mainButtonBehavior: ButtonBehavior.Reload,
       title: Constantes.WPSMensajeError.value.MOTOR_PAGOS_FALLA_DEFAULT_TITLE,
@@ -459,10 +448,7 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
       imagen: null
     };
 
-    this.logSP.registrarLogSP(
-      'Inicio : hacerCompraTC - getrequestComprasyPagos',
-      request
-    );
+    this.logSP.registrarLogSP('Inicio : hacerCompraTC - getrequestComprasyPagos', request);
 
     this.servicioPago
       .regInicioTransaccionPagoTC(request)
@@ -471,315 +457,267 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
         const idRespuesta =
           response.defaultServiceResponse.idRespuesta;
 
-        this.logSP.registrarLogSP(
-          'Obteniendo respuesta idRespuestaTC: ',
-          idRespuesta
-        );
+        this.logSP.registrarLogSP('Obteniendo respuesta idRespuestaTC: ', idRespuesta);
 
-        if (parseInt(idRespuesta, 10) == 0) {
-          const inicioTransaccionTCResponse = response;
+        if (parseInt(idRespuesta, 10) !== 0) {
+          this.manejarErrorRegistroInicioMotorPagos(idRespuesta, popupErrorData);
 
-          this.logSP.registrarLogSP(
-            'inicioTransaccionTCResponseTC:',
-            inicioTransaccionTCResponse
-          );
-
-          if (!this.go.callbackUrl || this.go.callbackUrl.trim() === '') {
-            this.go.savePortalComprasMotorPagosCallbackUrl();
-          }
-
-          if (!this.go.callbackUrl || this.go.callbackUrl.trim() === '') {
-            const origin = window.location.origin;
-
-            this.go.callbackUrl = origin + environment.urlPortalBase;
-          }
-
-          const motorOrden = String(inicioTransaccionTCResponse.numeroOrden);
-
-          const tokenMotor = inicioTransaccionTCResponse.motorPagosToken || Constantes.EMPTY_STRING;
-
-          const iniciarRequest = this.buildIniciarRequest(motorOrden, tokenMotor);
-
-          console.log('[MP-Gateway] iniciarRequest:', iniciarRequest);
-
-          this.logSP.registrarLogSP('iniciarRequest:', iniciarRequest);
-
-          try {
-            this.servicioCompartidoExito.actualizarDatos(
-              {
-                numeroCompra: this.servicioCompartido.msisdn,
-                numeroOperacion: motorOrden,
-                emailNotificacion: this.servicioCompartido.emailNotificacion,
-                fechaCompra: this.getFechaCompraMotorPagos(),
-                descripcion: 'La transacción fue realizada con éxito.',
-                tiempoActualizacion: 'Inmediato'
-              },
-              this.seleccionData.productoSeleccionado,
-              this.seleccionData.categoriaSeleccionada,
-              this.seleccionData.metodoSeleccionada,
-              true,
-              this.seleccionData.giftCardPersonalizationData
-            );
-
-            this.completarDatosExitoMotorPagos(
-              motorOrden
-            );
-
-            window.sessionStorage.setItem(
-              Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA,
-              JSON.stringify(
-                this.servicioCompartidoExito
-              )
-            );
-
-            window.sessionStorage.setItem(
-              'SERVICIO_COMPARTIDO_DATA',
-              JSON.stringify(
-                this.servicioCompartido
-              )
-            );
-
-            this.guardarContextoRetornoMotorPagos();
-
-            const numeroOrden = inicioTransaccionTCResponse.numeroOrden;
-
-            const tokenId =
-              inicioTransaccionTCResponse
-                .motorPagosToken ||
-              Constantes.EMPTY_STRING;
-
-            const regFinTx =
-              this.getrequestFinTransaccion(
-                numeroOrden,
-                tokenId,
-                this.servicioCompartido
-                  .emailNotificacion
-              );
-
-            regFinTx.isPaymentEngine = tokenId;
-
-            console.log(
-              'regFinTx===>',
-              regFinTx
-            );
-
-            console.log(
-              '[PIVOT-TRACE] regFinTx.flagPivot:',
-              regFinTx.flagPivot,
-              '| JSON:',
-              JSON.stringify({
-                flagPivot: regFinTx.flagPivot
-              })
-            );
-
-            window.sessionStorage.setItem(
-              Constantes
-                .MOTOR_PAGOS_REG_FIN_TRANSACCION,
-              JSON.stringify(regFinTx)
-            );
-
-            this.logSP.registrarLogSP('reg_fin_tx:', regFinTx);
-
-            setTimeout(() => {
-              // console.log('cerrar loading');
-            }, 650);
-
-            this.mostrarLoading = false;
-
-            // Llamada al API Gateway del Motor de Pagos.
-            this.motorPagosGateway
-              .iniciar(iniciarRequest)
-              .toPromise()
-              .then((iniciarResponse: string) => {
-                this.logSP.registrarLogSP(
-                  'iniciarResponse:',
-                  iniciarResponse
-                );
-
-                this.mostrarIframeMotorPagosFromResponse(iniciarResponse);
-
-                if (this.isExpress) {
-                  request.flagFavorito = 'E';
-
-                  this._dataLayer.gtm_Event_compra_2(
-                    'compras_express_pago_exitoso',
-                    'express'
-                  );
-                }
-
-                if (this.isDeepLink) {
-                  request.flagFavorito = 'D';
-
-                  this._dataLayer.gtm_Event_compra_2(
-                    'compras_deeplink_pago_exitoso',
-                    'deeplink'
-                  );
-                }
-
-                if (
-                  this.servicioCompartido.isRecargas()
-                ) {
-                  this._dataLayer.gtm_Event_pagoSucces(
-                    'recargas_confirmacion_pago',
-                    'success'
-                  );
-                }
-              })
-              .catch((error: any) => {
-                if (
-                  this.servicioCompartido.isRecargas()
-                ) {
-                  this._dataLayer.gtm_Event_pago(
-                    'recargas_confirmacion_pago',
-                    'failure',
-                    'fallo del servidor'
-                  );
-                }
-
-                console.error(
-                  'Ocurrio error al iniciar gateway motorpagos: ',
-                  error
-                );
-
-                this.logSP.registrarLogSP(
-                  'Ocurrio error al iniciar gateway motorpagos:',
-                  error
-                );
-
-                const loaderVisa =
-                  document.getElementById(
-                    'loaderVisa'
-                  ) as HTMLElement;
-
-                if (loaderVisa) {
-                  loaderVisa.style.display = 'none';
-                }
-
-                let responseError: any = null;
-
-                try {
-                  if (
-                    error &&
-                    typeof error.error === 'string'
-                  ) {
-                    responseError = JSON.parse(
-                      error.error
-                    );
-                  } else if (
-                    error &&
-                    error.error
-                  ) {
-                    responseError = error.error;
-                  }
-                } catch (parseError) {
-                  responseError = null;
-
-                  this.logSP.registrarLogSP(
-                    'No se pudo parsear el error de /iniciar:',
-                    parseError
-                  );
-                }
-
-                /*
-                * Un 4xx o 5xx hace que Angular ingrese
-                * directamente al catch. Si el body tiene
-                * el formato funcional del Motor, se reutiliza
-                * el mismo tratamiento usado para respuestas 200.
-                */
-                if (
-                  this.esRespuestaErrorIniciarMotorPagos(
-                    responseError
-                  )
-                ) {
-                  this.manejarErrorIniciarMotorPagos(
-                    responseError
-                  );
-
-                  return;
-                }
-
-                /*
-                * Error técnico sin la estructura funcional
-                * responseAudit/responseData.
-                */
-                this.uiService.openPopup(
-                  popupErrordData
-                );
-
-                this.mostrarLoading = false;
-              });
-          } catch (error) {
-            if (
-              this.servicioCompartido.isRecargas()
-            ) {
-              this._dataLayer.gtm_Event_pago(
-                'recargas_confirmacion_pago',
-                'failure',
-                'fallo del servidor'
-              );
-            }
-
-            console.error(
-              'Ocurrio error al iniciar flujoPago de motorpagos: ',
-              error
-            );
-
-            this.logSP.registrarLogSP(
-              'Ocurrio error al iniciar flujoPago de motorpagos:',
-              error
-            );
-
-            const loaderVisa =
-              document.getElementById(
-                'loaderVisa'
-              ) as HTMLElement;
-
-            if (loaderVisa) {
-              loaderVisa.style.display = 'none';
-            }
-
-            this.uiService.openPopup(
-              popupErrordData
-            );
-
-            this.mostrarLoading = false;
-          }
-        } else {
-          this.logSP.registrarLogSP(
-            'Ocurrio error al iniciar regInicioTransaccionPagoTC de motorpagos : ',
-            idRespuesta
-          );
-
-          this.uiService.openPopup(
-            popupErrordData
-          );
-
-          this.mostrarLoading = false;
-
-          if (
-            this.servicioCompartido.isRecargas()
-          ) {
-            this._dataLayer.gtm_Event_pago(
-              'recargas_confirmacion_pago',
-              'failure',
-              'fallo del servidor'
-            );
-          }
+          return;
         }
+
+        this.logSP.registrarLogSP('inicioTransaccionTCResponseTC:', response);
+
+        this.prepararFlujoMotorPagos(response, request, popupErrorData);
       })
-      .catch((err) => {
-        this.logSP.registrarLogSP(
-          'Ocurrio error tecnico : ',
-          err
-        );
+      .catch((error: any) => {
+        this.logSP.registrarLogSP('Ocurrio error tecnico : ', error);
 
         this.indCompraExito = false;
         this.mostrarLoading = false;
 
-        this.uiService.openPopup(
-          popupErrordData
+        this.uiService.openPopup(popupErrorData);
+      });
+  }
+
+  private ocultarLoaderVisa() {
+    const loaderVisa = document.getElementById('loaderVisa');
+
+    if (loaderVisa) {
+      loaderVisa.style.display = 'none';
+    }
+  }
+
+  private obtenerRespuestaErrorIniciarMotorPagos(error: any): any {
+    const errorBody = error ? error.error : null;
+
+    if (!errorBody) {
+      return null;
+    }
+
+    if (typeof errorBody !== 'string') {
+      return errorBody;
+    }
+
+    try {
+      return JSON.parse(errorBody);
+    } catch (parseError) {
+      this.logSP.registrarLogSP(
+        'No se pudo parsear el error de /iniciar:',
+        parseError
+      );
+
+      return null;
+    }
+  }
+
+  private manejarErrorRegistroInicioMotorPagos(idRespuesta: any, popupErrorData: any) {
+    this.logSP.registrarLogSP('Ocurrio error al iniciar regInicioTransaccionPagoTC de motorpagos : ', idRespuesta);
+
+    this.uiService.openPopup(popupErrorData);
+
+    this.mostrarLoading = false;
+
+    if (this.servicioCompartido.isRecargas()) {
+      this._dataLayer.gtm_Event_pago(
+        'recargas_confirmacion_pago',
+        'failure',
+        'fallo del servidor'
+      );
+    }
+  }
+
+  private manejarErrorTecnicoIniciarMotorPagos(error: any, popupErrorData: any) {
+    if (this.servicioCompartido.isRecargas()) {
+      this._dataLayer.gtm_Event_pago(
+        'recargas_confirmacion_pago',
+        'failure',
+        'fallo del servidor'
+      );
+    }
+
+    console.error('Ocurrio error al iniciar gateway motorpagos: ', error);
+
+    this.logSP.registrarLogSP('Ocurrio error al iniciar gateway motorpagos:', error);
+
+    this.ocultarLoaderVisa();
+
+    const responseError = this.obtenerRespuestaErrorIniciarMotorPagos(error);
+
+    if (this.esRespuestaErrorIniciarMotorPagos(responseError)) {
+      this.manejarErrorIniciarMotorPagos(responseError);
+
+      return;
+    }
+
+    this.uiService.openPopup(popupErrorData);
+
+    this.mostrarLoading = false;
+  }
+
+  private manejarErrorPreparacionMotorPagos(error: any, popupErrorData: any) {
+    if (this.servicioCompartido.isRecargas()) {
+      this._dataLayer.gtm_Event_pago(
+        'recargas_confirmacion_pago',
+        'failure',
+        'fallo del servidor'
+      );
+    }
+
+    console.error('Ocurrio error al iniciar flujoPago de motorpagos: ', error);
+
+    this.logSP.registrarLogSP('Ocurrio error al iniciar flujoPago de motorpagos:', error);
+
+    this.ocultarLoaderVisa();
+
+    this.uiService.openPopup(popupErrorData);
+
+    this.mostrarLoading = false;
+  }
+
+  private ejecutarIniciarMotorPagos(iniciarRequest: any, requestCompra: any, popupErrorData: any) {
+    this.motorPagosGateway
+      .iniciar(iniciarRequest)
+      .toPromise()
+      .then((iniciarResponse: string) => {
+        this.logSP.registrarLogSP(
+          'iniciarResponse:',
+          iniciarResponse
+        );
+
+        this.mostrarIframeMotorPagosFromResponse(iniciarResponse);
+
+        if (this.isExpress) {
+          requestCompra.flagFavorito = 'E';
+
+          this._dataLayer.gtm_Event_compra_2('compras_express_pago_exitoso', 'express');
+        }
+
+        if (this.isDeepLink) {
+          requestCompra.flagFavorito = 'D';
+
+          this._dataLayer.gtm_Event_compra_2('compras_deeplink_pago_exitoso', 'deeplink');
+        }
+
+        if (this.servicioCompartido.isRecargas()) {
+          this._dataLayer.gtm_Event_pagoSucces('recargas_confirmacion_pago', 'success');
+        }
+      })
+      .catch((error: any) => {
+        this.manejarErrorTecnicoIniciarMotorPagos(
+          error,
+          popupErrorData
         );
       });
+  }
+
+  private prepararFlujoMotorPagos(inicioTransaccionTCResponse: any, requestCompra: any, popupErrorData: any) {
+    if (!this.go.callbackUrl || this.go.callbackUrl.trim() === '') {
+      this.go.savePortalComprasMotorPagosCallbackUrl();
+    }
+
+    if (!this.go.callbackUrl || this.go.callbackUrl.trim() === '') {
+      const origin = window.location.origin;
+
+      this.go.callbackUrl = origin + environment.urlPortalBase;
+    }
+
+    const motorOrden = String(inicioTransaccionTCResponse.numeroOrden);
+
+    const tokenMotor = inicioTransaccionTCResponse.motorPagosToken || Constantes.EMPTY_STRING;
+
+    const iniciarRequest = this.buildIniciarRequest(motorOrden, tokenMotor);
+
+    console.log('[MP-Gateway] iniciarRequest:', iniciarRequest);
+
+    this.logSP.registrarLogSP('iniciarRequest:', iniciarRequest);
+
+    try {
+      this.servicioCompartidoExito.actualizarDatos(
+        {
+          numeroCompra: this.servicioCompartido.msisdn,
+          numeroOperacion: motorOrden,
+          emailNotificacion: this.servicioCompartido.emailNotificacion,
+          fechaCompra: this.getFechaCompraMotorPagos(),
+          descripcion: 'La transacción fue realizada con éxito.',
+          tiempoActualizacion: 'Inmediato'
+        },
+        this.seleccionData.productoSeleccionado,
+        this.seleccionData.categoriaSeleccionada,
+        this.seleccionData.metodoSeleccionada,
+        true,
+        this.seleccionData.giftCardPersonalizationData
+      );
+
+      this.completarDatosExitoMotorPagos(motorOrden);
+
+      window.sessionStorage.setItem(
+        Constantes.MOTOR_PAGOS_COMPRA_COMPARTIDA,
+        JSON.stringify(
+          this.servicioCompartidoExito
+        )
+      );
+
+      window.sessionStorage.setItem(
+        'SERVICIO_COMPARTIDO_DATA',
+        JSON.stringify(
+          this.servicioCompartido
+        )
+      );
+
+      this.guardarContextoRetornoMotorPagos();
+
+      const numeroOrden = inicioTransaccionTCResponse.numeroOrden;
+
+      const tokenId = inicioTransaccionTCResponse.motorPagosToken || Constantes.EMPTY_STRING;
+
+      const regFinTx =
+        this.getrequestFinTransaccion(
+          numeroOrden,
+          tokenId,
+          this.servicioCompartido
+            .emailNotificacion
+        );
+
+      regFinTx.isPaymentEngine = tokenId;
+
+      console.log('regFinTx===>', regFinTx);
+
+      console.log(
+        '[PIVOT-TRACE] regFinTx.flagPivot:',
+        regFinTx.flagPivot,
+        '| JSON:',
+        JSON.stringify({
+          flagPivot: regFinTx.flagPivot
+        })
+      );
+
+      window.sessionStorage.setItem(
+        Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+        JSON.stringify(regFinTx)
+      );
+
+      this.logSP.registrarLogSP(
+        'reg_fin_tx:',
+        regFinTx
+      );
+
+      setTimeout(() => {
+        // console.log('cerrar loading');
+      }, 650);
+
+      this.mostrarLoading = false;
+
+      this.ejecutarIniciarMotorPagos(
+        iniciarRequest,
+        requestCompra,
+        popupErrorData
+      );
+    } catch (error) {
+      this.manejarErrorPreparacionMotorPagos(
+        error,
+        popupErrorData
+      );
+    }
   }
 
   /**
