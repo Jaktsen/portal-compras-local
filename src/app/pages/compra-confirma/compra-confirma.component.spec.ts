@@ -873,7 +873,7 @@ describe('CompraConfirmaComponent', () => {
       {
         emailNotificacion: 'callback@correo.com',
         ruc: '20467534026',
-        razonSocial: 'Am&amp;eacute;rica M&amp;oacute;vil Per&amp;uacute; S.A.C',
+        razonSocial: 'Am&eacute;rica M&oacute;vil Per&uacute; S.A.C',
         simboloMoneda: 'S/',
         importePagado: '11,80',
         nroDocumentoAutorizado: 'DOC-CALLBACK',
