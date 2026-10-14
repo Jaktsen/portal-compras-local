@@ -200,16 +200,9 @@ export class CompraConfirmaComponent implements OnInit {
   }
 
   aplicarRespuestaCallbackMotorPagos(response: any) {
-    if (!response) {
-      return;
-    }
+    const payload = this.obtenerPayloadCallbackMotorPagos(response);
 
-    const parsed = typeof response === 'string' ? this.parseJsonSeguro(response) : response;
-    if (!parsed) {
-      return;
-    }
-    const payload = parsed.respuestaMotor || parsed;
-    if (!payload.responseAudit && !payload.responseData) {
+    if (!payload) {
       return;
     }
 
@@ -219,83 +212,186 @@ export class CompraConfirmaComponent implements OnInit {
     const notificacion = this.parseJsonSeguro(data.respuestaNotificacion) || {};
     const defaultResp = notificacion.defaultServiceResponse || {};
 
+    this.aplicarIdentificacionCallbackMotorPagos(audit, notificacion);
+
+    this.aplicarEstadoCallbackMotorPagos(
+      audit,
+      pasarela,
+      notificacion,
+      defaultResp,
+      payload.responseData
+    );
+
+    this.aplicarDatosCompraCallbackMotorPagos(pasarela, notificacion);
+
+    this.aplicarVigenciaCallbackMotorPagos(notificacion);
+  }
+
+  private obtenerPayloadCallbackMotorPagos(response: any): any {
+    if (!response) {
+      return null;
+    }
+
+    let parsed = response;
+
+    if (typeof response === 'string') {
+      parsed = this.parseJsonSeguro(response);
+    }
+
+    if (!parsed) {
+      return null;
+    }
+
+    const payload = parsed.respuestaMotor || parsed;
+
+    if (!payload.responseAudit && !payload.responseData) {
+      return null;
+    }
+
+    return payload;
+  }
+
+  private aplicarIdentificacionCallbackMotorPagos(audit: any, notificacion: any) {
+    if (notificacion.numeroOperacion) {
+      this.servicioCompartidoExito.numeroOperacion = String(notificacion.numeroOperacion);
+    }
+
+    if (notificacion.idTransaccionCompra) {
+      this.servicioCompartidoExito.idTransaccionCompra = String(notificacion.idTransaccionCompra);
+
+      return;
+    }
+
+    if (audit.idTransaccion) {
+      this.servicioCompartidoExito.idTransaccionCompra = String(audit.idTransaccion);
+    }
+  }
+
+  private aplicarEstadoCallbackMotorPagos(audit: any, pasarela: any, notificacion: any, defaultResp: any, responseData: any) {
     const codigoAudit = audit.codigoRespuesta != null ? String(audit.codigoRespuesta) : '';
+
     const codigoPasarela = pasarela.code != null ? String(pasarela.code) : '';
+
     const codigoNotif = defaultResp.idRespuesta != null ? String(defaultResp.idRespuesta) : '';
+
     this.servicioCompartidoExito.esExito = this.esCodigoCero(codigoAudit);
+
     this.servicioCompartidoExito.esExitoMP = this.servicioCompartidoExito.esExito;
+
     this.servicioCompartidoExito.esCompraMP = true;
 
     if (!this.servicioCompartidoExito.esExito) {
       this.servicioCompartidoExito.idRespuesta = codigoAudit || codigoNotif || codigoPasarela;
     }
 
-    if (notificacion.numeroOperacion) {
-      this.servicioCompartidoExito.numeroOperacion = String(notificacion.numeroOperacion);
+    const mensaje =
+      pasarela.message ||
+      audit.mensajeRespuesta ||
+      defaultResp.mensaje ||
+      notificacion.descripcionResultadoOperacion;
+
+    if (mensaje) {
+      this.servicioCompartidoExito.descripcion = mensaje;
+
+      this.servicioCompartidoExito.mensajeBackend = mensaje;
     }
-    if (notificacion.idTransaccionCompra) {
-      this.servicioCompartidoExito.idTransaccionCompra = String(notificacion.idTransaccionCompra);
-    } else if (audit.idTransaccion) {
-      this.servicioCompartidoExito.idTransaccionCompra = String(audit.idTransaccion);
+
+    if (
+      this.esFalloDeCompraMotor(
+        codigoAudit,
+        mensaje,
+        responseData
+      )
+    ) {
+      this.servicioCompartidoExito.esExito = false;
+
+      this.servicioCompartidoExito.esExitoMP = false;
+
+      this.servicioCompartidoExito.idRespuesta =
+        codigoAudit ||
+        codigoNotif ||
+        codigoPasarela ||
+        this.servicioCompartidoExito.idRespuesta;
     }
+  }
+
+  private aplicarDatosCompraCallbackMotorPagos(pasarela: any, notificacion: any) {
     if (notificacion.emailNotificacion) {
       this.servicioCompartidoExito.emailNotificacion = String(notificacion.emailNotificacion);
     }
+
     if (notificacion.ruc) {
       this.servicioCompartidoExito.ruc = String(notificacion.ruc);
     }
+
     if (notificacion.razonSocial) {
       this.servicioCompartidoExito.razonSocial = this.htmlEntities(String(notificacion.razonSocial));
     }
 
-    const mensaje = pasarela.message || audit.mensajeRespuesta || defaultResp.mensaje
-      || notificacion.descripcionResultadoOperacion;
-    if (mensaje) {
-      this.servicioCompartidoExito.descripcion = mensaje;
-      this.servicioCompartidoExito.mensajeBackend = mensaje;
-    }
-    if (this.esFalloDeCompraMotor(codigoAudit, mensaje, payload.responseData)) {
-      this.servicioCompartidoExito.esExito = false;
-      this.servicioCompartidoExito.esExitoMP = false;
-      this.servicioCompartidoExito.idRespuesta = codigoAudit || codigoNotif || codigoPasarela
-        || this.servicioCompartidoExito.idRespuesta;
-    }
-
     if (notificacion.horaCompra) {
-      this.servicioCompartidoExito.fechaCompra = this.normalizarFechaMotorPagos(notificacion.horaCompra);
+      this.servicioCompartidoExito.fechaCompra =
+        this.normalizarFechaMotorPagos(
+          notificacion.horaCompra
+        );
     } else if (pasarela.fechaTransaccion) {
-      this.servicioCompartidoExito.fechaCompra = this.normalizarFechaMotorPagos(pasarela.fechaTransaccion);
+      this.servicioCompartidoExito.fechaCompra =
+        this.normalizarFechaMotorPagos(
+          pasarela.fechaTransaccion
+        );
     }
 
     if (notificacion.simboloMoneda) {
       this.servicioCompartidoExito.simboloMoneda = notificacion.simboloMoneda;
     }
+
     if (notificacion.importePagado != null && notificacion.importePagado !== '') {
       this.aplicarImporteMotorPagos(notificacion.importePagado);
     }
+
     if (notificacion.valorVenta != null && notificacion.valorVenta !== '') {
-      this.servicioCompartidoExito.valorVenta = Number(notificacion.valorVenta).toFixed(2);
+      this.servicioCompartidoExito.valorVenta =
+        Number(
+          notificacion.valorVenta
+        ).toFixed(2);
     }
+
     if (notificacion.igv != null && notificacion.igv !== '') {
-      this.servicioCompartidoExito.igv = Number(notificacion.igv).toFixed(2);
+      this.servicioCompartidoExito.igv =
+        Number(
+          notificacion.igv
+        ).toFixed(2);
     }
+
     if (notificacion.nroDocumentoAutorizado) {
       this.servicioCompartidoExito.nroDocumentoAutorizado = String(notificacion.nroDocumentoAutorizado);
     }
+
     if (notificacion.tiempoActualizacion) {
       this.servicioCompartidoExito.tiempoActualizacion = notificacion.tiempoActualizacion;
     }
-    if (notificacion.vigenciaProducto) {
-      const dias = parseInt(String(notificacion.vigenciaProducto), 10);
-      if (!isNaN(dias)) {
-        this.servicioCompartidoExito.vigencia = dias + (dias > 1 ? ' días' : ' día');
-        if (this.servicioCompartidoExito.fechaCompra) {
-          this.servicioCompartidoExito.fecVigProd = this.sumarDiasFecha(
-            this.servicioCompartidoExito.fechaCompra,
-            dias
-          );
-        }
-      }
+  }
+
+  private aplicarVigenciaCallbackMotorPagos(notificacion: any) {
+    if (!notificacion) {
+      return;
+    }
+
+    const vigenciaProducto = notificacion.vigenciaProducto;
+
+    if (!vigenciaProducto) {
+      return;
+    }
+
+    const dias = parseInt(String(vigenciaProducto), 10);
+
+    if (isNaN(dias)) {
+      return;
+    }
+
+    this.servicioCompartidoExito.vigencia = dias + (dias > 1 ? ' días' : ' día');
+
+    if (this.servicioCompartidoExito.fechaCompra) {
+      this.servicioCompartidoExito.fecVigProd = this.sumarDiasFecha(this.servicioCompartidoExito.fechaCompra, dias);
     }
   }
 
@@ -314,14 +410,30 @@ export class CompraConfirmaComponent implements OnInit {
   }
 
   private esFalloDeCompraMotor(codigo: string, mensaje: any, responseData: any): boolean {
-    const normalizado = String(codigo == null ? '' : codigo).trim();
+    let codigoSeguro: any = codigo;
+
+    if (codigoSeguro == null) {
+      codigoSeguro = '';
+    }
+
+    const normalizado = String(codigoSeguro).trim();
+
     const valor = Number(normalizado);
+
     const codigoMal = normalizado !== '' && (isNaN(valor) || valor !== 0);
+
     const msg = String(mensaje || '').toLowerCase();
+
     const mensajeError = msg.indexOf('error') !== -1 || msg.indexOf('anular') !== -1 || msg.indexOf('rechaz') !== -1;
-    const sinDatos = responseData == null
-      || (responseData.respuestaPasarela == null && responseData.respuestaNotificacion == null);
-    return codigoMal || mensajeError || sinDatos;
+
+    const sinDatos =
+      responseData == null ||
+      (
+        responseData.respuestaPasarela == null &&
+        responseData.respuestaNotificacion == null
+      );
+
+    return (codigoMal || mensajeError || sinDatos);
   }
 
   private esCodigoCero(codigo: string): boolean {
@@ -601,8 +713,11 @@ export class CompraConfirmaComponent implements OnInit {
   }
 
   esConstanciaTarjeta(): boolean {
-    const tipo = this.servicioCompartidoExito && this.servicioCompartidoExito.tipoMetodoPago;
-    return tipo == 3 || this.servicioCompartidoExito.esCompraMP === true;
+    const exito = this.servicioCompartidoExito || {};
+
+    const tipo = exito.tipoMetodoPago;
+
+    return (tipo == 3 || exito.esCompraMP === true);
   }
 
   private formatearFechaRecibo(fecha: any): string {
