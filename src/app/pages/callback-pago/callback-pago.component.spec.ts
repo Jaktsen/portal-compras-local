@@ -625,4 +625,186 @@ describe('CallbackPagoComponent', () => {
 
     expect(routerMock.navigate).toHaveBeenCalledWith(['/home']);
   });
+
+  it('completarDatosDesdeRespuestaMotor no debe modificar datos cuando no existe respuesta', () => {
+    component.nroOrden = 'ORD-QUERY';
+    component.idTransaccion = 'TX-QUERY';
+    component.codigo = '0';
+    component.mensaje = 'Mensaje query';
+
+    (component as any).completarDatosDesdeRespuestaMotor(null);
+
+    expect(component.nroOrden).toBe('ORD-QUERY');
+    expect(component.idTransaccion).toBe('TX-QUERY');
+    expect(component.codigo).toBe('0');
+    expect(component.mensaje).toBe('Mensaje query');
+  });
+
+  it('completarDatosDesdeRespuestaMotor debe completar datos desde audit y notificacion', () => {
+    (component as any).completarDatosDesdeRespuestaMotor(
+      respuestaMotorCallback
+    );
+
+    expect(component.idTransaccion).toBe(
+      '5c3d043b-84be-428a-885e-08410d8792c1'
+    );
+    expect(component.codigo).toBe('0');
+    expect(component.mensaje).toBe('Operacion Exitosa');
+    expect(component.nroOrden).toBe('9019570');
+  });
+
+  it('completarDatosDesdeRespuestaMotor debe conservar codigo vacio si audit y default no lo informan', () => {
+    (component as any).completarDatosDesdeRespuestaMotor({
+      responseAudit: {},
+      responseData: {
+        respuestaNotificacion: JSON.stringify({
+          numeroOperacion: 'ORD-SIN-CODIGO'
+        })
+      }
+    });
+
+    expect(component.codigo).toBe('');
+    expect(component.nroOrden).toBe('ORD-SIN-CODIGO');
+  });
+
+  it('obtenerRespuestaMotorDirecta debe devolver null cuando no hay respuesta directa', () => {
+    expect(
+      (component as any).obtenerRespuestaMotorDirecta(null)
+    ).toBeNull();
+  });
+
+  it('esRespuestaMotorValida debe reconocer audit o data y rechazar valores vacios', () => {
+    const validar =
+      (component as any).esRespuestaMotorValida.bind(component);
+
+    expect(validar(null)).toBeFalse();
+    expect(validar({})).toBeFalse();
+    expect(validar({ responseAudit: {} })).toBeTrue();
+    expect(validar({ responseData: {} })).toBeTrue();
+  });
+
+  it('obtenerRespuestaMotorSeparada debe devolver null sin parametros de respuesta', () => {
+    expect(
+      (component as any).obtenerRespuestaMotorSeparada(null)
+    ).toBeNull();
+
+    expect(
+      (component as any).obtenerRespuestaMotorSeparada({})
+    ).toBeNull();
+  });
+
+  it('obtenerRespuestaMotorSeparada debe conservar objetos ya parseados', () => {
+    const audit = {
+      codigoRespuesta: '0'
+    };
+    const data = {
+      respuestaPasarela: {
+        code: '000'
+      }
+    };
+
+    const resultado =
+      (component as any).obtenerRespuestaMotorSeparada({
+        responseAudit: audit,
+        responseData: data
+      });
+
+    expect(resultado.responseAudit).toBe(audit);
+    expect(resultado.responseData).toBe(data);
+  });
+
+  it('obtenerRespuestaMotorEstructurada debe devolver null sin datos estructurados', () => {
+    expect(
+      (component as any).obtenerRespuestaMotorEstructurada({})
+    ).toBeNull();
+  });
+
+  it('construirAuditDesdeParams debe usar codigo y mensaje como fallback', () => {
+    const audit =
+      (component as any).construirAuditDesdeParams({
+        idTransaccion: 'TX-FALLBACK',
+        codigo: '7',
+        mensaje: 'Mensaje fallback'
+      });
+
+    expect(audit).toEqual({
+      idTransaccion: 'TX-FALLBACK',
+      codigoRespuesta: '7',
+      mensajeRespuesta: 'Mensaje fallback'
+    });
+  });
+
+  it('redirigirCallbackEnIframe debe devolver false cuando se ejecuta en top-level', () => {
+    expect(
+      (component as any).redirigirCallbackEnIframe()
+    ).toBeFalse();
+  });
+
+  it('obtenerOrigenDestinoMensaje debe usar el origen actual sin URL de portal', () => {
+    sessionStorage.removeItem(
+      Constantes.MOTOR_PAGOS_PORTAL_URL
+    );
+
+    expect(
+      (component as any).obtenerOrigenDestinoMensaje()
+    ).toBe(window.location.origin);
+  });
+
+  it('obtenerOrigenDestinoMensaje debe extraer el origen de la URL del portal', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_PORTAL_URL,
+      'https://portal.ejemplo.pe/comprasclaro/#/inicio'
+    );
+
+    expect(
+      (component as any).obtenerOrigenDestinoMensaje()
+    ).toBe('https://portal.ejemplo.pe');
+  });
+
+  it('obtenerOrigenDestinoMensaje debe usar el origen actual para una URL invalida', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_PORTAL_URL,
+      '://url-invalida'
+    );
+
+    expect(
+      (component as any).obtenerOrigenDestinoMensaje()
+    ).toBe(window.location.origin);
+  });
+
+  it('obtenerBridgeIos debe devolver listener cuando existe el bridge iOS', () => {
+    const listener = {
+      postMessage: jasmine.createSpy('postMessage')
+    };
+
+    expect(
+      (component as any).obtenerBridgeIos({
+        webkit: {
+          messageHandlers: {
+            miclaroiOSListener: listener
+          }
+        }
+      })
+    ).toBe(listener);
+  });
+
+  it('obtenerBridgeIos debe devolver null cuando el bridge iOS esta incompleto', () => {
+    expect(
+      (component as any).obtenerBridgeIos({})
+    ).toBeNull();
+
+    expect(
+      (component as any).obtenerBridgeIos({
+        webkit: {}
+      })
+    ).toBeNull();
+
+    expect(
+      (component as any).obtenerBridgeIos({
+        webkit: {
+          messageHandlers: {}
+        }
+      })
+    ).toBeNull();
+  });
 });
