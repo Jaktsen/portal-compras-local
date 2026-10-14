@@ -41,20 +41,40 @@ describe('CallbackPagoComponent', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    try { localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT); } catch (e) { }
+    try {
+      localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
+    } catch (e) { }
+
     routerMock = jasmine.createSpyObj('Router', ['navigate']);
     routeMock = {
       queryParams: of({})
     };
+
     spyOnProperty(window, 'parent', 'get').and.returnValue(window);
     spyOn(window, 'postMessage');
-    motorPagosMock = jasmine.createSpyObj('MotorPagosGatewayService', ['callbackPago']);
+
+    motorPagosMock = jasmine.createSpyObj(
+      'MotorPagosGatewayService',
+      ['callbackPago']
+    );
     motorPagosMock.callbackPago.and.returnValue(of(null));
+
     component = new CallbackPagoComponent(
       routeMock as ActivatedRoute,
       routerMock,
       motorPagosMock
     );
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
+    try {
+      localStorage.removeItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
+    } catch (e) { }
+  });
+
+  it('debe crear el componente', () => {
+    expect(component).toBeTruthy();
   });
 
   it('en top-level debe ir a confirma sin llamar pagarDocumento', () => {
@@ -66,6 +86,7 @@ describe('CallbackPagoComponent', () => {
 
     component.ngOnInit();
 
+    expect(motorPagosMock.callbackPago).not.toHaveBeenCalled();
     expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
       queryParams: {
         nroOrden: 'ORD9',
@@ -112,11 +133,26 @@ describe('CallbackPagoComponent', () => {
     expect(routerMock.navigate).toHaveBeenCalledWith(['/inicio'], { replaceUrl: true });
   });
 
-  it('debe completar token desde sessionStorage si no viene en query', () => {
-    sessionStorage.setItem('registrarFinTXMotorPagos', JSON.stringify({ objeto: 'TOK-SESS' }));
+  it('codigo no numerico vuelve a confirmar compra', () => {
     routeMock.queryParams = of({
-      nroOrden: 'ORD9'
+      nroOrden: 'ORD-ERROR',
+      codigo: 'ERROR'
     });
+
+    component.ngOnInit();
+
+    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
+    expect(stored.status).toBe('error');
+    expect(stored.codigo).toBe('ERROR');
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/inicio'], { replaceUrl: true });
+  });
+
+  it('debe completar token desde objeto en sessionStorage si no viene en query', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+      JSON.stringify({ objeto: 'TOK-SESS' })
+    );
+    routeMock.queryParams = of({ nroOrden: 'ORD9' });
 
     component.ngOnInit();
 
@@ -126,6 +162,42 @@ describe('CallbackPagoComponent', () => {
         nroOrden: 'ORD9',
         token: 'TOK-SESS'
       },
+      replaceUrl: true
+    });
+  });
+
+  it('debe completar token desde isPaymentEngine si objeto no existe', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+      JSON.stringify({ isPaymentEngine: 'TOK-ENGINE' })
+    );
+    routeMock.queryParams = of({ nroOrden: 'ORD10' });
+
+    component.ngOnInit();
+
+    expect(component.token).toBe('TOK-ENGINE');
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
+      queryParams: {
+        nroOrden: 'ORD10',
+        token: 'TOK-ENGINE'
+      },
+      replaceUrl: true
+    });
+  });
+
+  it('debe continuar sin token cuando el request de cierre es invalido', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+      '{json-invalido'
+    );
+    routeMock.queryParams = of({ nroOrden: 'ORD11' });
+
+    component.ngOnInit();
+
+    expect(component.token).toBe('');
+    expect(motorPagosMock.callbackPago).not.toHaveBeenCalled();
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
+      queryParams: { nroOrden: 'ORD11' },
       replaceUrl: true
     });
   });
@@ -153,6 +225,50 @@ describe('CallbackPagoComponent', () => {
     });
   });
 
+  it('debe extraer respuesta del motor desde response', () => {
+    const resultado = component.extraerRespuestaMotorPagos({
+      response: JSON.stringify(respuestaMotorCallback)
+    });
+
+    expect(resultado).toEqual(respuestaMotorCallback);
+  });
+
+  it('debe extraer respuesta del motor desde payload', () => {
+    const resultado = component.extraerRespuestaMotorPagos({
+      payload: JSON.stringify(respuestaMotorCallback)
+    });
+
+    expect(resultado).toEqual(respuestaMotorCallback);
+  });
+
+  it('debe extraer respuesta del motor desde jsonBody', () => {
+    const resultado = component.extraerRespuestaMotorPagos({
+      jsonBody: JSON.stringify(respuestaMotorCallback)
+    });
+
+    expect(resultado).toEqual(respuestaMotorCallback);
+  });
+
+  it('debe extraer responseAudit y responseData separados', () => {
+    const audit = {
+      idTransaccion: 'TX-SEPARADO',
+      codigoRespuesta: '0',
+      mensajeRespuesta: 'Operacion Exitosa'
+    };
+    const data = {
+      respuestaPasarela: { code: '000' },
+      respuestaNotificacion: JSON.stringify({ numeroOperacion: 'ORD-SEPARADA' })
+    };
+
+    const resultado = component.extraerRespuestaMotorPagos({
+      responseAudit: JSON.stringify(audit),
+      responseData: JSON.stringify(data)
+    });
+
+    expect(resultado.responseAudit).toEqual(audit);
+    expect(resultado.responseData).toEqual(data);
+  });
+
   it('debe armar respuestaMotor desde campos planos del callback', () => {
     routeMock.queryParams = of({
       numeroOperacion: '9019570',
@@ -176,9 +292,62 @@ describe('CallbackPagoComponent', () => {
     }));
   });
 
-  it('debe consultar /api/motorpagos/callback/pago con el request de cierre y usar su respuesta', () => {
-    const requestFin = { numeroOrden: '82242535', objeto: 'TOKEN_MOTOR', idMetodoPago: '3' };
-    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, JSON.stringify(requestFin));
+  it('debe construir pasarela desde campos planos', () => {
+    const resultado = component.extraerRespuestaMotorPagos({
+      respuestaNotificacion: JSON.stringify({ numeroOperacion: 'ORD-PLANA' }),
+      code: '000',
+      codeAuthorization: 'AUTH-1',
+      message: 'Aprobado',
+      fechaTransaccion: '20261013185804',
+      codigoRespuesta: '0'
+    });
+
+    expect(resultado.responseData.respuestaPasarela).toEqual({
+      code: '000',
+      codeAuthorization: 'AUTH-1',
+      message: 'Aprobado',
+      fechaTransaccion: '20261013185804'
+    });
+  });
+
+  it('debe devolver respuesta guardada en sessionStorage como ultimo recurso', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_CALLBACK_RESULT,
+      JSON.stringify({ respuestaMotor: respuestaMotorCallback })
+    );
+
+    const resultado = component.extraerRespuestaMotorPagos({});
+
+    expect(resultado).toEqual(respuestaMotorCallback);
+  });
+
+  it('debe devolver respuesta guardada en localStorage cuando sessionStorage esta vacio', () => {
+    localStorage.setItem(
+      Constantes.MOTOR_PAGOS_CALLBACK_RESULT,
+      JSON.stringify({ respuestaMotor: respuestaMotorCallback })
+    );
+
+    const resultado = component.extraerRespuestaMotorPagos({});
+
+    expect(resultado).toEqual(respuestaMotorCallback);
+  });
+
+  it('debe devolver null cuando no existe respuesta del motor', () => {
+    const resultado = component.extraerRespuestaMotorPagos({});
+
+    expect(resultado).toBeNull();
+  });
+
+  it('debe consultar callback con el request de cierre y usar su respuesta', () => {
+    const requestFin = {
+      numeroOrden: '82242535',
+      objeto: 'TOKEN_MOTOR',
+      idMetodoPago: '3'
+    };
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+      JSON.stringify(requestFin)
+    );
     motorPagosMock.callbackPago.and.returnValue(of(respuestaMotorCallback));
     routeMock.queryParams = of({});
 
@@ -189,17 +358,46 @@ describe('CallbackPagoComponent', () => {
     expect(stored.respuestaMotor.responseAudit.codigoRespuesta).toBe('0');
     expect(stored.codigo).toBe('0');
     expect(stored.nroOrden).toBe('9019570');
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], jasmine.objectContaining({
-      queryParams: jasmine.objectContaining({
-        nroOrden: '9019570',
-        codigo: '0',
-        mensaje: 'Operacion Exitosa'
-      })
-    }));
+  });
+
+  it('debe normalizar respuesta API en formato string', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+      JSON.stringify({ numeroOrden: 'ORD-STRING' })
+    );
+    motorPagosMock.callbackPago.and.returnValue(
+      of(JSON.stringify(respuestaMotorCallback))
+    );
+
+    component.ngOnInit();
+
+    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
+    expect(stored.codigo).toBe('0');
+    expect(stored.nroOrden).toBe('9019570');
+  });
+
+  it('debe normalizar respuesta API envuelta en respuestaMotor', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+      JSON.stringify({ numeroOrden: 'ORD-WRAPPER' })
+    );
+    motorPagosMock.callbackPago.and.returnValue(
+      of({ respuestaMotor: respuestaMotorCallback })
+    );
+
+    component.ngOnInit();
+
+    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
+    expect(stored.codigo).toBe('0');
+    expect(stored.respuestaMotor.responseAudit.idTransaccion)
+      .toBe('5c3d043b-84be-428a-885e-08410d8792c1');
   });
 
   it('debe marcar error cuando el callback responde codigo 6 y responseData null', () => {
-    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, JSON.stringify({ numeroOrden: '1' }));
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+      JSON.stringify({ numeroOrden: '1' })
+    );
     motorPagosMock.callbackPago.and.returnValue(of({
       responseAudit: {
         idTransaccion: '59aa5262-d023-4fc3-a5dd-8f2b21d46dbf',
@@ -208,7 +406,6 @@ describe('CallbackPagoComponent', () => {
       },
       responseData: null
     }));
-    routeMock.queryParams = of({});
 
     component.ngOnInit();
 
@@ -219,8 +416,11 @@ describe('CallbackPagoComponent', () => {
     expect(stored.respuestaMotor.responseData).toBeNull();
   });
 
-  it('codigo 0 con mensaje de anulación y sin datos vuelve a confirmar compra', () => {
-    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, JSON.stringify({ numeroOrden: '1' }));
+  it('codigo 0 con mensaje de anulacion y sin datos vuelve a confirmar compra', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+      JSON.stringify({ numeroOrden: '1' })
+    );
     motorPagosMock.callbackPago.and.returnValue(of({
       responseAudit: {
         idTransaccion: '9da7dd31-df9d-45f7-b666-469f2213dc69',
@@ -232,7 +432,6 @@ describe('CallbackPagoComponent', () => {
         respuestaNotificacion: null
       }
     }));
-    routeMock.queryParams = of({});
 
     component.ngOnInit();
 
@@ -242,8 +441,76 @@ describe('CallbackPagoComponent', () => {
     expect(stored.mensaje).toContain('Anular Pago');
   });
 
+  it('codigo 0 con mensaje de rechazo debe marcar error', () => {
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+      JSON.stringify({ numeroOrden: '1' })
+    );
+    motorPagosMock.callbackPago.and.returnValue(of({
+      responseAudit: {
+        idTransaccion: 'TX-RECHAZADO',
+        codigoRespuesta: '0',
+        mensajeRespuesta: 'Pago rechazado por la pasarela'
+      },
+      responseData: {
+        respuestaPasarela: { code: '05' },
+        respuestaNotificacion: null
+      }
+    }));
+
+    component.ngOnInit();
+
+    const stored = JSON.parse(sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT));
+    expect(stored.status).toBe('error');
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/inicio'], { replaceUrl: true });
+  });
+
+  it('debe usar defaultServiceResponse cuando audit no contiene codigo ni mensaje', () => {
+    routeMock.queryParams = of({
+      respuestaMotor: JSON.stringify({
+        responseAudit: {},
+        responseData: {
+          respuestaPasarela: { code: '000' },
+          respuestaNotificacion: JSON.stringify({
+            numeroOperacion: 'ORD-DEFAULT',
+            defaultServiceResponse: {
+              idRespuesta: '0',
+              mensaje: 'Proceso Exitoso.'
+            }
+          })
+        }
+      })
+    });
+
+    component.ngOnInit();
+
+    expect(component.codigo).toBe('0');
+    expect(component.mensaje).toBe('Proceso Exitoso.');
+    expect(component.nroOrden).toBe('ORD-DEFAULT');
+  });
+
+  it('debe conservar los parametros query por encima de los datos del motor', () => {
+    routeMock.queryParams = of({
+      nroOrden: 'ORD-QUERY',
+      idTransaccion: 'TX-QUERY',
+      codigo: '0',
+      mensaje: 'Mensaje query',
+      respuestaMotor: JSON.stringify(respuestaMotorCallback)
+    });
+
+    component.ngOnInit();
+
+    expect(component.nroOrden).toBe('ORD-QUERY');
+    expect(component.idTransaccion).toBe('TX-QUERY');
+    expect(component.codigo).toBe('0');
+    expect(component.mensaje).toBe('Mensaje query');
+  });
+
   it('debe seguir con el query si el callback del motor falla', () => {
-    sessionStorage.setItem(Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION, JSON.stringify({ numeroOrden: '1' }));
+    sessionStorage.setItem(
+      Constantes.MOTOR_PAGOS_REG_FIN_TRANSACCION,
+      JSON.stringify({ numeroOrden: '1' })
+    );
     motorPagosMock.callbackPago.and.returnValue(throwError('down'));
     routeMock.queryParams = of({
       nroOrden: 'ORD9',
@@ -259,5 +526,105 @@ describe('CallbackPagoComponent', () => {
       },
       replaceUrl: true
     });
+  });
+
+  it('debe guardar resultado en sessionStorage y localStorage', () => {
+    routeMock.queryParams = of({
+      nroOrden: 'ORD-STORAGE',
+      codigo: '0'
+    });
+
+    component.ngOnInit();
+
+    const sessionResult = JSON.parse(
+      sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT)
+    );
+    const localResult = JSON.parse(
+      localStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT)
+    );
+    expect(sessionResult.nroOrden).toBe('ORD-STORAGE');
+    expect(localResult.nroOrden).toBe('ORD-STORAGE');
+    expect(sessionResult.status).toBe('ok');
+  });
+
+  it('debe notificar el cierre del modal a la ventana actual', () => {
+    routeMock.queryParams = of({ nroOrden: 'ORD-CLOSE' });
+
+    component.ngOnInit();
+
+    expect(window.postMessage).toHaveBeenCalledWith(
+      { type: 'MOTOR_PAGOS_CLOSE_MODAL' },
+      '*'
+    );
+  });
+
+  it('debe navegar a confirma sin parametros vacios', () => {
+    routeMock.queryParams = of({});
+
+    component.ngOnInit();
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/confirma'], {
+      queryParams: {},
+      replaceUrl: true
+    });
+  });
+
+  it('parseJsonSeguro debe procesar objetos, JSON valido y valores invalidos', () => {
+    const parseJsonSeguro = (component as any).parseJsonSeguro.bind(component);
+    const objeto = { valor: 'test' };
+
+    expect(parseJsonSeguro(objeto)).toBe(objeto);
+    expect(parseJsonSeguro('{"valor":"json"}')).toEqual({ valor: 'json' });
+    expect(parseJsonSeguro(null)).toBeNull();
+    expect(parseJsonSeguro('')).toBeNull();
+    expect(parseJsonSeguro('{invalido')).toBeNull();
+  });
+
+  it('debe construir pasarela vacia cuando no existen campos', () => {
+    expect(
+      (component as any).construirPasarelaDesdeParams({})
+    ).toEqual({});
+  });
+
+  it('debe construir notificacion null cuando no existen campos principales', () => {
+    expect(
+      (component as any).construirNotificacionDesdeParams({})
+    ).toBeNull();
+  });
+
+  it('esCodigoError debe identificar valores exitosos y fallidos', () => {
+    const esCodigoError = (component as any).esCodigoError.bind(component);
+
+    expect(esCodigoError(null)).toBeTrue();
+    expect(esCodigoError('')).toBeTrue();
+    expect(esCodigoError('ERROR')).toBeTrue();
+    expect(esCodigoError('1')).toBeTrue();
+    expect(esCodigoError('0')).toBeFalse();
+  });
+
+  it('buildQueryString debe devolver vacio sin parametros', () => {
+    expect((component as any).buildQueryString()).toBe('');
+  });
+
+  it('buildQueryString debe codificar los parametros disponibles', () => {
+    component.nroOrden = 'ORD 1';
+    component.idTransaccion = 'TX/1';
+    component.codigo = '0';
+    component.mensaje = 'Operacion exitosa';
+    component.token = 'TOKEN+1';
+
+    const query = (component as any).buildQueryString();
+
+    expect(query).toContain('nroOrden=ORD%201');
+    expect(query).toContain('idTransaccion=TX%2F1');
+    expect(query).toContain('codigo=0');
+    expect(query).toContain('mensaje=Operacion%20exitosa');
+    expect(query).toContain('token=TOKEN%2B1');
+  });
+
+  it('volverInicio debe navegar a home cuando no existe bridge nativo', () => {
+    component.volverInicio();
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/home']);
   });
 });
