@@ -20,9 +20,9 @@ export class CallbackPagoComponent implements OnInit {
   token = '';
 
   constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private motorPagosGateway: MotorPagosGatewayService
+  private readonly route: ActivatedRoute,
+  private readonly router: Router,
+  private readonly motorPagosGateway: MotorPagosGatewayService
   ) { }
 
   ngOnInit() {
@@ -41,85 +41,134 @@ export class CallbackPagoComponent implements OnInit {
   }
 
   private cerrarFlujo(params: any, apiResponse: any) {
-      const merged = this.mezclarParametros(params);
-      this.nroOrden = merged.nroOrden;
-      this.idTransaccion = merged.idTransaccion;
-      this.codigo = merged.codigo;
-      this.mensaje = merged.mensaje;
-      this.token = merged.token || this.recuperarTokenSesion();
+    const merged = this.mezclarParametros(params);
+    this.nroOrden = merged.nroOrden;
+    this.idTransaccion = merged.idTransaccion;
+    this.codigo = merged.codigo;
+    this.mensaje = merged.mensaje;
+    this.token = merged.token || this.recuperarTokenSesion();
+    const respuestaMotor = this.normalizarRespuestaApi(apiResponse) || this.extraerRespuestaMotorPagos(params);
 
-      const respuestaMotor = this.normalizarRespuestaApi(apiResponse) || this.extraerRespuestaMotorPagos(params);
-      if (respuestaMotor) {
-        const audit = respuestaMotor.responseAudit || {};
-        const notificacion = this.parseJsonSeguro(
-          respuestaMotor.responseData && respuestaMotor.responseData.respuestaNotificacion
+    if (respuestaMotor) {
+      const audit = respuestaMotor.responseAudit || {};
+      const responseData = respuestaMotor.responseData || {};
+
+      const notificacion =
+        this.parseJsonSeguro(
+          responseData.respuestaNotificacion
         ) || {};
-        const defaultResp = notificacion.defaultServiceResponse || {};
-        if (!this.idTransaccion && audit.idTransaccion) {
-          this.idTransaccion = String(audit.idTransaccion);
+
+      const defaultResp = notificacion.defaultServiceResponse || {};
+
+      if (!this.idTransaccion && audit.idTransaccion) {
+        this.idTransaccion = String(audit.idTransaccion);
+      }
+
+      if (!this.codigo) {
+        let codigoRespuesta = audit.codigoRespuesta;
+
+        if (codigoRespuesta == null) {
+          codigoRespuesta = defaultResp.idRespuesta;
         }
-        if (!this.codigo && (audit.codigoRespuesta != null || defaultResp.idRespuesta != null)) {
-          this.codigo = String(audit.codigoRespuesta != null ? audit.codigoRespuesta : defaultResp.idRespuesta);
-        }
-        if (!this.mensaje && (audit.mensajeRespuesta || defaultResp.mensaje)) {
-          this.mensaje = String(audit.mensajeRespuesta || defaultResp.mensaje);
-        }
-        if (!this.nroOrden && notificacion.numeroOperacion) {
-          this.nroOrden = String(notificacion.numeroOperacion);
+
+        if (codigoRespuesta != null) {
+          this.codigo = String(codigoRespuesta);
         }
       }
 
-      const respuestaGuardada = respuestaMotor || this.leerRespuestaMotorGuardada();
-      const fallo = this.esFalloExplicito(this.codigo, this.mensaje, respuestaGuardada);
-      const resultado = {
-        status: fallo ? 'error' : 'ok',
-        nroOrden: this.nroOrden,
-        idTransaccion: this.idTransaccion,
-        codigo: this.codigo,
-        mensaje: this.mensaje,
-        token: this.token,
-        respuestaMotor: respuestaGuardada
-      };
-      this.guardarResultadoCallback(resultado);
-
-      this.cerrarModalWebview();
-
-      const isIframe = window.parent && window.parent !== window;
-      if (isIframe) {
-        try {
-          const dest = this.buildParentCallbackUrl();
-          window.parent.location.replace(dest);
-          return;
-        } catch (e) {
-          try {
-            window.parent.location.hash = '#/callback-pago' + this.buildQueryString();
-            return;
-          } catch (ignored) { }
-        }
+      if (!this.mensaje && (audit.mensajeRespuesta || defaultResp.mensaje)) {
+        this.mensaje = String(audit.mensajeRespuesta || defaultResp.mensaje);
       }
 
-      if (fallo) {
-        this.volverAConfirmarCompra();
+      if (!this.nroOrden && notificacion.numeroOperacion) {
+        this.nroOrden = String(notificacion.numeroOperacion);
+      }
+    }
+
+    const respuestaGuardada = respuestaMotor || this.leerRespuestaMotorGuardada();
+
+    const fallo =
+      this.esFalloExplicito(
+        this.codigo,
+        this.mensaje,
+        respuestaGuardada
+      );
+
+    const resultado = {
+      status: fallo ? 'error' : 'ok',
+      nroOrden: this.nroOrden,
+      idTransaccion: this.idTransaccion,
+      codigo: this.codigo,
+      mensaje: this.mensaje,
+      token: this.token,
+      respuestaMotor: respuestaGuardada
+    };
+
+    this.guardarResultadoCallback(resultado);
+
+    this.cerrarModalWebview();
+
+    const isIframe = window.parent && window.parent !== window;
+
+    if (isIframe) {
+      try {
+        const dest = this.buildParentCallbackUrl();
+
+        window.parent.location.replace(dest);
+
         return;
-      }
+      } catch (e) {
+        try {
+          window.parent.location.hash = '#/callback-pago' + this.buildQueryString();
 
-      this.irAConfirma();
+          return;
+        } catch (ignored) { }
+      }
+    }
+
+    if (fallo) {
+      this.volverAConfirmarCompra();
+      return;
+    }
+
+    this.irAConfirma();
   }
 
   private esFalloExplicito(codigo: string, mensaje: string, respuestaMotor: any): boolean {
-    const normalizado = String(codigo == null ? '' : codigo).trim();
+    let codigoSeguro: any = codigo;
+
+    if (codigoSeguro == null) {
+      codigoSeguro = '';
+    }
+
+    const normalizado = String(codigoSeguro).trim();
     const valor = Number(normalizado);
+
     if (normalizado !== '' && (isNaN(valor) || valor !== 0)) {
       return true;
     }
-    if (!respuestaMotor || (!respuestaMotor.responseAudit && !respuestaMotor.responseData)) {
+
+    if (!respuestaMotor) {
       return false;
     }
-    const msg = String(mensaje || (respuestaMotor.responseAudit && respuestaMotor.responseAudit.mensajeRespuesta) || '').toLowerCase();
-    const mensajeError = msg.indexOf('error') !== -1 || msg.indexOf('anular') !== -1 || msg.indexOf('rechaz') !== -1;
+
+    const audit = respuestaMotor.responseAudit || {};
+
     const data = respuestaMotor.responseData;
+
+    if (!respuestaMotor.responseAudit && !data) {
+      return false;
+    }
+
+    const mensajeRespuesta = audit.mensajeRespuesta || '';
+
+    const msg = String(mensaje || mensajeRespuesta).toLowerCase();
+
+    const mensajeError = msg.indexOf('error') !== -1 || msg.indexOf('anular') !== -1 || msg.indexOf('rechaz') !== -1;
+
     const sinDatos = data == null || (data.respuestaPasarela == null && data.respuestaNotificacion == null);
-    return mensajeError || sinDatos;
+
+    return (mensajeError || sinDatos);
   }
 
   private volverAConfirmarCompra() {
@@ -292,6 +341,7 @@ export class CallbackPagoComponent implements OnInit {
 
   private leerRespuestaMotorGuardada(): any {
     let raw = window.sessionStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
+
     if (!raw) {
       try {
         raw = localStorage.getItem(Constantes.MOTOR_PAGOS_CALLBACK_RESULT);
@@ -299,27 +349,53 @@ export class CallbackPagoComponent implements OnInit {
         raw = null;
       }
     }
+
     const parsed = this.parseJsonSeguro(raw);
-    return parsed && parsed.respuestaMotor ? parsed.respuestaMotor : parsed;
+
+    if (!parsed) {
+      return parsed;
+    }
+
+    if (parsed.respuestaMotor) {
+      return parsed.respuestaMotor;
+    }
+
+    return parsed;
   }
 
   private leerParametro(params: any, name: string): string {
-    if (params && params[name] != null && String(params[name]) !== '') {
-      return String(params[name]);
+    if (!params) {
+      return this.leerDeUrl(name);
     }
-    return this.leerDeUrl(name);
+
+    const value = params[name];
+
+    if (value == null || String(value) === '') {
+      return this.leerDeUrl(name);
+    }
+
+    return String(value);
   }
 
   private leerDeUrl(name: string): string {
     const href = window.location.href || '';
+
     const results = new RegExp('[?&]' + name + '=([^&#]*)').exec(href);
-    if (!results || results[1] == null) {
+
+    if (!results) {
       return '';
     }
+
+    const value = results[1];
+
+    if (value == null) {
+      return '';
+    }
+
     try {
-      return decodeURIComponent(results[1].replace(/\+/g, ' '));
+      return decodeURIComponent(value.replace(/\+/g, ' '));
     } catch (e) {
-      return results[1];
+      return value;
     }
   }
 
@@ -336,13 +412,48 @@ export class CallbackPagoComponent implements OnInit {
     }
   }
 
+  private obtenerOrigenDestinoMensaje(): string {
+    let portalUrl = '';
+
+    try {portalUrl = window.sessionStorage.getItem(Constantes.MOTOR_PAGOS_PORTAL_URL) || '';
+    } catch (e) {
+      portalUrl = '';
+    }
+
+    if (portalUrl) {
+      try {
+        return new URL(
+          portalUrl
+        ).origin;
+      } catch (e) {
+        return window.location.origin;
+      }
+    }
+
+    return window.location.origin;
+  }
+
+
   private cerrarModalWebview() {
+    const targetOrigin = this.obtenerOrigenDestinoMensaje();
+
     try {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'MOTOR_PAGOS_CLOSE_MODAL' }, '*');
+        window.parent.postMessage(
+          {
+            type: 'MOTOR_PAGOS_CLOSE_MODAL'
+          },
+          targetOrigin
+        );
       }
     } catch (e) { }
-    window.postMessage({ type: 'MOTOR_PAGOS_CLOSE_MODAL' }, '*');
+
+    window.postMessage(
+      {
+        type: 'MOTOR_PAGOS_CLOSE_MODAL'
+      },
+      window.location.origin
+    );
   }
 
   private esCodigoError(codigo: string): boolean {
@@ -374,17 +485,41 @@ export class CallbackPagoComponent implements OnInit {
     return '?' + keys.map(k => encodeURIComponent(k) + '=' + encodeURIComponent(p[k])).join('&');
   }
 
+  private obtenerBridgeIos(w: any): any {
+    if (typeof w.webkit === 'undefined') {
+      return null;
+    }
+
+    const webkit = w.webkit;
+
+    const messageHandlers = webkit.messageHandlers;
+
+    if (!messageHandlers) {
+      return null;
+    }
+
+    const listener = messageHandlers.miclaroiOSListener;
+
+    if (!listener) {
+      return null;
+    }
+
+    return listener;
+  }
+
   private tieneBridgeNativo() {
     const w = window as any;
+
     if (typeof w.android !== 'undefined' && typeof w.android.closeMobileWebView !== 'undefined') {
       return true;
     }
-    if (typeof w.webkit !== 'undefined' &&
-        w.webkit.messageHandlers &&
-        w.webkit.messageHandlers.miclaroiOSListener &&
-        typeof w.webkit.messageHandlers.miclaroiOSListener.postMessage !== 'undefined') {
+
+    const iosListener = this.obtenerBridgeIos(w);
+
+    if (iosListener && typeof iosListener.postMessage !== 'undefined') {
       return true;
     }
+
     return false;
   }
 
@@ -396,18 +531,19 @@ export class CallbackPagoComponent implements OnInit {
       return;
     }
 
-    if (typeof w.webkit !== 'undefined' &&
-        w.webkit.messageHandlers &&
-        w.webkit.messageHandlers.miclaroiOSListener &&
-        typeof w.webkit.messageHandlers.miclaroiOSListener.postMessage !== 'undefined') {
-      w.webkit.messageHandlers.miclaroiOSListener.postMessage('closeWebView');
+    const iosListener = this.obtenerBridgeIos(w);
+
+    if (iosListener && typeof iosListener.postMessage !=='undefined') {
+      iosListener.postMessage('closeWebView');
       return;
     }
 
     window.location.replace(
       Constantes.urlPortal.portalInternetClaro +
-      '?cn=' + Constantes.CANALES.MICLARO_APP +
-      '&listnum=' + environment.urlComprasyPAgosMiClaroApp.token
+      '?cn=' +
+      Constantes.CANALES.MICLARO_APP +
+      '&listnum=' +
+      environment.urlComprasyPAgosMiClaroApp.token
     );
   }
 
