@@ -1300,36 +1300,49 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     window.addEventListener('storage', this.motorPagosStorageListener);
   }
 
-  private escucharCierreModalMotorPagos() {
-    this.motorPagosMessageListener = (event: MessageEvent) => {
-      const crudo = event && event.data;
-      const texto = typeof crudo === 'string' ? crudo : JSON.stringify(crudo || '');
+  private escucharCierreModalMotorPagos() {this.motorPagosMessageListener = (event: MessageEvent) => {
+      const crudo = event.data;
+
+      const texto =
+        typeof crudo === 'string'
+          ? crudo
+          : JSON.stringify(crudo || '');
+
       if (this.textoIndicaPasarelaLista(texto)) {
         this.consultarResultadoMotorPagos();
       }
+
       const payload = this.leerEventoMotor(event);
+
       if (!payload) {
         return;
       }
+
       if (payload.tipo === 'MP_CLOSE') {
         console.log('[Portal] Evento recibido del Motor de Pagos', payload);
+
         console.log('[Portal] Cerrando pasarela. Motivo:', payload.motivo);
+
         this.cerrarIframeMotorPagos();
+
         return;
       }
+
       if (payload.type === 'MOTOR_PAGOS_CALLBACK' && payload.resultado) {
         this.aplicarResultadoCallbackMotor(payload.resultado);
         return;
       }
+
       if (payload.type === 'MOTOR_PAGOS_CLOSE_MODAL') {
         this.ocultarIframeMotorPagos();
       }
     };
+
     window.addEventListener('message', this.motorPagosMessageListener);
   }
 
   private leerEventoMotor(event: MessageEvent): any {
-    let data = event && event.data;
+    let data = event.data;
 
     if (data == null || data === '') {
       return null;
@@ -1355,14 +1368,18 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
 
     // Evento dentro de "data":
     // { data: { tipo: 'MP_CLOSE' } }
-    if (data.data && typeof data.data === 'object' && (data.data.tipo || data.data.type)) {
-      return data.data;
+    const dataInterna = data.data;
+
+    if (dataInterna && typeof dataInterna === 'object' && (dataInterna.tipo || dataInterna.type)) {
+      return dataInterna;
     }
 
     // Evento enviado por el nuevo Motor:
     // { evento: { tipo: 'MP_CLOSE', motivo: 'CANCEL' } }
-    if (data.evento && typeof data.evento === 'object' && (data.evento.tipo || data.evento.type)) {
-      return data.evento;
+    const eventoInterno = data.evento;
+
+    if (eventoInterno && typeof eventoInterno === 'object' && (eventoInterno.tipo || eventoInterno.type)) {
+      return eventoInterno;
     }
 
     return null;
@@ -1873,7 +1890,8 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   }
 
   private buildDetalleOrden(): any[] {
-    const producto = (this.seleccionData && this.seleccionData.productoSeleccionado) || {};
+    const seleccionDataSegura = this.seleccionData || {};
+    const producto = seleccionDataSegura.productoSeleccionado || {};
 
     return [{
       prodCodigo: String(producto.codigoProducto || producto.idProductoDeCompra || Constantes.EMPTY_STRING),
@@ -1915,52 +1933,86 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
   }
 
   private getFechaCompraMotorPagos(): string {
-    const producto = (this.seleccionData && this.seleccionData.productoSeleccionado) || {};
-    const medio = (this.seleccionData && this.seleccionData.metodoSeleccionada) || {};
+    const seleccionDataSegura = this.seleccionData || {};
+    const producto = seleccionDataSegura.productoSeleccionado || {};
+    const medio = seleccionDataSegura.metodoSeleccionada || {};
+
     if (producto.fechaCompra) {
       return String(producto.fechaCompra);
     }
+
     if (medio.fechaCompra) {
       return String(medio.fechaCompra);
     }
+
     const now = new Date();
-    const month = ('0' + (now.getMonth() + 1)).slice(-2);
-    const day = ('0' + now.getDate()).slice(-2);
-    return now.getFullYear() + '-' + month + '-' + day + ' 00:00:00.0';
+
+    const month =
+      (
+        '0' +
+        (now.getMonth() + 1)
+      ).slice(-2);
+
+    const day =
+      (
+        '0' +
+        now.getDate()
+      ).slice(-2);
+
+    return (
+      now.getFullYear() +
+      '-' +
+      month +
+      '-' +
+      day +
+      ' 00:00:00.0'
+    );
   }
 
+
   private completarDatosExitoMotorPagos(motorOrden: string) {
-    const producto = (this.seleccionData && this.seleccionData.productoSeleccionado) || {};
-    const categoria = (this.seleccionData && this.seleccionData.categoriaSeleccionada) || {};
-    const medio = (this.seleccionData && this.seleccionData.metodoSeleccionada) || {};
+    const seleccionDataSegura = this.seleccionData || {};
+    const producto = seleccionDataSegura.productoSeleccionado || {};
+    const categoria = seleccionDataSegura.categoriaSeleccionada || {};
+    const medio = seleccionDataSegura.metodoSeleccionada || {};
     const exito = this.servicioCompartidoExito;
 
     if (!exito.nombreProd) {
       exito.nombreProd = producto.nombreProducto || producto.lblNombre || Constantes.EMPTY_STRING;
     }
+
     if (!exito.nombreCat) {
       exito.nombreCat = categoria.titulo || categoria.catvTitulo || producto.catvTitulo || Constantes.EMPTY_STRING;
     }
+
     if (!exito.emailNotificacion) {
       exito.emailNotificacion = this.servicioCompartido.emailNotificacion || Constantes.EMPTY_STRING;
     }
+
     if (!exito.numeroOperacion) {
       exito.numeroOperacion = motorOrden;
     }
+
     if (!exito.fechaCompra) {
       exito.fechaCompra = this.getFechaCompraMotorPagos();
     }
+
     if (!exito.fecVigProd) {
       exito.fecVigProd = producto.fechaVigencia || Constantes.EMPTY_STRING;
     }
+
     if (!exito.metodoPago) {
       exito.metodoPago = medio.nombre || Constantes.EMPTY_STRING;
     }
+
     if (!exito.valorVenta && producto.precioMoneda != null && producto.precioMoneda !== '') {
       const total = parseFloat(String(producto.precioMoneda).replace(',', '.'));
+
       if (!isNaN(total)) {
         const valorVenta = Math.round((total / 1.18) * 100) / 100;
+
         exito.valorVenta = valorVenta.toFixed(2);
+
         exito.igv = (Math.round((total - valorVenta) * 100) / 100).toFixed(2);
       }
     }
@@ -2040,10 +2092,20 @@ export class ConfirmacionComponent implements OnInit, OnDestroy {
     if (PortalComprasCategoryCode != null && PortalComprasCategoryCode !== '') {
       return String(PortalComprasCategoryCode);
     }
-    const producto = this.seleccionData && this.seleccionData.productoSeleccionado;
-    return producto && producto.catvCodCategoria != null
-      ? String(producto.catvCodCategoria)
-      : Constantes.EMPTY_STRING;
+
+    const seleccionDataSegura = this.seleccionData || {};
+
+    const producto = seleccionDataSegura.productoSeleccionado;
+
+    if (!producto) {
+      return Constantes.EMPTY_STRING;
+    }
+
+    if (producto.catvCodCategoria == null) {
+      return Constantes.EMPTY_STRING;
+    }
+
+    return String(producto.catvCodCategoria);
   }
 
   private isAfiliacionMotorPagos(): boolean {
