@@ -721,4 +721,240 @@ describe('CompraConfirmaComponent', () => {
     component.irDeVuelta(true);
     expect(goMock.reloadUrl).toHaveBeenCalled();
   });
+
+  it('obtenerPayloadCallbackMotorPagos debe aceptar respuesta directa, envuelta y JSON string', () => {
+    createComponent();
+
+    const payload = {
+      responseAudit: {
+        codigoRespuesta: '0'
+      },
+      responseData: {
+        respuestaPasarela: {
+          code: '000'
+        }
+      }
+    };
+
+    expect(
+      (component as any).obtenerPayloadCallbackMotorPagos(payload)
+    ).toBe(payload);
+
+    expect(
+      (component as any).obtenerPayloadCallbackMotorPagos({
+        respuestaMotor: payload
+      })
+    ).toBe(payload);
+
+    expect(
+      (component as any).obtenerPayloadCallbackMotorPagos(
+        JSON.stringify(payload)
+      )
+    ).toEqual(payload);
+  });
+
+  it('obtenerPayloadCallbackMotorPagos debe rechazar respuesta nula, JSON invalido y payload sin estructura', () => {
+    createComponent();
+
+    expect(
+      (component as any).obtenerPayloadCallbackMotorPagos(null)
+    ).toBeNull();
+
+    expect(
+      (component as any).obtenerPayloadCallbackMotorPagos('{json-invalido')
+    ).toBeNull();
+
+    expect(
+      (component as any).obtenerPayloadCallbackMotorPagos({
+        valor: 'sin estructura'
+      })
+    ).toBeNull();
+  });
+
+  it('aplicarIdentificacionCallbackMotorPagos debe priorizar idTransaccionCompra de la notificacion', () => {
+    createComponent();
+
+    (component as any).aplicarIdentificacionCallbackMotorPagos(
+      {
+        idTransaccion: 'TX-AUDIT'
+      },
+      {
+        numeroOperacion: 'ORD-IDENTIFICACION',
+        idTransaccionCompra: 'TX-NOTIFICACION'
+      }
+    );
+
+    expect(component.servicioCompartidoExito.numeroOperacion)
+      .toBe('ORD-IDENTIFICACION');
+    expect(component.servicioCompartidoExito.idTransaccionCompra)
+      .toBe('TX-NOTIFICACION');
+  });
+
+  it('aplicarIdentificacionCallbackMotorPagos debe usar idTransaccion del audit como fallback', () => {
+    createComponent();
+    component.servicioCompartidoExito.idTransaccionCompra = '';
+
+    (component as any).aplicarIdentificacionCallbackMotorPagos(
+      {
+        idTransaccion: 'TX-AUDIT-FALLBACK'
+      },
+      {}
+    );
+
+    expect(component.servicioCompartidoExito.idTransaccionCompra)
+      .toBe('TX-AUDIT-FALLBACK');
+  });
+
+  it('aplicarEstadoCallbackMotorPagos debe marcar exito y usar mensaje de pasarela', () => {
+    createComponent();
+
+    (component as any).aplicarEstadoCallbackMotorPagos(
+      {
+        codigoRespuesta: '0',
+        mensajeRespuesta: 'Mensaje audit'
+      },
+      {
+        code: '000',
+        message: 'Mensaje pasarela'
+      },
+      {},
+      {
+        idRespuesta: '0',
+        mensaje: 'Mensaje default'
+      },
+      {
+        respuestaPasarela: {
+          code: '000'
+        },
+        respuestaNotificacion: {}
+      }
+    );
+
+    expect(component.servicioCompartidoExito.esExito).toBeTrue();
+    expect(component.servicioCompartidoExito.esExitoMP).toBeTrue();
+    expect(component.servicioCompartidoExito.esCompraMP).toBeTrue();
+    expect(component.servicioCompartidoExito.descripcion)
+      .toBe('Mensaje pasarela');
+    expect(component.servicioCompartidoExito.mensajeBackend)
+      .toBe('Mensaje pasarela');
+  });
+
+  it('aplicarEstadoCallbackMotorPagos debe mantener prioridad de codigos ante fallo', () => {
+    createComponent();
+    component.servicioCompartidoExito.idRespuesta = 'ANTERIOR';
+
+    (component as any).aplicarEstadoCallbackMotorPagos(
+      {
+        codigoRespuesta: '6',
+        mensajeRespuesta: 'Error de pago'
+      },
+      {
+        code: '05'
+      },
+      {},
+      {
+        idRespuesta: '9'
+      },
+      null
+    );
+
+    expect(component.servicioCompartidoExito.esExito).toBeFalse();
+    expect(component.servicioCompartidoExito.esExitoMP).toBeFalse();
+    expect(component.servicioCompartidoExito.idRespuesta).toBe('6');
+  });
+
+  it('aplicarDatosCompraCallbackMotorPagos debe usar fecha de pasarela cuando horaCompra no existe', () => {
+    createComponent();
+
+    (component as any).aplicarDatosCompraCallbackMotorPagos(
+      {
+        fechaTransaccion: '261013185804'
+      },
+      {
+        emailNotificacion: 'callback@correo.com',
+        ruc: '20467534026',
+        razonSocial: 'Am&amp;eacute;rica M&amp;oacute;vil Per&amp;uacute; S.A.C',
+        simboloMoneda: 'S/',
+        importePagado: '11,80',
+        nroDocumentoAutorizado: 'DOC-CALLBACK',
+        tiempoActualizacion: 'Inmediato'
+      }
+    );
+
+    expect(component.servicioCompartidoExito.emailNotificacion)
+      .toBe('callback@correo.com');
+    expect(component.servicioCompartidoExito.ruc).toBe('20467534026');
+    expect(component.servicioCompartidoExito.razonSocial)
+      .toBe('América Móvil Perú S.A.C');
+    expect(component.servicioCompartidoExito.fechaCompra)
+      .toBe('2026-10-13 18:58:04.0');
+    expect(component.servicioCompartidoExito.precioMoneda).toBe('11.80');
+    expect(component.servicioCompartidoExito.valorVenta).toBe('10.00');
+    expect(component.servicioCompartidoExito.igv).toBe('1.80');
+    expect(component.servicioCompartidoExito.nroDocumentoAutorizado)
+      .toBe('DOC-CALLBACK');
+    expect(component.servicioCompartidoExito.tiempoActualizacion)
+      .toBe('Inmediato');
+  });
+
+  it('aplicarDatosCompraCallbackMotorPagos debe priorizar valorVenta e igv informados', () => {
+    createComponent();
+
+    (component as any).aplicarDatosCompraCallbackMotorPagos(
+      {},
+      {
+        importePagado: 118,
+        valorVenta: 4.24,
+        igv: 0.76
+      }
+    );
+
+    expect(component.servicioCompartidoExito.precioMoneda).toBe('118.00');
+    expect(component.servicioCompartidoExito.valorVenta).toBe('4.24');
+    expect(component.servicioCompartidoExito.igv).toBe('0.76');
+  });
+
+  it('aplicarVigenciaCallbackMotorPagos debe ignorar notificacion ausente, vigencia vacia y vigencia no numerica', () => {
+    createComponent();
+    component.servicioCompartidoExito.vigencia = 'VIGENCIA-ANTERIOR';
+    component.servicioCompartidoExito.fecVigProd = 'FECHA-ANTERIOR';
+
+    (component as any).aplicarVigenciaCallbackMotorPagos(null);
+    (component as any).aplicarVigenciaCallbackMotorPagos({});
+    (component as any).aplicarVigenciaCallbackMotorPagos({
+      vigenciaProducto: 'NO-NUMERICA'
+    });
+
+    expect(component.servicioCompartidoExito.vigencia)
+      .toBe('VIGENCIA-ANTERIOR');
+    expect(component.servicioCompartidoExito.fecVigProd)
+      .toBe('FECHA-ANTERIOR');
+  });
+
+  it('aplicarVigenciaCallbackMotorPagos debe aplicar singular sin calcular fecha cuando no existe fechaCompra', () => {
+    createComponent();
+    component.servicioCompartidoExito.fechaCompra = '';
+    component.servicioCompartidoExito.fecVigProd = '';
+
+    (component as any).aplicarVigenciaCallbackMotorPagos({
+      vigenciaProducto: '1'
+    });
+
+    expect(component.servicioCompartidoExito.vigencia).toBe('1 día');
+    expect(component.servicioCompartidoExito.fecVigProd).toBe('');
+  });
+
+  it('aplicarVigenciaCallbackMotorPagos debe aplicar plural y calcular fecha de vigencia', () => {
+    createComponent();
+    component.servicioCompartidoExito.fechaCompra =
+      '2026-10-13 18:58:04.0';
+
+    (component as any).aplicarVigenciaCallbackMotorPagos({
+      vigenciaProducto: '5'
+    });
+
+    expect(component.servicioCompartidoExito.vigencia).toBe('5 días');
+    expect(component.servicioCompartidoExito.fecVigProd)
+      .toBe('2026-10-18 00:00:00.0');
+  });
 });
