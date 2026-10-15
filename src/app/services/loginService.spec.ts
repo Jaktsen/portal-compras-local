@@ -322,4 +322,267 @@ describe('LoginService', () => {
       expect(comp.obtenerClienteNoAutenticadoResponse.errorService).toBe(false);
     });
   });
+
+  it('extractIdRespuesta debe respetar la prioridad de responseAudit', () => {
+    const response = {
+      responseAudit: {
+        codigoRespuesta: '0'
+      },
+      comunResponseType: {
+        MessageResponse: {
+          Body: {
+            defaultServiceResponse: {
+              idRespuesta: '1'
+            }
+          }
+        }
+      },
+      defaultServiceResponse: {
+        idRespuesta: '2'
+      },
+      responseData: {
+        idRespuesta: '3'
+      }
+    };
+
+    expect(comp.extractIdRespuesta(response)).toBe('0');
+  });
+
+  it('extractIdRespuesta debe usar formato antiguo cuando responseAudit no informa codigo', () => {
+    const response = {
+      responseAudit: {
+        codigoRespuesta: ''
+      },
+      comunResponseType: {
+        MessageResponse: {
+          Body: {
+            defaultServiceResponse: {
+              idRespuesta: '8'
+            }
+          }
+        }
+      }
+    };
+
+    expect(comp.extractIdRespuesta(response)).toBe('8');
+  });
+
+  it('extractIdRespuesta debe usar defaultServiceResponse y responseData como alternativas', () => {
+    expect(comp.extractIdRespuesta({
+      defaultServiceResponse: {
+        idRespuesta: '6'
+      },
+      responseData: {
+        idRespuesta: '7'
+      }
+    })).toBe('6');
+
+    expect(comp.extractIdRespuesta({
+      responseData: {
+        idRespuesta: '7'
+      }
+    })).toBe('7');
+  });
+
+  it('extractIdRespuesta debe devolver null sin respuesta o sin codigo utilizable', () => {
+    expect(comp.extractIdRespuesta(null)).toBeNull();
+    expect(comp.extractIdRespuesta({})).toBeNull();
+    expect(comp.extractIdRespuesta({
+      responseAudit: {
+        codigoRespuesta: ''
+      },
+      responseData: {
+        idRespuesta: ''
+      }
+    })).toBeNull();
+  });
+
+  it('extractDatosCliente debe priorizar responseData sobre el formato antiguo', () => {
+    const responseData = {
+      msisdn: '999999999'
+    };
+
+    expect(comp.extractDatosCliente({
+      responseData,
+      comunResponseType: {
+        MessageResponse: {
+          Body: {
+            defaultServiceResponse: {
+              msisdn: '888888888'
+            }
+          }
+        }
+      }
+    })).toBe(responseData);
+  });
+
+  it('extractDatosCliente debe usar formato antiguo y devolver null sin datos', () => {
+    const oldBody = {
+      idRespuesta: '0',
+      msisdn: '919980210'
+    };
+
+    expect(comp.extractDatosCliente({
+      comunResponseType: {
+        MessageResponse: {
+          Body: {
+            defaultServiceResponse: oldBody
+          }
+        }
+      }
+    })).toBe(oldBody);
+
+    expect(comp.extractDatosCliente(null)).toBeNull();
+    expect(comp.extractDatosCliente({})).toBeNull();
+  });
+
+  it('getOldDefaultServiceResponse debe manejar estructuras incompletas', () => {
+    const obtenerOldBody =
+      (comp as any).getOldDefaultServiceResponse.bind(comp);
+
+    expect(obtenerOldBody(null)).toBeNull();
+    expect(obtenerOldBody({})).toBeNull();
+    expect(obtenerOldBody({ comunResponseType: {} })).toBeNull();
+    expect(obtenerOldBody({
+      comunResponseType: {
+        MessageResponse: {}
+      }
+    })).toBeNull();
+    expect(obtenerOldBody({
+      comunResponseType: {
+        MessageResponse: {
+          Body: {}
+        }
+      }
+    })).toBeNull();
+  });
+
+  it('getResponseAudit y getMensajeRespuesta deben manejar respuesta ausente', () => {
+    expect(
+      (comp as any).getResponseAudit(null)
+    ).toBeNull();
+
+    expect(
+      (comp as any).getResponseAudit({})
+    ).toBeNull();
+
+    expect(
+      (comp as any).getMensajeRespuesta(null)
+    ).toBeNull();
+
+    expect(
+      (comp as any).getMensajeRespuesta({
+        responseAudit: {
+          mensajeRespuesta: 'Mensaje audit'
+        }
+      })
+    ).toBe('Mensaje audit');
+  });
+
+  it('getDatoClienteValue debe devolver propiedad o conservar valor nulo', () => {
+    expect(
+      (comp as any).getDatoClienteValue(
+        { tipoLinea: '2' },
+        'tipoLinea'
+      )
+    ).toBe('2');
+
+    expect(
+      (comp as any).getDatoClienteValue(
+        null,
+        'tipoLinea'
+      )
+    ).toBeNull();
+
+    expect(
+      (comp as any).getDatoClienteValue(
+        undefined,
+        'tipoLinea'
+      )
+    ).toBeUndefined();
+  });
+
+  it('obtenerTipoUsuario debe soportar respuesta exitosa en formato antiguo', () => {
+    const oldBody = {
+      idRespuesta: '0',
+      msisdn: '974794467',
+      emailClaro: false,
+      tipoLinea: '2',
+      tipoCliente: '1',
+      tipoDocumentoEnc: 'TIPO_OLD',
+      numeroDocumentoEnc: 'NUMERO_OLD'
+    };
+
+    wefClientSpy.post.and.returnValue(of({
+      comunResponseType: {
+        MessageResponse: {
+          Body: {
+            defaultServiceResponse: oldBody
+          }
+        }
+      }
+    }));
+
+    const request = new IdentificarUsuarioRequest(
+      '974794467',
+      '123456',
+      'SESSION_ID_MOCK',
+      'OTRO',
+      false
+    );
+
+    comp.obtenerTipoUsuario(request, () => {
+      expect(comp.obtenerTipoUsuarioResponse.idRespuesta).toBe('0');
+      expect(comp.obtenerTipoUsuarioResponse.datosCliente).toBe(oldBody);
+      expect(comp.scs.msisdn).toBe('974794467');
+      expect(comp.scs.tipoDocumentoEnc).toBe('TIPO_OLD');
+      expect(comp.scs.numeroDocumentoEnc).toBe('NUMERO_OLD');
+    });
+  });
+
+  it('getObtenerTipoClienteNoAutenticado debe usar mensaje de datoCliente sin responseAudit', () => {
+    wefClientSpy.post.and.returnValue(of({
+      responseData: {
+        idRespuesta: '8',
+        msisdn: '919980210',
+        tipoLinea: '2',
+        tipoCliente: '1',
+        mensaje: 'Mensaje desde datoCliente'
+      }
+    }));
+
+    comp.getObtenerTipoClienteNoAutenticado({
+      msisdn: '919980210',
+      codigocaptcha: '',
+      fuenteIngreso: 'HEADER',
+      autenticado: true,
+      isPontisEnabled: null
+    } as any, () => {
+      expect(comp.obtenerClienteNoAutenticadoResponse.idRespuesta).toBe('8');
+      expect(comp.obtenerClienteNoAutenticadoResponse.datosCliente.mensaje)
+        .toBe('Mensaje desde datoCliente');
+      expect(comp.scs.msisdn).toBe('');
+    });
+  });
+
+  it('getObtenerTipoClienteNoAutenticado debe manejar error tecnico', () => {
+    wefClientSpy.post.and.returnValue(
+      throwError({ status: 500 })
+    );
+
+    comp.getObtenerTipoClienteNoAutenticado({
+      msisdn: '919980210',
+      codigocaptcha: '',
+      fuenteIngreso: 'HEADER',
+      autenticado: true,
+      isPontisEnabled: null
+    } as any, () => {
+      expect(comp.obtenerClienteNoAutenticadoResponse.errorService)
+        .toBeTrue();
+      expect(comp.obtenerClienteNoAutenticadoResponse.idRespuesta)
+        .toBeNull();
+      expect(comp.obtenerClienteNoAutenticadoResponse.datosCliente)
+        .toBeNull();
+    });
+  });
 });

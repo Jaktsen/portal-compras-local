@@ -31,26 +31,107 @@ export class LoginService {
     console.log(`[PortalRecargas][${step}]`, data !== undefined ? data : '');
   }
 
+  private getOldDefaultServiceResponse(response: any): any {
+    if (!response) {
+      return null;
+    }
+
+    const comunResponseType = response.comunResponseType;
+
+    if (!comunResponseType) {
+      return null;
+    }
+
+    const messageResponse = comunResponseType.MessageResponse;
+
+    if (!messageResponse) {
+      return null;
+    }
+
+    const body = messageResponse.Body;
+
+    if (!body) {
+      return null;
+    }
+
+    return body.defaultServiceResponse || null;
+  }
+
+  private getResponseAudit(response: any): any {
+    if (!response) {
+      return null;
+    }
+
+    return response.responseAudit || null;
+  }
+
+  private getDatoClienteValue(datoCliente: any, propertyName: string): any {
+    if (!datoCliente) {
+      return datoCliente;
+    }
+
+    return datoCliente[propertyName];
+  }
+
+  private getMensajeRespuesta(response: any): any {
+    const responseAudit = this.getResponseAudit(response);
+
+    if (!responseAudit) {
+      return null;
+    }
+
+    return responseAudit.mensajeRespuesta;
+  }
+
+
   extractIdRespuesta(response: any) {
     if (!response) {
       return null;
     }
-    if (response.responseAudit && response.responseAudit.codigoRespuesta != null && response.responseAudit.codigoRespuesta !== '') {
-      return response.responseAudit.codigoRespuesta;
+
+    const responseAudit = this.getResponseAudit(response);
+
+    if (responseAudit) {
+      const codigoRespuesta = responseAudit.codigoRespuesta;
+
+      if (
+        codigoRespuesta != null &&
+        codigoRespuesta !== ''
+      ) {
+        return codigoRespuesta;
+      }
     }
-    const oldBody = response.comunResponseType
-      && response.comunResponseType.MessageResponse
-      && response.comunResponseType.MessageResponse.Body
-      && response.comunResponseType.MessageResponse.Body.defaultServiceResponse;
-    if (oldBody && oldBody.idRespuesta != null && oldBody.idRespuesta !== '') {
-      return oldBody.idRespuesta;
+
+    const oldBody = this.getOldDefaultServiceResponse(response);
+
+    if (oldBody) {
+      const oldIdRespuesta = oldBody.idRespuesta;
+
+      if (oldIdRespuesta != null && oldIdRespuesta !== '') {
+        return oldIdRespuesta;
+      }
     }
-    if (response.defaultServiceResponse && response.defaultServiceResponse.idRespuesta != null) {
-      return response.defaultServiceResponse.idRespuesta;
+
+    const defaultServiceResponse = response.defaultServiceResponse;
+
+    if (defaultServiceResponse) {
+      const defaultIdRespuesta = defaultServiceResponse.idRespuesta;
+
+      if (defaultIdRespuesta != null) {
+        return defaultIdRespuesta;
+      }
     }
-    if (response.responseData && response.responseData.idRespuesta != null && response.responseData.idRespuesta !== '') {
-      return response.responseData.idRespuesta;
+
+    const responseData = response.responseData;
+
+    if (responseData) {
+      const responseDataId = responseData.idRespuesta;
+
+      if (responseDataId != null && responseDataId !== '') {
+        return responseDataId;
+      }
     }
+
     return null;
   }
 
@@ -58,16 +139,21 @@ export class LoginService {
     if (!response) {
       return null;
     }
-    if (response.responseData) {
-      return response.responseData;
+
+    const responseData = response.responseData;
+
+    if (responseData) {
+      return responseData;
     }
-    const oldBody = response.comunResponseType
-      && response.comunResponseType.MessageResponse
-      && response.comunResponseType.MessageResponse.Body
-      && response.comunResponseType.MessageResponse.Body.defaultServiceResponse;
+
+    const oldBody = this.getOldDefaultServiceResponse(
+        response
+      );
+
     if (oldBody) {
       return oldBody;
     }
+
     return null;
   }
 
@@ -125,10 +211,10 @@ export class LoginService {
         this.obtenerTipoUsuarioResponse.idRespuesta = idRespuesta;
         this.logFlow('obtenerTipoUsuario.response', {
           idRespuesta,
-          tipoLinea: datoCliente && datoCliente.tipoLinea,
-          tipoCliente: datoCliente && datoCliente.tipoCliente,
-          msisdn: datoCliente && datoCliente.msisdn,
-          mensaje: response && response.responseAudit && response.responseAudit.mensajeRespuesta,
+          tipoLinea: this.getDatoClienteValue(datoCliente, 'tipoLinea'),
+          tipoCliente: this.getDatoClienteValue(datoCliente, 'tipoCliente'),
+          msisdn: this.getDatoClienteValue(datoCliente, 'msisdn'),
+          mensaje: this.getMensajeRespuesta(response),
           raw: response
         });
         if (Number(idRespuesta) === 0 && datoCliente) {
@@ -151,57 +237,88 @@ export class LoginService {
 
   // login sin captcha
   getObtenerTipoClienteNoAutenticado(requestClienteNoAutenticado: DatosClienteNoAutenticadoRequest, callback) {
-    this.obtenerClienteNoAutenticadoResponse = {
-      idRespuesta: null,
-      datosCliente: null,
-      errorService: false
-    };
+  
+    this.obtenerClienteNoAutenticadoResponse = {idRespuesta: null, datosCliente: null, errorService: false};
+
     const urlObtenerClienteNoAutenticado = environment.urlComprasyPAgosWef.obtenerTipoClienteNoAutenticado;
-    this.logFlow('obtenerTipoClienteNoAutenticado.request', {
-      url: urlObtenerClienteNoAutenticado,
-      payload: requestClienteNoAutenticado
-    });
-    this.wcs.post(urlObtenerClienteNoAutenticado, requestClienteNoAutenticado).subscribe(
-      response => {
-       const idRespuesta = this.extractIdRespuesta(response);
-       const datoCliente = this.extractDatosCliente(response);
-        this.obtenerClienteNoAutenticadoResponse.idRespuesta = idRespuesta;
-        this.obtenerClienteNoAutenticadoResponse.datosCliente = datoCliente;
-        this.logFlow('obtenerTipoClienteNoAutenticado.response', {
-          idRespuesta,
-          tipoLinea: datoCliente && datoCliente.tipoLinea,
-          tipoCliente: datoCliente && datoCliente.tipoCliente,
-          codigoTipoLinea: datoCliente && datoCliente.codigoTipoLinea,
-          codigoPlanTarifario: datoCliente && datoCliente.codigoPlanTarifario,
-          codigoPlanComercial: datoCliente && datoCliente.codigoPlanComercial,
-          pivot: datoCliente && datoCliente.pivot,
-          codigoBloqueo: datoCliente && datoCliente.codigoBloqueo,
-          msisdn: datoCliente && datoCliente.msisdn,
-          mensaje: (response && response.responseAudit && response.responseAudit.mensajeRespuesta)
-            || (datoCliente && datoCliente.mensaje),
-          esPostpago: String(datoCliente && datoCliente.tipoLinea) === Constantes.TIPOS_LINEA.POSTPAGO,
-          raw: response
-        });
-        if (Number(idRespuesta) === 0 && datoCliente) {
-              this.prepararObjetoCompartido(datoCliente, requestClienteNoAutenticado.autenticado,this.sessionService.getSessionId());
-        } else {
-          this.logFlow('obtenerTipoClienteNoAutenticado.idRespuestaNoExito', {
-            idRespuesta,
-            tipoLinea: datoCliente && datoCliente.tipoLinea,
-            hint: Number(idRespuesta) === Constantes.WPSCodigoError.value.idFijaSinPaquetes
-              ? 'codigo 8 muestra la pantalla Tu servicio no tiene paquetes de compra'
-              : 'codigo distinto de 0, no se cargan paquetes'
-          });
-        }
-        callback();
-      },
-      error => {
-        this.logFlow('obtenerTipoClienteNoAutenticado.error', error);
-        this.obtenerClienteNoAutenticadoResponse.errorService = true
-        callback();
+
+    this.logFlow(
+      'obtenerTipoClienteNoAutenticado.request',
+      {
+        url: urlObtenerClienteNoAutenticado,
+        payload: requestClienteNoAutenticado
       }
     );
 
+    this.wcs
+      .post(
+        urlObtenerClienteNoAutenticado,
+        requestClienteNoAutenticado
+      )
+      .subscribe(
+        response => {
+          const idRespuesta = this.extractIdRespuesta(response);
+          const datoCliente = this.extractDatosCliente(response);
+          this.obtenerClienteNoAutenticadoResponse.idRespuesta = idRespuesta;
+          this.obtenerClienteNoAutenticadoResponse.datosCliente = datoCliente;
+          const mensajeRespuesta = this.getMensajeRespuesta(response);
+          const mensajeDatoCliente = this.getDatoClienteValue(datoCliente, 'mensaje');
+          const tipoLinea = this.getDatoClienteValue(datoCliente, 'tipoLinea' );
+          this.logFlow(
+            'obtenerTipoClienteNoAutenticado.response',
+            {
+              idRespuesta,
+              tipoLinea,
+              tipoCliente: this.getDatoClienteValue(datoCliente, 'tipoCliente'),
+              codigoTipoLinea: this.getDatoClienteValue(datoCliente, 'codigoTipoLinea'),
+              codigoPlanTarifario: this.getDatoClienteValue(datoCliente, 'codigoPlanTarifario'),
+              codigoPlanComercial: this.getDatoClienteValue(datoCliente, 'codigoPlanComercial'),
+              pivot: this.getDatoClienteValue(datoCliente, 'pivot'),
+              codigoBloqueo: this.getDatoClienteValue(datoCliente, 'codigoBloqueo'),
+              msisdn: this.getDatoClienteValue(datoCliente, 'msisdn'),
+              mensaje: mensajeRespuesta || mensajeDatoCliente,
+              esPostpago: String(tipoLinea) === Constantes.TIPOS_LINEA.POSTPAGO,
+              raw: response
+            }
+          );
+
+          if (Number(idRespuesta) === 0 && datoCliente) {
+            this.prepararObjetoCompartido(
+              datoCliente,
+              requestClienteNoAutenticado
+                .autenticado,
+              this.sessionService.getSessionId()
+            );
+          } else {
+            this.logFlow(
+              'obtenerTipoClienteNoAutenticado.idRespuestaNoExito',
+              {
+                idRespuesta,
+                tipoLinea,
+                hint:
+                  Number(idRespuesta) ===
+                  Constantes.WPSCodigoError.value
+                    .idFijaSinPaquetes
+                    ? 'codigo 8 muestra la pantalla Tu servicio no tiene paquetes de compra'
+                    : 'codigo distinto de 0, no se cargan paquetes'
+              }
+            );
+          }
+
+          callback();
+        },
+        error => {
+          this.logFlow(
+            'obtenerTipoClienteNoAutenticado.error',
+            error
+          );
+
+          this.obtenerClienteNoAutenticadoResponse
+            .errorService = true;
+
+          callback();
+        }
+      );
   }
 
 }
