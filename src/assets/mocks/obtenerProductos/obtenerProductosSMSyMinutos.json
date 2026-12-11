@@ -1,8 +1,5 @@
 {
-  "comunResponseType": {
-    "MessageResponse": {
-      "Body": {
-        "listaProductosDeCompra":[ 
+        "listaProductosDeCompra":[
           {
             "idTipoLinea": "2",
             "flagValidarSaldoPontis": "1",
@@ -224,25 +221,8 @@
           }],
         "defaultServiceResponse": {
           "idSesion": "3bcfa83a-1a4a-438e-b9b2-35d083813f54",
-          "mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
+          "mensaje": "Consulta con exito, se proceso correctamente la solicitud.",
           "idTransaccional": "ee7edb0b-828e-48e9-90cb-f031d5df5e6a",
           "idRespuesta": "0"
         }
-      },
-      "Header": {
-        "HeaderResponse": {
-          "status": {
-            "type": "0",
-            "code": "0",
-            "msgid": "DPS01-55cde664-d3f2-4c9f-86c9-efc974d871ba",
-            "message": "EJECUCI\u00d3N CON \u00c9XITO"
-          },
-          "pid": "1969cd46-e08d-4df0-b015-89b875f05086",
-          "consumer": "",
-          "timestamp": "2021-02-08T07:40:30-06:00",
-          "VarArg": ""
-        }
-      }
-    }
-  }
 }

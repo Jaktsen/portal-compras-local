@@ -49,7 +49,7 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
-              "index": { 
+              "index": {
                 "input": "src/index.prod.html",
                 "output": "index.html"
               },
@@ -74,6 +74,14 @@
                   "maximumError": "10kb"
                 }
               ]
+            },
+            "local": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.local.ts"
+                }
+              ]
             }
           }
         },
@@ -85,6 +93,10 @@
           "configurations": {
             "production": {
               "browserTarget": "webapp-portalrecargas-angular8:build:production"
+            },
+            "local": {
+              "browserTarget": "webapp-portalrecargas-angular8:build:local",
+              "proxyConfig": "proxy.conf.json"
             }
           }
         },

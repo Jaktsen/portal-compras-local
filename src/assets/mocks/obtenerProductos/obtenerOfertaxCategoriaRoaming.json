@@ -1,8 +1,5 @@
 {
-	"comunResponseType": {
-		"MessageResponse": {
-			"Body": {
-				"listaProductosDeCompra": [{
+	"listaProductosDeCompra": [{
 					"idTipoLinea": "2",
 					"flagValidarSaldoPontis": "1",
 					"nombreMetodoPago": "Claro Puntos",
@@ -297,27 +294,10 @@
 					}],
 					"nombreProducto": "4 GB y 1000 SMS por 30 d\u00edas a S\/420"
 				}],
-				"defaultServiceResponse": {
-					"idSesion": "89a825e5-8472-4405-b08c-86d1c873ded7",
-					"mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
-					"idTransaccional": "cf097cc1-6af1-4a1d-9af4-c29d9843b68a",
-					"idRespuesta": "0"
-				}
-			},
-			"Header": {
-				"HeaderResponse": {
-					"status": {
-						"type": "0",
-						"code": "0",
-						"msgid": "DPS01-14b58da6-0684-4b2f-82c5-efc974d8bb3f",
-						"message": "EJECUCI\u00d3N CON \u00c9XITO"
-					},
-					"pid": "656695a3-32c6-4494-8f5c-04d652137676",
-					"consumer": "",
-					"timestamp": "2023-01-29T22:26:17-06:00",
-					"VarArg": ""
-				}
-			}
-		}
+	"defaultServiceResponse": {
+		"idSesion": "89a825e5-8472-4405-b08c-86d1c873ded7",
+		"mensaje": "Consulta con ?xito, se proces? correctamente la solicitud.",
+		"idTransaccional": "cf097cc1-6af1-4a1d-9af4-c29d9843b68a",
+		"idRespuesta": "0"
 	}
 }
